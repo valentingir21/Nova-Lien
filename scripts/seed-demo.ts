@@ -30,12 +30,12 @@ if (!url || !key) {
 }
 const db = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-function must<T>(res: { data: T; error: unknown }, what: string): NonNullable<T> {
+function must<R extends { data: unknown; error: unknown }>(res: R, what: string): NonNullable<R["data"]> {
   if (res.error) {
     console.error(`Erreur (${what}) :`, res.error);
     process.exit(1);
   }
-  return res.data as NonNullable<T>;
+  return res.data as NonNullable<R["data"]>;
 }
 
 // ---------------------------------------------------------------------------

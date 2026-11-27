@@ -70,7 +70,8 @@ describe("isolation entre clients", () => {
   it("Camille ne peut pas lire le dossier de Julien, même en ciblant son id", async () => {
     for (const table of ["dogs", "duo_problems", "packages", "appointments", "session_reports", "media", "milestones"] as const) {
       const col = table === "dogs" ? "id" : "dog_id";
-      const { data } = await camille.from(table).select("*").eq(col, osloId);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (camille.from(table) as any).select("*").eq(col, osloId);
       expect(data, table).toEqual([]);
     }
   });
