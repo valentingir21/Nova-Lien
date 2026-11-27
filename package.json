@@ -15,7 +15,7 @@
     "seed:purge": "tsx --env-file=.env.local scripts/seed-demo.ts purge",
     "admin:create": "tsx --env-file=.env.local scripts/admin-create.ts",
     "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types typescript --linked > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --remote > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

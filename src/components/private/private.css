@@ -1,0 +1,172 @@
+/*
+ * Jetons de design de l'espace privé (client + administratrice).
+ * Tout est scopé sous .nl-private : aucun impact sur le site public.
+ * Couleurs reprises de globals.css (:root) et de src/lib/tokens.ts.
+ */
+.nl-private {
+  --nl-bg: #fbfaf4;
+  --nl-surface: #ffffff;
+  --nl-cream: #f1ecdc;
+  --nl-cream-soft: #f7f2e3;
+  --nl-cream-warm: #ebe2c8;
+  --nl-sage: #8f9e63;
+  --nl-sage-deep: #6b7a44;
+  --nl-sage-dark: #3f4a2c;
+  --nl-sage-soft: #dde2ce;
+  --nl-sage-mist: #eef1e6;
+  --nl-ink: #1c2018;
+  --nl-body: #4a4f3f;
+  --nl-muted: #6f745f;
+  --nl-border: #e8e4d4;
+  --nl-border-strong: #d9d3bd;
+  --nl-kraft: #c9b78f;
+
+  /* Teintes douces et désaturées (états, curseurs) */
+  --nl-soft-green: #b7c79a;
+  --nl-soft-yellow: #e6d49a;
+  --nl-soft-orange: #e3bb94;
+  --nl-soft-red: #d9a49a;
+  --nl-danger: #9b4a3c;
+  --nl-danger-soft: #f6e6e1;
+  --nl-lock: #efe9f5;
+  --nl-lock-ink: #5d4f73;
+
+  --nl-radius-xs: 10px;
+  --nl-radius-sm: 14px;
+  --nl-radius: 20px;
+  --nl-radius-lg: 28px;
+  --nl-radius-pill: 999px;
+
+  --nl-shadow-sm: 0 1px 2px rgba(28, 32, 24, 0.04);
+  --nl-shadow: 0 1px 2px rgba(28, 32, 24, 0.04), 0 10px 28px rgba(28, 32, 24, 0.06);
+  --nl-shadow-lg: 0 2px 6px rgba(28, 32, 24, 0.05), 0 24px 60px rgba(28, 32, 24, 0.12);
+
+  --nl-font-display: var(--font-quicksand), "Quicksand", system-ui, sans-serif;
+  --nl-font-text: var(--font-manrope), "Manrope", system-ui, sans-serif;
+
+  --nl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nl-tap: 44px;
+
+  background: var(--nl-bg);
+  color: var(--nl-ink);
+  font-family: var(--nl-font-text);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.nl-private) h1,
+:where(.nl-private) h2,
+:where(.nl-private) h3,
+:where(.nl-private) h4 {
+  font-family: var(--nl-font-display);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: -0.01em;
+  color: var(--nl-ink);
+  margin: 0;
+}
+
+:where(.nl-private) p {
+  margin: 0;
+}
+
+:where(.nl-private) a {
+  color: inherit;
+}
+
+:where(.nl-private) :focus-visible {
+  outline: 2.5px solid var(--nl-sage-deep);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+:where(.nl-private) ::selection {
+  background: var(--nl-sage-soft);
+}
+
+:where(.nl-private) input,
+:where(.nl-private) textarea,
+:where(.nl-private) select,
+:where(.nl-private) button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Lecture agréable des textes longs (comptes rendus) */
+.nl-private .nl-prose {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--nl-body);
+  white-space: pre-line;
+}
+
+.nl-private .nl-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes nl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nl-private .nl-enter {
+  animation: nl-fade-up 0.45s var(--nl-ease) both;
+}
+
+@keyframes nl-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-private *,
+  .nl-private *::before,
+  .nl-private *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .nl-private .nl-no-print {
+    display: none !important;
+  }
+}
+
+@keyframes nl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.nl-private .nl-spin {
+  animation: nl-spin 0.9s linear infinite;
+}
+
+.nl-private .nl-mobile-only {
+  display: none;
+}
+@media (max-width: 900px) {
+  .nl-private .nl-mobile-only {
+    display: block;
+  }
+  .nl-private .nl-desktop-only {
+    display: none !important;
+  }
+}

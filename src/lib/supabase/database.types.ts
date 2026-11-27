@@ -1361,6 +1361,10 @@ export type Database = {
     }
     Functions: {
       confirm_appointment: { Args: { appointment: string }; Returns: undefined }
+      patch_json_field: {
+        Args: { col: string; k: string; row_key: string; tbl: string; v: Json }
+        Returns: string
+      }
       profile_name: { Args: { uid: string }; Returns: string }
       search_duos: {
         Args: { filter?: string; lim?: number; off?: number; q?: string }
