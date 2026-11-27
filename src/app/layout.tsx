@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Quicksand, Manrope, Lora } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
-import SiteNav from "@/components/SiteNav";
-import SiteFooter from "@/components/SiteFooter";
 
 const quicksand = Quicksand({
   subsets: ["latin"],
@@ -66,11 +64,7 @@ export default function RootLayout({
       lang="fr"
       className={`${quicksand.variable} ${manrope.variable} ${lora.variable}`}
     >
-      <body>
-        <SiteNav />
-        <main>{children}</main>
-        <SiteFooter />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,0 +1,1519 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      appointments: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string
+          dog_id: string
+          duration_min: number
+          equipment: string[]
+          gps_url: string | null
+          id: string
+          package_id: string | null
+          place_address: string | null
+          place_id: string | null
+          place_kind: string | null
+          place_label: string | null
+          pre_instructions: string | null
+          reminder_sent_at: string | null
+          starts_at: string
+          status: string
+          type: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string
+          dog_id: string
+          duration_min?: number
+          equipment?: string[]
+          gps_url?: string | null
+          id?: string
+          package_id?: string | null
+          place_address?: string | null
+          place_id?: string | null
+          place_kind?: string | null
+          place_label?: string | null
+          pre_instructions?: string | null
+          reminder_sent_at?: string | null
+          starts_at: string
+          status?: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string
+          dog_id?: string
+          duration_min?: number
+          equipment?: string[]
+          gps_url?: string | null
+          id?: string
+          package_id?: string | null
+          place_address?: string | null
+          place_id?: string | null
+          place_kind?: string | null
+          place_label?: string | null
+          pre_instructions?: string | null
+          reminder_sent_at?: string | null
+          starts_at?: string
+          status?: string
+          type?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointments_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_log: {
+        Row: {
+          action: string
+          actor: string | null
+          at: string
+          field: string | null
+          id: number
+          new_value: Json | null
+          old_value: Json | null
+          row_id: string
+          table_name: string
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          at?: string
+          field?: string | null
+          id?: never
+          new_value?: Json | null
+          old_value?: Json | null
+          row_id: string
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          at?: string
+          field?: string | null
+          id?: never
+          new_value?: Json | null
+          old_value?: Json | null
+          row_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
+      client_feedback: {
+        Row: {
+          between_text: string | null
+          created_at: string
+          difficulties: string | null
+          dog_id: string
+          exercises_done: string | null
+          id: string
+          questions: string | null
+          rating: number | null
+          read_by_admin_at: string | null
+          report_id: string
+          submitted_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          between_text?: string | null
+          created_at?: string
+          difficulties?: string | null
+          dog_id: string
+          exercises_done?: string | null
+          id?: string
+          questions?: string | null
+          rating?: number | null
+          read_by_admin_at?: string | null
+          report_id: string
+          submitted_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          between_text?: string | null
+          created_at?: string
+          difficulties?: string | null
+          dog_id?: string
+          exercises_done?: string | null
+          id?: string
+          questions?: string | null
+          rating?: number | null
+          read_by_admin_at?: string | null
+          report_id?: string
+          submitted_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_feedback_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_feedback_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: true
+            referencedRelation: "session_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_preferences: {
+        Row: {
+          client_id: string
+          notify_email: boolean
+          notify_sms: boolean
+          onboarded_at: string | null
+          rgpd_consent_at: string | null
+          rgpd_consent_version: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          client_id: string
+          notify_email?: boolean
+          notify_sms?: boolean
+          onboarded_at?: string | null
+          rgpd_consent_at?: string | null
+          rgpd_consent_version?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_id?: string
+          notify_email?: boolean
+          notify_sms?: boolean
+          onboarded_at?: string | null
+          rgpd_consent_at?: string | null
+          rgpd_consent_version?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_preferences_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: true
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clients: {
+        Row: {
+          activated_at: string | null
+          address: string | null
+          archived_at: string | null
+          bilan_date: string | null
+          created_at: string
+          daily_caregiver: string | null
+          discovery_source: string | null
+          email: string | null
+          first_dog: boolean | null
+          first_name: string
+          household: string | null
+          housing: string | null
+          id: string
+          invited_at: string | null
+          is_demo: boolean
+          last_name: string
+          phone: string | null
+          previous_educator: string | null
+          recent_changes: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          activated_at?: string | null
+          address?: string | null
+          archived_at?: string | null
+          bilan_date?: string | null
+          created_at?: string
+          daily_caregiver?: string | null
+          discovery_source?: string | null
+          email?: string | null
+          first_dog?: boolean | null
+          first_name: string
+          household?: string | null
+          housing?: string | null
+          id?: string
+          invited_at?: string | null
+          is_demo?: boolean
+          last_name?: string
+          phone?: string | null
+          previous_educator?: string | null
+          recent_changes?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          activated_at?: string | null
+          address?: string | null
+          archived_at?: string | null
+          bilan_date?: string | null
+          created_at?: string
+          daily_caregiver?: string | null
+          discovery_source?: string | null
+          email?: string | null
+          first_dog?: boolean | null
+          first_name?: string
+          household?: string | null
+          housing?: string | null
+          id?: string
+          invited_at?: string | null
+          is_demo?: boolean
+          last_name?: string
+          phone?: string | null
+          previous_educator?: string | null
+          recent_changes?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      dogs: {
+        Row: {
+          adoption_age: string | null
+          age_text: string | null
+          archived_at: string | null
+          basics: Json
+          birth_date: string | null
+          breed: string | null
+          client_id: string
+          created_at: string
+          development: Json
+          dislikes: string | null
+          health: string | null
+          id: string
+          life_rules: Json
+          name: string
+          needs: Json
+          photo_path: string | null
+          sex: string | null
+          sterilized: boolean | null
+          updated_at: string
+          updated_by: string | null
+          vet: string | null
+          vet_check_needed: boolean | null
+          weight: string | null
+        }
+        Insert: {
+          adoption_age?: string | null
+          age_text?: string | null
+          archived_at?: string | null
+          basics?: Json
+          birth_date?: string | null
+          breed?: string | null
+          client_id: string
+          created_at?: string
+          development?: Json
+          dislikes?: string | null
+          health?: string | null
+          id?: string
+          life_rules?: Json
+          name: string
+          needs?: Json
+          photo_path?: string | null
+          sex?: string | null
+          sterilized?: boolean | null
+          updated_at?: string
+          updated_by?: string | null
+          vet?: string | null
+          vet_check_needed?: boolean | null
+          weight?: string | null
+        }
+        Update: {
+          adoption_age?: string | null
+          age_text?: string | null
+          archived_at?: string | null
+          basics?: Json
+          birth_date?: string | null
+          breed?: string | null
+          client_id?: string
+          created_at?: string
+          development?: Json
+          dislikes?: string | null
+          health?: string | null
+          id?: string
+          life_rules?: Json
+          name?: string
+          needs?: Json
+          photo_path?: string | null
+          sex?: string | null
+          sterilized?: boolean | null
+          updated_at?: string
+          updated_by?: string | null
+          vet?: string | null
+          vet_check_needed?: boolean | null
+          weight?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dogs_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duo_objectives: {
+        Row: {
+          burden: string | null
+          commitment: string[]
+          dog_id: string
+          expectations: string[]
+          expectations_other: string | null
+          feelings: string[]
+          feelings_other: string | null
+          love_text: string | null
+          priorities: string[]
+          priorities_other: string | null
+          three_words: string | null
+          top_expectation: string | null
+          updated_at: string
+          updated_by: string | null
+          worries: string | null
+        }
+        Insert: {
+          burden?: string | null
+          commitment?: string[]
+          dog_id: string
+          expectations?: string[]
+          expectations_other?: string | null
+          feelings?: string[]
+          feelings_other?: string | null
+          love_text?: string | null
+          priorities?: string[]
+          priorities_other?: string | null
+          three_words?: string | null
+          top_expectation?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          worries?: string | null
+        }
+        Update: {
+          burden?: string | null
+          commitment?: string[]
+          dog_id?: string
+          expectations?: string[]
+          expectations_other?: string | null
+          feelings?: string[]
+          feelings_other?: string | null
+          love_text?: string | null
+          priorities?: string[]
+          priorities_other?: string | null
+          three_words?: string | null
+          top_expectation?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          worries?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duo_objectives_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: true
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duo_problems: {
+        Row: {
+          actions_taken: string | null
+          created_at: string
+          dog_id: string
+          human_attitude: string | null
+          id: string
+          mental_load: number | null
+          position: number
+          problem: string
+          since: string | null
+          situations: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          actions_taken?: string | null
+          created_at?: string
+          dog_id: string
+          human_attitude?: string | null
+          id?: string
+          mental_load?: number | null
+          position?: number
+          problem?: string
+          since?: string | null
+          situations?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          actions_taken?: string | null
+          created_at?: string
+          dog_id?: string
+          human_attitude?: string | null
+          id?: string
+          mental_load?: number | null
+          position?: number
+          problem?: string
+          since?: string | null
+          situations?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duo_problems_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      homework: {
+        Row: {
+          created_at: string
+          description: string | null
+          dog_id: string
+          duration: string | null
+          end_date: string | null
+          frequency: string | null
+          id: string
+          level: string | null
+          position: number
+          report_id: string
+          resource_id: string | null
+          start_date: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          dog_id: string
+          duration?: string | null
+          end_date?: string | null
+          frequency?: string | null
+          id?: string
+          level?: string | null
+          position?: number
+          report_id: string
+          resource_id?: string | null
+          start_date?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          dog_id?: string
+          duration?: string | null
+          end_date?: string | null
+          frequency?: string | null
+          id?: string
+          level?: string | null
+          position?: number
+          report_id?: string
+          resource_id?: string | null
+          start_date?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "homework_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "homework_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "session_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "homework_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      homework_checks: {
+        Row: {
+          checked_by: string | null
+          created_at: string
+          day: string
+          dog_id: string
+          homework_id: string
+          id: string
+        }
+        Insert: {
+          checked_by?: string | null
+          created_at?: string
+          day: string
+          dog_id: string
+          homework_id: string
+          id?: string
+        }
+        Update: {
+          checked_by?: string | null
+          created_at?: string
+          day?: string
+          dog_id?: string
+          homework_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "homework_checks_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "homework_checks_homework_id_fkey"
+            columns: ["homework_id"]
+            isOneToOne: false
+            referencedRelation: "homework"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media: {
+        Row: {
+          caption: string | null
+          created_at: string
+          dog_id: string
+          external_url: string | null
+          feedback_id: string | null
+          id: string
+          kind: string
+          report_id: string | null
+          storage_path: string | null
+          uploaded_by: string | null
+          visible_to_client: boolean
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          dog_id: string
+          external_url?: string | null
+          feedback_id?: string | null
+          id?: string
+          kind: string
+          report_id?: string | null
+          storage_path?: string | null
+          uploaded_by?: string | null
+          visible_to_client?: boolean
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          dog_id?: string
+          external_url?: string | null
+          feedback_id?: string | null
+          id?: string
+          kind?: string
+          report_id?: string | null
+          storage_path?: string | null
+          uploaded_by?: string | null
+          visible_to_client?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: false
+            referencedRelation: "client_feedback"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "session_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      milestones: {
+        Row: {
+          auto_key: string | null
+          created_at: string
+          day: string
+          description: string | null
+          dog_id: string
+          id: string
+          kind: string
+          report_id: string | null
+          title: string
+        }
+        Insert: {
+          auto_key?: string | null
+          created_at?: string
+          day?: string
+          description?: string | null
+          dog_id: string
+          id?: string
+          kind?: string
+          report_id?: string | null
+          title: string
+        }
+        Update: {
+          auto_key?: string | null
+          created_at?: string
+          day?: string
+          description?: string | null
+          dog_id?: string
+          id?: string
+          kind?: string
+          report_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "milestones_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "milestones_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "session_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_log: {
+        Row: {
+          channel: string
+          created_at: string
+          dedupe_key: string | null
+          error: string | null
+          id: number
+          kind: string
+          recipient: string | null
+          related_id: string | null
+          status: string
+          subject: string | null
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          dedupe_key?: string | null
+          error?: string | null
+          id?: never
+          kind: string
+          recipient?: string | null
+          related_id?: string | null
+          status: string
+          subject?: string | null
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          dedupe_key?: string | null
+          error?: string | null
+          id?: never
+          kind?: string
+          recipient?: string | null
+          related_id?: string | null
+          status?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      packages: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          dog_id: string
+          id: string
+          notes: string | null
+          payment_method: string | null
+          purchase_date: string
+          sessions_count: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          dog_id: string
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          purchase_date?: string
+          sessions_count: number
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          dog_id?: string
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          purchase_date?: string
+          sessions_count?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packages_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      places: {
+        Row: {
+          address: string | null
+          archived_at: string | null
+          created_at: string
+          gps_url: string | null
+          id: string
+          instructions: string | null
+          is_demo: boolean
+          kind: string
+          name: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string | null
+          archived_at?: string | null
+          created_at?: string
+          gps_url?: string | null
+          id?: string
+          instructions?: string | null
+          is_demo?: boolean
+          kind?: string
+          name: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string | null
+          archived_at?: string | null
+          created_at?: string
+          gps_url?: string | null
+          id?: string
+          instructions?: string | null
+          is_demo?: boolean
+          kind?: string
+          name?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      private_notes: {
+        Row: {
+          dog_id: string
+          free_text: string | null
+          observations: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          dog_id: string
+          free_text?: string | null
+          observations?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          dog_id?: string
+          free_text?: string | null
+          observations?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "private_notes_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: true
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          role?: string
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          role?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: true
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_private_notes: {
+        Row: {
+          content: string | null
+          report_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          content?: string | null
+          report_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          content?: string | null
+          report_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_private_notes_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: true
+            referencedRelation: "session_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resource_assignments: {
+        Row: {
+          created_at: string
+          dog_id: string
+          resource_id: string
+        }
+        Insert: {
+          created_at?: string
+          dog_id: string
+          resource_id: string
+        }
+        Update: {
+          created_at?: string
+          dog_id?: string
+          resource_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_assignments_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_assignments_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resources: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          external_url: string | null
+          id: string
+          is_demo: boolean
+          is_troubleshooting: boolean
+          kind: string
+          published: boolean
+          storage_path: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+          visibility: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          is_demo?: boolean
+          is_troubleshooting?: boolean
+          kind: string
+          published?: boolean
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          external_url?: string | null
+          id?: string
+          is_demo?: boolean
+          is_troubleshooting?: boolean
+          kind?: string
+          published?: boolean
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          visibility?: string
+        }
+        Relationships: []
+      }
+      session_reports: {
+        Row: {
+          appointment_id: string | null
+          attendees: string | null
+          context: string | null
+          created_at: string
+          dog_id: string
+          equipment: string | null
+          goal: string | null
+          id: string
+          mood_energy: number | null
+          next_appointment_id: string | null
+          observations: string | null
+          place_label: string | null
+          published_at: string | null
+          session_date: string
+          session_number: number | null
+          session_total: number | null
+          status: string
+          stress_level: string | null
+          troubleshooting_resource_id: string | null
+          updated_at: string
+          updated_by: string | null
+          vigilance: string | null
+          wins: string | null
+          worked_details: string | null
+          worked_themes: string[]
+        }
+        Insert: {
+          appointment_id?: string | null
+          attendees?: string | null
+          context?: string | null
+          created_at?: string
+          dog_id: string
+          equipment?: string | null
+          goal?: string | null
+          id?: string
+          mood_energy?: number | null
+          next_appointment_id?: string | null
+          observations?: string | null
+          place_label?: string | null
+          published_at?: string | null
+          session_date?: string
+          session_number?: number | null
+          session_total?: number | null
+          status?: string
+          stress_level?: string | null
+          troubleshooting_resource_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          vigilance?: string | null
+          wins?: string | null
+          worked_details?: string | null
+          worked_themes?: string[]
+        }
+        Update: {
+          appointment_id?: string | null
+          attendees?: string | null
+          context?: string | null
+          created_at?: string
+          dog_id?: string
+          equipment?: string | null
+          goal?: string | null
+          id?: string
+          mood_energy?: number | null
+          next_appointment_id?: string | null
+          observations?: string | null
+          place_label?: string | null
+          published_at?: string | null
+          session_date?: string
+          session_number?: number | null
+          session_total?: number | null
+          status?: string
+          stress_level?: string | null
+          troubleshooting_resource_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          vigilance?: string | null
+          wins?: string | null
+          worked_details?: string | null
+          worked_themes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_reports_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: true
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_reports_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_reports_next_appointment_id_fkey"
+            columns: ["next_appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_reports_troubleshooting_resource_id_fkey"
+            columns: ["troubleshooting_resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      settings: {
+        Row: {
+          admin_notify_email: string | null
+          allow_self_signup: boolean
+          cancellation_policy: string
+          google_review_url: string | null
+          id: number
+          reminders_enabled: boolean
+          retention_years: number
+          updated_at: string
+          updated_by: string | null
+          vat_exempt: boolean
+          vat_mention: string
+        }
+        Insert: {
+          admin_notify_email?: string | null
+          allow_self_signup?: boolean
+          cancellation_policy?: string
+          google_review_url?: string | null
+          id?: number
+          reminders_enabled?: boolean
+          retention_years?: number
+          updated_at?: string
+          updated_by?: string | null
+          vat_exempt?: boolean
+          vat_mention?: string
+        }
+        Update: {
+          admin_notify_email?: string | null
+          allow_self_signup?: boolean
+          cancellation_policy?: string
+          google_review_url?: string | null
+          id?: number
+          reminders_enabled?: boolean
+          retention_years?: number
+          updated_at?: string
+          updated_by?: string | null
+          vat_exempt?: boolean
+          vat_mention?: string
+        }
+        Relationships: []
+      }
+      templates: {
+        Row: {
+          body: string | null
+          created_at: string
+          duration: string | null
+          frequency: string | null
+          id: string
+          is_demo: boolean
+          kind: string
+          level: string | null
+          position: number
+          resource_id: string | null
+          section: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          duration?: string | null
+          frequency?: string | null
+          id?: string
+          is_demo?: boolean
+          kind: string
+          level?: string | null
+          position?: number
+          resource_id?: string | null
+          section?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          duration?: string | null
+          frequency?: string | null
+          id?: string
+          is_demo?: boolean
+          kind?: string
+          level?: string | null
+          position?: number
+          resource_id?: string | null
+          section?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "templates_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      testimonials: {
+        Row: {
+          author_name: string
+          client_id: string | null
+          content: string
+          created_at: string
+          dog_id: string | null
+          dog_name: string | null
+          id: string
+          published_at: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          author_name: string
+          client_id?: string | null
+          content: string
+          created_at?: string
+          dog_id?: string | null
+          dog_name?: string | null
+          id?: string
+          published_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          author_name?: string
+          client_id?: string | null
+          content?: string
+          created_at?: string
+          dog_id?: string | null
+          dog_name?: string | null
+          id?: string
+          published_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "testimonials_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "testimonials_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      confirm_appointment: { Args: { appointment: string }; Returns: undefined }
+      profile_name: { Args: { uid: string }; Returns: string }
+      search_duos: {
+        Args: { filter?: string; lim?: number; off?: number; q?: string }
+        Returns: {
+          activated_at: string
+          archived_at: string
+          client_first_name: string
+          client_id: string
+          client_last_name: string
+          dog_id: string
+          dog_name: string
+          email: string
+          invited_at: string
+          next_appointment: string
+          package_total: number
+          package_used: number
+          phone: string
+          photo_path: string
+          total_count: number
+        }[]
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {},
+  },
+} as const
