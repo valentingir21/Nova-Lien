@@ -26,13 +26,12 @@ function isActive(pathname: string, item: NavItem) {
 /** Navigation latérale (ordinateur). */
 export function SideNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-  let lastGroup: string | undefined;
+  const headers = items.map((it, i) => (it.group && it.group !== items[i - 1]?.group ? it.group : null));
   return (
     <nav aria-label="Navigation principale">
       <ul className={s.navList}>
-        {items.map((it) => {
-          const groupHeader = it.group && it.group !== lastGroup ? it.group : null;
-          lastGroup = it.group ?? lastGroup;
+        {items.map((it, i) => {
+          const groupHeader = headers[i];
           const on = isActive(pathname, it);
           return (
             <li key={it.href}>

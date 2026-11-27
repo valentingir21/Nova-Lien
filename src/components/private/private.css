@@ -175,3 +175,19 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+.nl-private .nl-btn-inline {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  background: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--nl-sage-deep);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nl-private .nl-btn-inline:hover {
+  background: var(--nl-sage-mist);
+}

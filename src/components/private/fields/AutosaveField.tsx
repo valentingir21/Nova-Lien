@@ -62,6 +62,7 @@ export function useAutosave<T>(target: FieldTarget, initial: T, delay = 800) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSaved = useRef<T>(initial);
   const inFlight = useRef(false);
+  const flushRef = useRef<() => Promise<void>>(async () => {});
 
   const flush = useCallback(async () => {
     if (timer.current) clearTimeout(timer.current);
@@ -70,7 +71,7 @@ export function useAutosave<T>(target: FieldTarget, initial: T, delay = 800) {
     if (!p) return;
     if (inFlight.current) {
       // Une sauvegarde est déjà en cours : on reprogramme.
-      timer.current = setTimeout(() => void flush(), 250);
+      timer.current = setTimeout(() => void flushRef.current(), 250);
       return;
     }
     if (JSON.stringify(p.v) === JSON.stringify(lastSaved.current)) {
@@ -104,6 +105,9 @@ export function useAutosave<T>(target: FieldTarget, initial: T, delay = 800) {
       inFlight.current = false;
     }
   }, [target, scope]);
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
 
   const change = useCallback(
     (v: T, immediate = false) => {
@@ -183,6 +187,8 @@ type Common = {
   full?: boolean;
   readOnly?: boolean;
   placeholder?: string;
+  /** Libellé lu par les lecteurs d'écran mais masqué (cellules de tableau). */
+  hideLabel?: boolean;
 };
 
 function Shell({
@@ -195,6 +201,7 @@ function Shell({
   onRetry,
   children,
   as = "label",
+  hideLabel,
 }: {
   id: string;
   label: string;
@@ -205,11 +212,12 @@ function Shell({
   onRetry: () => void;
   children: React.ReactNode;
   as?: "label" | "legend";
+  hideLabel?: boolean;
 }) {
   const head = (
     <div className={s.head}>
       {as === "label" ? (
-        <label htmlFor={id} className={s.label}>
+        <label htmlFor={id} className={hideLabel ? "nl-visually-hidden" : s.label}>
           {label}
         </label>
       ) : (
@@ -245,7 +253,7 @@ export function TextField({
   const a = useAutosave<string>(p.target, initial ?? "");
   const ro = p.readOnly || a.readOnly;
   return (
-    <Shell id={id} label={p.label} hint={p.hint} full={p.full ?? multiline} status={a.status} error={a.error} onRetry={() => void a.flush()}>
+    <Shell id={id} hideLabel={p.hideLabel} label={p.label} hint={p.hint} full={p.full ?? multiline} status={a.status} error={a.error} onRetry={() => void a.flush()}>
       {ro ? (
         <ReadOnlyValue value={type === "date" && a.value ? new Date(a.value + "T12:00:00Z").toLocaleDateString("fr-FR") : a.value} />
       ) : multiline ? (
@@ -285,7 +293,7 @@ export function NumberField({
   const [text, setText] = useState(initial == null ? "" : euros ? String(initial / 100).replace(".", ",") : String(initial));
   const ro = p.readOnly || a.readOnly;
   return (
-    <Shell id={id} label={p.label} hint={p.hint} full={p.full} status={a.status} error={a.error} onRetry={() => void a.flush()}>
+    <Shell id={id} hideLabel={p.hideLabel} label={p.label} hint={p.hint} full={p.full} status={a.status} error={a.error} onRetry={() => void a.flush()}>
       {ro ? (
         <ReadOnlyValue value={text ? (euros ? `${text} €` : text) : null} />
       ) : (
@@ -322,7 +330,7 @@ export function SelectField({
   const a = useAutosave<string>(p.target, initial ?? "");
   const ro = p.readOnly || a.readOnly;
   return (
-    <Shell id={id} label={p.label} hint={p.hint} full={p.full} status={a.status} error={a.error} onRetry={() => void a.flush()}>
+    <Shell id={id} hideLabel={p.hideLabel} label={p.label} hint={p.hint} full={p.full} status={a.status} error={a.error} onRetry={() => void a.flush()}>
       {ro ? (
         <ReadOnlyValue value={options.find((o) => o.value === a.value)?.label ?? a.value} />
       ) : (
@@ -353,7 +361,7 @@ export function YesNoField({
     { v: false, l: labels[1] },
   ];
   return (
-    <Shell as="legend" id={id} label={p.label} hint={p.hint} full={p.full} status={a.status} error={a.error} onRetry={() => void a.flush()}>
+    <Shell as="legend" id={id} hideLabel={p.hideLabel} label={p.label} hint={p.hint} full={p.full} status={a.status} error={a.error} onRetry={() => void a.flush()}>
       <div className={s.chips} role="radiogroup" aria-labelledby={id}>
         {opts.map((o) => {
           const on = a.value === o.v;
@@ -390,7 +398,7 @@ export function ChipsField({
   const a = useAutosave<string[]>(p.target, initial ?? [], 400);
   const ro = p.readOnly || a.readOnly;
   return (
-    <Shell as="legend" id={id} label={p.label} hint={p.hint} full={p.full ?? true} status={a.status} error={a.error} onRetry={() => void a.flush()}>
+    <Shell as="legend" id={id} hideLabel={p.hideLabel} label={p.label} hint={p.hint} full={p.full ?? true} status={a.status} error={a.error} onRetry={() => void a.flush()}>
       <div className={s.chips}>
         {options.map((o) => {
           const on = a.value.includes(o.value);
@@ -425,7 +433,7 @@ export function RadioChipsField({ initial, options, ...p }: Common & { initial: 
   const a = useAutosave<string | null>(p.target, initial, 0);
   const ro = p.readOnly || a.readOnly;
   return (
-    <Shell as="legend" id={id} label={p.label} hint={p.hint} full={p.full ?? true} status={a.status} error={a.error} onRetry={() => void a.flush()}>
+    <Shell as="legend" id={id} hideLabel={p.hideLabel} label={p.label} hint={p.hint} full={p.full ?? true} status={a.status} error={a.error} onRetry={() => void a.flush()}>
       <div className={s.chips} role="radiogroup" aria-labelledby={id}>
         {options.length === 0 && <span className={s.hint}>Cochez d&apos;abord vos attentes ci-dessus.</span>}
         {options.map((o) => {
@@ -459,7 +467,7 @@ export function SliderField({
   const ro = p.readOnly || a.readOnly;
   const v = a.value ?? Math.round((min + max) / 2);
   return (
-    <Shell id={id} label={p.label} hint={p.hint} full={p.full ?? true} status={a.status} error={a.error} onRetry={() => void a.flush()}>
+    <Shell id={id} hideLabel={p.hideLabel} label={p.label} hint={p.hint} full={p.full ?? true} status={a.status} error={a.error} onRetry={() => void a.flush()}>
       <div className={s.sliderWrap}>
         <input
           id={id}

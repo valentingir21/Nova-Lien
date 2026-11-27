@@ -22,15 +22,15 @@
 - [x] Push `modifs-site`
 
 ## Phase 2 : fondations (branche `espace-prive`)
-- [ ] Dépendances (@supabase/ssr, supabase-js, lucide-react, motion, @react-pdf/renderer…)
-- [ ] Variables d'env renommées + .env.example
-- [ ] Migrations : schéma, RLS, storage, triggers audit / updated_at, index
-- [ ] db push sur le projet distant
-- [ ] Seed démo (npm run seed:demo) + purge (npm run seed:purge) + admin:create
-- [ ] Tests RLS (isolation A/B, notes privées, brouillons)
-- [ ] Clients Supabase (server, browser, admin), proxy.ts, gardes de rôle
-- [ ] Auth : connexion, magic link, mot de passe oublié, définir mot de passe, déconnexion, première connexion
-- [ ] Tokens + composants de base (Card, Button, Collapsible, AutosaveField, Badge, Slider, CheckboxGroup, Upload, EmptyState, Skeleton, Toast)
+- [x] Dépendances (@supabase/ssr, supabase-js, lucide-react, motion, @react-pdf/renderer…)
+- [x] Variables d'env renommées + .env.example
+- [x] Migrations : schéma, RLS, storage, triggers audit / updated_at, index
+- [x] db push sur le projet distant
+- [x] Seed démo (npm run seed:demo) + purge (npm run seed:purge) + admin:create
+- [x] Tests RLS (isolation A/B, notes privées, brouillons)
+- [x] Clients Supabase (server, browser, admin), proxy.ts, gardes de rôle
+- [x] Auth : connexion, magic link, mot de passe oublié, définir mot de passe, déconnexion, première connexion
+- [x] Tokens + composants de base (Card, Button, Collapsible, AutosaveField, Badge, Slider, CheckboxGroup, Upload, EmptyState, Skeleton, Toast)
 
 ## Phase 3 : admin
 - [ ] Tableau de bord
@@ -42,9 +42,9 @@
 - [ ] Ressources, modèles, témoignages, réglages, ajout rapide, voir comme le client
 
 ## Phase 4 : client
-- [ ] Layout + nav (onglets bas mobile)
-- [ ] Accueil (maquette ++)
-- [ ] Mon duo, Rendez-vous (.ics, confirmer), Mes séances (devoirs, retour), Nos objectifs (+ frise), Mon forfait, Mes ressources, Mon compte
+- [x] Layout + nav (onglets bas mobile)
+- [x] Accueil (maquette ++)
+- [x] Mon duo, Rendez-vous (.ics, confirmer), Mes séances (devoirs, retour), Nos objectifs (+ frise), Mon forfait, Mes ressources, Mon compte
 
 ## Phase 5 : notifications, PDF, historique, témoignages
 - [ ] sendNotification + templates e-mail + notification_log (skipped)
