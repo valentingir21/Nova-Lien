@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getBrowserClient } from "@/lib/supabase/browser";
 
 /**
@@ -8,7 +8,6 @@ import { getBrowserClient } from "@/lib/supabase/browser";
  * (e-mails par défaut de Supabase Auth, ex. invitation) : jetons dans le fragment #.
  */
 export default function AuthCallback() {
-  const [message, setMessage] = useState("Connexion en cours…");
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const params = new URLSearchParams(window.location.search);
@@ -21,7 +20,6 @@ export default function AuthCallback() {
       return;
     }
     if (!access_token || !refresh_token) {
-      setMessage("Ce lien n'est plus valide.");
       window.location.replace("/connexion?erreur=lien");
       return;
     }
@@ -31,7 +29,7 @@ export default function AuthCallback() {
   }, []);
   return (
     <main style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "#fbfaf4", fontFamily: "var(--font-manrope), system-ui, sans-serif", color: "#4a4f3f" }}>
-      <p>{message}</p>
+      <p>Connexion en cours…</p>
     </main>
   );
 }

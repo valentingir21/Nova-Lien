@@ -11,7 +11,6 @@ import { parisToUtc, parisYmd } from "@/lib/domain/dates";
 import { numberSessions } from "@/lib/domain/progress";
 import { sendNotification } from "@/lib/notifications/send";
 import { appointmentToConfirmEmail, invitationEmail, reportPublishedEmail } from "@/lib/notifications/templates";
-import { env } from "@/lib/env";
 import { appUrl, requestOrigin } from "@/lib/url";
 
 type R<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -106,45 +105,24 @@ export async function inviteClient(clientId: string, dogId: string): Promise<R<{
   const origin = await requestOrigin();
   const redirectTo = `${origin}/auth/confirm?next=/connexion/definir-mot-de-passe`;
 
-  // Compte déjà relié ?
+  // Compte déjà relié ? (relance : lien de (re)définition du mot de passe)
   const { data: existingProfile } = await admin.from("profiles").select("id").eq("client_id", clientId).maybeSingle();
-  let via = "resend";
-  let link: string | undefined;
-
-  if (env.resendKey) {
-    // Lien généré côté serveur par l'API admin, envoyé avec notre gabarit.
-    const type = existingProfile ? "recovery" : "invite";
-    const { data, error } = await admin.auth.admin.generateLink({ type, email: c.email, options: { redirectTo } });
-    if (error || !data) return fail(`Invitation impossible : ${error?.message ?? "erreur inconnue"}`);
-    const props = data.properties;
-    link = `${origin}/auth/confirm?token_hash=${props.hashed_token}&type=${props.verification_type}&next=/connexion/definir-mot-de-passe`;
-    await linkProfile(admin, data.user.id, clientId, c.first_name);
-    const res = await sendNotification("email", {
-      kind: "invitation",
-      to: c.email,
-      relatedId: clientId,
-      email: invitationEmail({ firstName: c.first_name, dogName: dog?.name ?? "votre chien", url: link }),
-    });
-    if (res.status !== "sent") via = "skipped";
-  } else {
-    via = "supabase";
-    if (existingProfile) {
-      const { error } = await admin.auth.resetPasswordForEmail(c.email, { redirectTo });
-      if (error) return fail(`Relance impossible : ${error.message}`);
-    } else {
-      const { data, error } = await admin.auth.admin.inviteUserByEmail(c.email, { redirectTo, data: { display_name: c.first_name } });
-      if (error || !data.user) return fail(error?.message.includes("already") ? "Un compte existe déjà avec cet e-mail." : `Invitation impossible : ${error?.message}`);
-      await linkProfile(admin, data.user.id, clientId, c.first_name);
-    }
-    await admin.from("notification_log").insert({
-      kind: "invitation",
-      channel: "email",
-      recipient: c.email,
-      subject: "Invitation (e-mail par défaut de Supabase Auth)",
-      related_id: clientId,
-      status: "sent",
-    });
+  const type = existingProfile ? "recovery" : "invite";
+  const { data, error } = await admin.auth.admin.generateLink({ type, email: c.email, options: { redirectTo } });
+  if (error || !data) {
+    return fail(error?.message?.includes("already") ? "Un compte existe déjà avec cet e-mail sans être relié à ce dossier." : `Invitation impossible : ${error?.message ?? "erreur inconnue"}`);
   }
+  const props = data.properties;
+  const link = `${origin}/auth/confirm?token_hash=${props.hashed_token}&type=${props.verification_type}&next=/connexion/definir-mot-de-passe`;
+  await linkProfile(admin, data.user.id, clientId, c.first_name);
+  // Envoi par Resend avec notre gabarit ; sans clé valide : statut « skipped » et lien à copier.
+  const res = await sendNotification("email", {
+    kind: "invitation",
+    to: c.email,
+    relatedId: clientId,
+    email: invitationEmail({ firstName: c.first_name, dogName: dog?.name ?? "votre chien", url: link }),
+  });
+  const via = res.status === "sent" ? "resend" : "skipped";
   await supabase.from("clients").update({ invited_at: new Date().toISOString() }).eq("id", clientId);
   revalidatePath("/admin", "layout");
   return { ok: true, via, link: via === "skipped" ? link : undefined };

@@ -28,7 +28,7 @@ export function InviteButton({ clientId, dogId, invited, active, hasEmail }: { c
             if (r.via === "skipped" && r.link) {
               setLink(r.link);
               toast("E-mail non envoyé (Resend non configuré) : copiez le lien.", "info");
-            } else toast(r.via === "supabase" ? "Invitation envoyée (e-mail Supabase par défaut)." : "Invitation envoyée.");
+            } else toast("Invitation envoyée par e-mail.");
             router.refresh();
           })
         }
