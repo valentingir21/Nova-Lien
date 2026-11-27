@@ -132,11 +132,11 @@ export function Onboarding({ firstName, dogName, photo }: { firstName: string; d
                 <span />
               )}
               {step < 2 ? (
-                <Button type="button" onClick={() => setStep(step + 1)} disabled={step === 1 && !consent}>
+                <Button key="next" type="button" onClick={() => setStep(step + 1)} disabled={step === 1 && !consent}>
                   Continuer <ArrowRight size={16} strokeWidth={1.8} />
                 </Button>
               ) : (
-                <Button type="submit" disabled={pending || !consent}>
+                <Button key="submit" type="submit" disabled={pending || !consent}>
                   {pending ? "Un instant…" : "Découvrir mon espace"} <ArrowRight size={16} strokeWidth={1.8} />
                 </Button>
               )}
