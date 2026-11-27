@@ -19,6 +19,12 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"), "/espace");
 
+  // Lien au format « implicite » (jetons dans le fragment #, invisible côté serveur) :
+  // le fragment est conservé par le navigateur lors de la redirection.
+  if (!tokenHash && !code) {
+    return NextResponse.redirect(new URL(`/auth/callback?next=${encodeURIComponent(next)}`, origin));
+  }
+
   const supabase = await createClient();
   let ok = false;
   if (tokenHash && type) {
