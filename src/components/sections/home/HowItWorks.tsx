@@ -3,6 +3,7 @@ import Eyebrow from "@/components/ui/Eyebrow";
 export default function HowItWorks() {
   return (
     <section
+      className="hw-section"
       style={{
         minHeight: "calc(100vh - 96px)",
         display: "flex",
@@ -29,6 +30,14 @@ export default function HowItWorks() {
             <br />
             <span style={{ color: "#6b7a44" }}>un accompagnement&nbsp;?</span>
           </h2>
+          <style>{`
+            @media (max-width: 768px) {
+              .hw-section { padding: 48px 20px !important; min-height: unset !important; }
+              .hw-section h2 { font-size: clamp(32px, 10vw, 44px) !important; overflow-wrap: break-word; }
+              .hw-grid { grid-template-columns: minmax(0, 1fr) !important; }
+              .hw-grid > * { padding: 24px 20px !important; min-width: 0; }
+            }
+          `}</style>
           <p
             style={{
               fontFamily: "var(--font-manrope), system-ui, sans-serif",
@@ -44,7 +53,7 @@ export default function HowItWorks() {
           </p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+        <div className="hw-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
           {/* Bilan */}
           <div
             style={{

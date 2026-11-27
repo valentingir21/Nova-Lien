@@ -33,7 +33,26 @@ const formations = [
 
 export default function ParcoursSection() {
   return (
-    <section style={{ padding: "100px 56px 120px", background: "#fbfaf4" }}>
+    <section className="pc-section" style={{ padding: "100px 56px 120px", background: "#fbfaf4" }}>
+      <style>{`
+        @media (max-width: 768px) {
+          .pc-section { padding: 72px 20px 88px !important; }
+          .pc-row { grid-template-columns: 56px minmax(0, 1fr) !important; gap: 12px !important; }
+          .pc-line { left: 56px !important; }
+          .pc-year { padding: 10px 4px !important; font-size: 16px !important; }
+          .pc-year-ongoing { font-size: 8px !important; letter-spacing: 0.04em !important; }
+          .pc-card { padding: 16px 18px !important; }
+          .pc-card h3 { font-size: 18px !important; overflow-wrap: break-word; }
+        }
+        @media (max-width: 360px) {
+          .pc-row { grid-template-columns: 48px minmax(0, 1fr) !important; gap: 10px !important; }
+          .pc-line { left: 48px !important; }
+          .pc-year { font-size: 14px !important; }
+          .pc-year-ongoing { font-size: 8px !important; }
+          .pc-card { padding: 14px 14px !important; }
+          .pc-card h3 { font-size: 16px !important; }
+        }
+      `}</style>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 64 }}>
           <Eyebrow>Mon parcours</Eyebrow>
@@ -55,20 +74,22 @@ export default function ParcoursSection() {
         </div>
 
         <div style={{ position: "relative", maxWidth: 860, margin: "0 auto" }}>
-          <div style={{ position: "absolute", left: 80, top: 20, bottom: 20, width: 2, background: "#e8e4d4" }} />
+          <div className="pc-line" style={{ position: "absolute", left: 80, top: 20, bottom: 20, width: 2, background: "#e8e4d4" }} />
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             {formations.map((f, i) => (
               <div
                 key={i}
+                className="pc-row"
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "80px 1fr",
+                  gridTemplateColumns: "80px minmax(0, 1fr)",
                   gap: 28,
                   alignItems: "flex-start",
                 }}
               >
                 <div
+                  className={f.ongoing ? "pc-year pc-year-ongoing" : "pc-year"}
                   style={{
                     fontFamily: f.ongoing ? "var(--font-manrope), system-ui, sans-serif" : "var(--font-quicksand), system-ui, sans-serif",
                     fontWeight: 700,
@@ -88,6 +109,7 @@ export default function ParcoursSection() {
                 </div>
 
                 <div
+                  className="pc-card"
                   style={{
                     background: f.ongoing ? "#f1ecdc" : "#ffffff",
                     border: f.ongoing ? "1px dashed #c9b78f" : "1px solid #e8e4d4",

@@ -135,7 +135,8 @@ export default function ContactForm() {
 
   if (status === "success") {
     return (
-      <section style={{ padding: "80px 56px", background: "#fbfaf4" }}>
+      <section className="cf-section" style={{ padding: "80px 56px", background: "#fbfaf4" }}>
+        <style>{`@media (max-width: 768px) { .cf-section { padding-left: 20px !important; padding-right: 20px !important; } }`}</style>
         <div
           style={{
             maxWidth: 640,
@@ -178,7 +179,19 @@ export default function ContactForm() {
   }
 
   return (
-    <section style={{ padding: "80px 56px", background: "#fbfaf4" }}>
+    <section className="cf-section" style={{ padding: "80px 56px", background: "#fbfaf4" }}>
+      <style>{`
+        @media (max-width: 768px) {
+          .cf-section { padding-left: 20px !important; padding-right: 20px !important; padding-top: 56px !important; padding-bottom: 56px !important; }
+          .cf-card { padding: 24px 18px !important; }
+          .cf-grid2 { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
+          .cf-grid2 > * { min-width: 0; }
+          .cf-avail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto !important; gap: 8px !important; }
+          .cf-avail > * { min-width: 0; }
+          .cf-avail > :first-child { grid-column: 1 / -1; }
+          .cf-section input, .cf-section select, .cf-section textarea { max-width: 100%; min-width: 0; }
+        }
+      `}</style>
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
         <div style={{ marginBottom: 48 }}>
           <div
@@ -234,9 +247,9 @@ export default function ContactForm() {
           <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
 
             {/* Section 1 : Vos coordonnées */}
-            <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
+            <div className="cf-card" style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Vos coordonnées</p>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+              <div className="cf-grid2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
                 <div>
                   <label style={labelStyle}>Nom et prénom *</label>
                   <input {...register("fullName")} placeholder="Marie Dupont" style={inputStyle} />
@@ -261,9 +274,9 @@ export default function ContactForm() {
             </div>
 
             {/* Section 2 : Votre chien */}
-            <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
+            <div className="cf-card" style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Votre chien</p>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+              <div className="cf-grid2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
                 <div>
                   <label style={labelStyle}>Nom du chien *</label>
                   <input {...register("dogName")} placeholder="Rex" style={inputStyle} />
@@ -298,7 +311,7 @@ export default function ContactForm() {
             </div>
 
             {/* Section 3 : Objet de la demande */}
-            <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
+            <div className="cf-card" style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Ce qui vous amène *</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 24 }}>
                 {serviceOptions.map((s) => {
@@ -341,14 +354,14 @@ export default function ContactForm() {
             </div>
 
             {/* Section 4 : Disponibilités */}
-            <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
+            <div className="cf-card" style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Vos disponibilités *</p>
               <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 14, color: "#7a7f6b", marginTop: -10, marginBottom: 20 }}>
                 Indiquez 5 créneaux minimum préférentiels (non contractuels). Vous pouvez en ajouter davantage.
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {fields.map((field, i) => (
-                  <div key={field.id} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr auto", gap: 12, alignItems: "end" }}>
+                  <div key={field.id} className="cf-avail" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr auto", gap: 12, alignItems: "end" }}>
                     <div>
                       {i === 0 && <label style={labelStyle}>Date souhaitée</label>}
                       <input

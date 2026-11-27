@@ -46,6 +46,25 @@ const coords = [
   },
 ];
 
+/**
+ * Adresse e-mail : version intacte sur desktop (rendu inchangé), version avec
+ * point de coupure avant « @ » sur mobile. Une seule des deux est affichée.
+ */
+function breakEmail(v: string) {
+  const i = v.indexOf("@");
+  if (i <= 0) return v;
+  return (
+    <>
+      <span className="email-full">{v}</span>
+      <span className="email-split">
+        {v.slice(0, i)}
+        <wbr />
+        {v.slice(i)}
+      </span>
+    </>
+  );
+}
+
 export default function ContactHome() {
   return (
     <section className="contact-section" style={{ padding: "120px 56px", background: "#f1ecdc" }}>
@@ -138,7 +157,7 @@ export default function ContactHome() {
                       color: "#1c2018",
                     }}
                   >
-                    {x.v}
+                    {breakEmail(x.v)}
                     <span style={{ color: "#6b7a44", display: "flex" }}>{x.icon}</span>
                   </span>
                 </a>

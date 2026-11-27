@@ -78,10 +78,27 @@ const services = [
 export default function ServicesPage() {
   return (
     <>
+      <style>{`
+        @media (max-width: 768px) {
+          .sv-section { padding-left: 20px !important; padding-right: 20px !important; }
+          .sv-hero { padding-top: 48px !important; padding-bottom: 48px !important; }
+          .sv-article { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; padding: 28px 20px !important; border-radius: 28px !important; }
+          .sv-article > * { min-width: 0; }
+          .sv-article h2 { font-size: clamp(28px, 9vw, 40px) !important; overflow-wrap: break-word; }
+          .sv-cta-link { gap: 12px; }
+          .sv-grid3, .sv-grid4, .sv-grid2 { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
+          .sv-grid3 > *, .sv-grid4 > *, .sv-grid2 > * { min-width: 0; }
+          .sv-grid4 > * { transform: none !important; }
+          .sv-grid2 { gap: 32px !important; }
+          .sv-final { grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; padding: 36px 22px !important; }
+          .sv-final h2 { font-size: 32px !important; }
+          .sv-tall { padding-top: 64px !important; padding-bottom: 64px !important; }
+        }
+      `}</style>
       <HowItWorks />
 
       {/* HERO */}
-      <section style={{ padding: "70px 56px 80px", background: "#fbfaf4" }}>
+      <section className="sv-section sv-hero" style={{ padding: "70px 56px 80px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto", textAlign: "center" }}>
           <Eyebrow>Mes prestations</Eyebrow>
           <h1
@@ -104,11 +121,12 @@ export default function ServicesPage() {
       </section>
 
       {/* PRESTATIONS */}
-      <section id="prestations" style={{ padding: "0 56px 60px", background: "#fbfaf4" }}>
+      <section id="prestations" className="sv-section" style={{ padding: "0 56px 60px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40 }}>
           {services.map((s, i) => (
             <article
               key={i}
+              className="sv-article"
               style={{
                 background: s.tone === "sage" ? "#f1ecdc" : "#ffffff",
                 border: s.tone === "cream" ? "1px solid #e8e4d4" : "none",
@@ -269,6 +287,7 @@ export default function ServicesPage() {
 
                 <Link
                   href="/contact"
+                  className="sv-cta-link"
                   style={{
                     marginTop: 4,
                     background: "#8f9e63",
@@ -310,7 +329,7 @@ export default function ServicesPage() {
       </section>
 
       {/* LIEUX */}
-      <section style={{ padding: "110px 56px", background: "#f1ecdc" }}>
+      <section className="sv-section sv-tall" style={{ padding: "110px 56px", background: "#f1ecdc" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 56 }}>
             <Eyebrow>Les séances de suivi</Eyebrow>
@@ -343,7 +362,7 @@ export default function ServicesPage() {
               séance soit la plus efficace possible.
             </p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20 }}>
+          <div className="sv-grid3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20 }}>
             {[
               { n: "01", t: "À votre domicile", d: "Pour travailler directement dans l'environnement du quotidien de votre chien." },
               { n: "02", t: "En extérieur", d: "Séance de suivi en extérieur : en nature, environnement urbain, apprendre la gestion de l'environnement avec ces différents stimuli." },
@@ -414,7 +433,7 @@ export default function ServicesPage() {
       </section>
 
       {/* FORFAITS */}
-      <section style={{ padding: "80px 56px", background: "#fbfaf4" }}>
+      <section className="sv-section sv-tall" style={{ padding: "80px 56px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 56 }}>
             <Eyebrow>Forfaits</Eyebrow>
@@ -434,7 +453,7 @@ export default function ServicesPage() {
               <span style={{ color: "#6b7a44" }}>plus c&apos;est doux.</span>
             </h2>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 20, alignItems: "stretch" }}>
+          <div className="sv-grid4" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 20, alignItems: "stretch" }}>
             {[
               { name: "Découverte", sessions: 3, price: 150, discount: 0, pop: false, desc: "Pour démarrer ou traiter une problématique ciblée." },
               { name: "Accompagnement", sessions: 5, price: 238, discount: 5, pop: true, desc: "Le plus choisi, pour un travail de fond, structuré et progressif." },
@@ -616,9 +635,9 @@ export default function ServicesPage() {
       </section>
 
       {/* MODALITES */}
-      <section style={{ padding: "80px 56px", background: "#f1ecdc" }}>
+      <section className="sv-section sv-tall" style={{ padding: "80px 56px", background: "#f1ecdc" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: 72, alignItems: "flex-start" }}>
+          <div className="sv-grid2" style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr", gap: 72, alignItems: "flex-start" }}>
             <div>
               <Eyebrow>Modalités</Eyebrow>
               <h2
@@ -683,8 +702,9 @@ export default function ServicesPage() {
       </section>
 
       {/* DOUBT BANNER */}
-      <section style={{ padding: "110px 56px", background: "#fbfaf4" }}>
+      <section className="sv-section sv-tall" style={{ padding: "110px 56px", background: "#fbfaf4" }}>
         <div
+          className="sv-final"
           style={{
             maxWidth: 1100,
             margin: "0 auto",

@@ -291,7 +291,13 @@ export default function FAQPage() {
   return (
     <>
       {/* HERO */}
-      <section style={{ padding: "70px 56px 80px", background: "#fbfaf4" }}>
+      <section className="faq-hero" style={{ padding: "70px 56px 80px", background: "#fbfaf4" }}>
+        <style>{`
+          @media (max-width: 768px) {
+            .faq-hero { padding-left: 20px !important; padding-right: 20px !important; }
+            .faq-hero h1 { font-size: clamp(44px, 14vw, 64px) !important; }
+          }
+        `}</style>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <h1
             style={{

@@ -17,11 +17,44 @@ const coords = [
 
 const villes = ["Dijon", "Chenôve", "Quetigny", "Marsannay-la-Côte", "Talant", "Ahuy", "Fontaine-lès-Dijon", "Gevrey-Chambertin", "Genlis", "Is-sur-Tille", "Saulon-la-Chapelle", "Sombernon", "Nuits-Saint-Georges", "Selongey", "Mirebeau-sur-Bèze", "Chevigny-Saint-Sauveur"];
 
+/**
+ * Adresse e-mail : version intacte sur desktop (rendu inchangé), version avec
+ * point de coupure avant « @ » sur mobile. Une seule des deux est affichée.
+ */
+function breakEmail(v: string) {
+  const i = v.indexOf("@");
+  if (i <= 0) return v;
+  return (
+    <>
+      <span className="email-full">{v}</span>
+      <span className="email-split">
+        {v.slice(0, i)}
+        <wbr />
+        {v.slice(i)}
+      </span>
+    </>
+  );
+}
+
 export default function ContactPage() {
   return (
     <>
+      <style>{`
+        @media (max-width: 768px) {
+          .ct-section { padding-left: 20px !important; padding-right: 20px !important; }
+          .ct-hero { padding-top: 48px !important; padding-bottom: 40px !important; }
+          .ct-hero h1 { font-size: clamp(34px, 11vw, 56px) !important; overflow-wrap: break-word; }
+          .ct-coords { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+          .ct-coords > * { min-width: 0; }
+          .ct-coords a, .ct-coords a * { overflow-wrap: break-word; }
+          .ct-zone { grid-template-columns: minmax(0, 1fr) !important; gap: 32px !important; }
+          .ct-zone > * { min-width: 0; }
+          .ct-outro { padding: 36px 22px !important; }
+          .ct-tall { padding-top: 64px !important; padding-bottom: 64px !important; }
+        }
+      `}</style>
       {/* HERO */}
-      <section style={{ padding: "70px 56px 60px", background: "#fbfaf4" }}>
+      <section className="ct-section ct-hero" style={{ padding: "70px 56px 60px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <h1
             style={{
@@ -57,9 +90,9 @@ export default function ContactPage() {
       </section>
 
       {/* COORDINATES */}
-      <section style={{ padding: "40px 56px 80px", background: "#fbfaf4" }}>
+      <section className="ct-section" style={{ padding: "40px 56px 80px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 16 }}>
+          <div className="ct-coords" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 16 }}>
             {coords.map((x, i) => (
               <a
                 key={i}
@@ -97,7 +130,7 @@ export default function ContactPage() {
                     marginTop: 6,
                   }}
                 >
-                  {x.v}
+                  {breakEmail(x.v)}
                 </div>
                 <div
                   style={{
@@ -115,9 +148,9 @@ export default function ContactPage() {
       </section>
 
       {/* ZONE */}
-      <section style={{ padding: "80px 56px", background: "#f1ecdc" }}>
+      <section className="ct-section ct-tall" style={{ padding: "80px 56px", background: "#f1ecdc" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "center" }}>
+          <div className="ct-zone" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "center" }}>
             <div>
               <Eyebrow>Zone d&apos;intervention</Eyebrow>
               <h2
@@ -283,8 +316,9 @@ export default function ContactPage() {
       <ContactForm />
 
       {/* OUTRO */}
-      <section style={{ padding: "0 56px 110px", background: "#fbfaf4" }}>
+      <section className="ct-section" style={{ padding: "0 56px 110px", background: "#fbfaf4" }}>
         <div
+          className="ct-outro"
           style={{
             maxWidth: 800,
             margin: "0 auto",
