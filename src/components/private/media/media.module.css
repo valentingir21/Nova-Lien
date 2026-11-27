@@ -1,0 +1,96 @@
+.drop {
+  border: 1.5px dashed var(--nl-border-strong);
+  border-radius: var(--nl-radius);
+  background: var(--nl-cream-soft);
+  padding: 22px 16px;
+  text-align: center;
+  color: var(--nl-sage-deep);
+  transition: background 0.2s, border-color 0.2s;
+}
+.dropOn {
+  background: var(--nl-sage-mist);
+  border-color: var(--nl-sage);
+}
+.dropCompact {
+  padding: 14px;
+}
+.dropTitle {
+  font-weight: 650;
+  color: var(--nl-ink);
+  margin-top: 6px !important;
+  font-size: 15px;
+}
+.dropHint {
+  font-size: 13px;
+  color: var(--nl-muted);
+  margin-top: 4px !important;
+}
+.dropActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dropBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-ink);
+  cursor: pointer;
+}
+.dropBtn:hover {
+  border-color: var(--nl-border-strong);
+}
+.queue {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.queueItem {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--nl-border);
+  font-size: 13px;
+}
+.queueName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--nl-body);
+}
+.queueClose {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--nl-muted);
+}
+.queueError {
+  color: var(--nl-danger);
+  margin-top: 4px !important;
+  line-height: 1.4;
+}
+.bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--nl-sage-mist);
+  margin-top: 6px;
+  overflow: hidden;
+}
+.barFill {
+  height: 100%;
+  background: var(--nl-sage);
+  border-radius: 99px;
+  transition: width 0.3s;
+}

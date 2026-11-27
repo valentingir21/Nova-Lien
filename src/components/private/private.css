@@ -170,3 +170,8 @@
     display: none !important;
   }
 }
+@media (max-width: 860px) {
+  .nl-private .nl-two {
+    grid-template-columns: 1fr !important;
+  }
+}

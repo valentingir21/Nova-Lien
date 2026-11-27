@@ -234,3 +234,83 @@ export async function submitTestimonial(_: unknown, form: FormData): Promise<{ e
   revalidatePath("/espace/compte");
   return { ok: true };
 }
+
+/** Enregistre une photo / vidéo déposée dans le retour de séance. */
+export async function addFeedbackMedia(input: { feedbackId: string; dogId: string; path: string; kind: "image" | "video" }): Promise<Result> {
+  let viewer;
+  try {
+    viewer = await assertClient();
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+  const p = z
+    .object({ feedbackId: uuid, dogId: uuid, path: z.string().max(300), kind: z.enum(["image", "video"]) })
+    .safeParse(input);
+  if (!p.success || !p.data.path.startsWith(`${p.data.dogId}/feedback/`)) return { ok: false, error: "Requête invalide." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("media").insert({
+    dog_id: p.data.dogId,
+    feedback_id: p.data.feedbackId,
+    kind: p.data.kind,
+    storage_path: p.data.path,
+    uploaded_by: viewer.userId,
+  });
+  if (error) return { ok: false, error: "Le fichier n'a pas pu être ajouté." };
+  revalidatePath("/espace/seances", "layout");
+  return { ok: true };
+}
+
+export async function removeFeedbackMedia(mediaId: string): Promise<Result> {
+  try {
+    await assertClient();
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+  if (!uuid.safeParse(mediaId).success) return { ok: false, error: "Requête invalide." };
+  const supabase = await createClient();
+  const { data } = await supabase.from("media").delete().eq("id", mediaId).select("storage_path").maybeSingle();
+  if (data?.storage_path) await supabase.storage.from("media").remove([data.storage_path]);
+  revalidatePath("/espace/seances", "layout");
+  return { ok: true };
+}
+
+/** Changement de mot de passe depuis « Mon compte ». */
+export async function changePassword(_: unknown, form: FormData): Promise<{ error?: string; info?: string } | undefined> {
+  try {
+    await assertClient();
+  } catch {
+    return { error: "Action réservée au titulaire du compte." };
+  }
+  const pwd = String(form.get("password") ?? "");
+  if (pwd.length < 10 || !/[a-zA-Z]/.test(pwd) || !/\d/.test(pwd)) return { error: "10 caractères minimum, avec au moins une lettre et un chiffre." };
+  if (pwd !== String(form.get("confirm") ?? "")) return { error: "Les deux mots de passe ne correspondent pas." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: pwd });
+  if (error) return { error: error.code === "same_password" ? "Choisissez un mot de passe différent de l'actuel." : "Le mot de passe n'a pas pu être modifié." };
+  return { info: "Votre mot de passe a bien été modifié." };
+}
+
+/** Demande de suppression du dossier (traitée par Amandine, double confirmation côté admin). */
+export async function requestDeletion(): Promise<Result> {
+  let viewer;
+  try {
+    viewer = await assertClient();
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+  const supabase = await createClient();
+  const { data: c } = await supabase.from("clients").select("first_name, last_name").eq("id", viewer.clientId).single();
+  const name = `${c?.first_name ?? ""} ${c?.last_name ?? ""}`.trim();
+  const safe = name.replace(/[&<>"']/g, "");
+  await sendNotification("email", {
+    kind: "deletion_request_admin",
+    to: await adminInbox(),
+    relatedId: viewer.clientId,
+    email: {
+      subject: `Demande de suppression de données : ${name}`,
+      html: `<p>${safe} demande la suppression de son dossier et de ses données depuis son espace.</p><p>Dossier : ${appUrl()}/admin/dossiers?q=${encodeURIComponent(name)}</p><p>Rappel : la demande doit être traitée dans un délai d'un mois (RGPD).</p>`,
+      text: `${name} demande la suppression de son dossier. ${appUrl()}/admin/dossiers`,
+    },
+  });
+  return { ok: true };
+}

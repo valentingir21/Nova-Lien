@@ -383,8 +383,9 @@ export function ChipsField({
   initial,
   options,
   single,
+  onValueChange,
   ...p
-}: Common & { initial: string[] | null; options: Option[]; single?: boolean }) {
+}: Common & { initial: string[] | null; options: Option[]; single?: boolean; onValueChange?: (v: string[]) => void }) {
   const id = useId();
   const a = useAutosave<string[]>(p.target, initial ?? [], 400);
   const ro = p.readOnly || a.readOnly;
@@ -403,6 +404,7 @@ export function ChipsField({
                   if (ro) return;
                   const next = single ? (on ? [] : [o.value]) : on ? a.value.filter((x) => x !== o.value) : [...a.value, o.value];
                   a.change(next);
+                  onValueChange?.(next);
                 }}
               />
               <span className={s.check} aria-hidden="true">

@@ -11,6 +11,8 @@
   gap: 10px;
 }
 .label {
+  flex: 1;
+  min-width: 0;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--nl-ink);
