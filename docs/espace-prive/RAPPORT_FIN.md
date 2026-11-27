@@ -176,7 +176,7 @@ Les deux branches sont poussées sur `origin` : Vercel a dû générer une previ
 
 Ces 6 parcours e2e passent. Ils ont d'ailleurs révélé et fait corriger un bug : l'étape « notifications » de la première connexion était sautée.
 
-Des captures ont été vérifiées à 375 px et 1440 px. Les pages publiques sont inchangées hors modifications demandées, à l'exception d'une petite icône « Espace client » dans la nav (et d'un lien dans le menu mobile et le footer).
+Les débordements horizontaux préexistants sur mobile (À propos, Services, Contact, et à 320 px l'accueil et la FAQ) ont été corrigés sur `modifs-site` (`abbc0cf`) : plus aucun débordement de 320 à 414 px sur les 8 pages publiques, et le rendu desktop est identique au pixel près (comparaison avant/après à 1024 et 1440 px). Des captures ont été vérifiées à 375 px et 1440 px. Les pages publiques sont inchangées hors modifications demandées, à l'exception d'une petite icône « Espace client » dans la nav (et d'un lien dans le menu mobile et le footer).
 
 ---
 
@@ -282,7 +282,6 @@ Pour l'espace privé :
 ---
 
 ## 6. Limites connues et idées pour la suite
-- **Débordements horizontaux sur mobile, déjà présents avant cette mission** (à 375 px) : Parcours (À propos), Services, Contact (lignes d'e-mail et d'Instagram). Non corrigés pour respecter « aucune modification hors demande ». Correction simple à prévoir.
 - **Inscription libre** : le réglage `allow_self_signup` existe (Admin > Réglages) et l'inscription Supabase est fermée. Le parcours d'inscription autonome (page et création automatique du dossier) **n'est pas développé** : à faire le jour où ce sera ouvert, sans refonte du schéma.
 - **SMS** : canal prévu dans `sendNotification` et dans les préférences (grisé). Il reste à brancher un fournisseur (Brevo, Twilio…).
 - **Vidéos** : 50 Mo maximum par fichier (plan gratuit Supabase). Au-delà, utiliser un lien YouTube non répertorié ou Vimeo, ce qui est déjà prévu dans l'interface. Passer à Supabase Pro relèverait la limite.
