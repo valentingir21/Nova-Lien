@@ -6,7 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:rls": "vitest run tests/rls",
+    "test:e2e": "playwright test",
+    "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
+    "seed:purge": "tsx --env-file=.env.local scripts/seed-demo.ts purge",
+    "admin:create": "tsx --env-file=.env.local scripts/admin-create.ts",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types typescript --linked > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
