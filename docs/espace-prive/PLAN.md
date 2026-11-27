@@ -33,13 +33,13 @@
 - [x] Tokens + composants de base (Card, Button, Collapsible, AutosaveField, Badge, Slider, CheckboxGroup, Upload, EmptyState, Skeleton, Toast)
 
 ## Phase 3 : admin
-- [ ] Tableau de bord
-- [ ] Dossiers clients (liste, recherche, filtres)
-- [ ] Création de dossier (assistant) + invitation
-- [ ] Fiche du duo (A à E, autosave, historique)
-- [ ] Forfaits, rendez-vous (calendrier), lieux
-- [ ] Éditeur de compte rendu (modèles, devoirs, médias, publication, aperçu, PDF, notes privées)
-- [ ] Ressources, modèles, témoignages, réglages, ajout rapide, voir comme le client
+- [x] Tableau de bord
+- [x] Dossiers clients (liste, recherche, filtres)
+- [x] Création de dossier (assistant) + invitation
+- [x] Fiche du duo (A à E, autosave, historique)
+- [x] Forfaits, rendez-vous (calendrier), lieux
+- [x] Éditeur de compte rendu (modèles, devoirs, médias, publication, aperçu, PDF, notes privées)
+- [x] Ressources, modèles, témoignages, réglages, ajout rapide, voir comme le client
 
 ## Phase 4 : client
 - [x] Layout + nav (onglets bas mobile)
@@ -47,14 +47,14 @@
 - [x] Mon duo, Rendez-vous (.ics, confirmer), Mes séances (devoirs, retour), Nos objectifs (+ frise), Mon forfait, Mes ressources, Mon compte
 
 ## Phase 5 : notifications, PDF, historique, témoignages
-- [ ] sendNotification + templates e-mail + notification_log (skipped)
-- [ ] Cron J-2 (vercel.json)
-- [ ] PDF compte rendu + fiche duo
-- [ ] Témoignages publiés sur le site public
+- [x] sendNotification + templates e-mail + notification_log (skipped)
+- [x] Cron J-2 (vercel.json)
+- [x] PDF compte rendu + fiche duo
+- [x] Témoignages publiés sur le site public
 
 ## Phase 6 : RGPD, PWA, finitions
-- [ ] /confidentialite mise à jour, RGPD.md, export / suppression
-- [ ] PWA (manifest, icônes, hors-ligne)
-- [ ] Tests unitaires + e2e
-- [ ] Relecture textes
-- [ ] RAPPORT_FIN.md
+- [x] /confidentialite mise à jour, RGPD.md, export / suppression
+- [x] PWA (manifest, icônes, hors-ligne)
+- [x] Tests unitaires + e2e
+- [x] Relecture textes
+- [x] RAPPORT_FIN.md
