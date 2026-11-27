@@ -1,9 +1,9 @@
 import Eyebrow from "@/components/ui/Eyebrow";
 
 const principles = [
-  { n: "01", t: "Observer", d: "On part de ton chien : son histoire, son langage corporel, ses motivations, ses déclencheurs." },
-  { n: "02", t: "Comprendre", d: "On décrypte ensemble. Chaque comportement raconte quelque chose — on le lit avant d'y répondre." },
-  { n: "03", t: "Construire", d: "Méthodes positives, exercices progressifs, ajustements en réel. Tu repars avec un plan concret." },
+  { n: "01", t: "Observer", d: "On part de votre chien : son histoire, son langage corporel, ses motivations, ses déclencheurs." },
+  { n: "02", t: "Comprendre", d: "On décrypte ensemble. Chaque comportement raconte quelque chose." },
+  { n: "03", t: "Construire", d: "Méthodes positives, exercices progressifs, ajustements en réel. Vous repartez avec un plan concret." },
   { n: "04", t: "Renforcer", d: "Le lien se construit dans la durée. On reste en contact, on ajuste, on célèbre les progrès." },
 ];
 

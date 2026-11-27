@@ -3,7 +3,7 @@ import CheckIcon from "@/components/ui/CheckIcon";
 import PawPattern from "@/components/ui/PawPattern";
 
 const benefits = [
-  "Décrypter visuellement ton chien",
+  "Décrypter visuellement votre chien",
   "Comprendre et respecter ses émotions",
   "Savoir réagir dans chaque situation",
   "Atteindre vos objectifs ensemble",
@@ -32,7 +32,7 @@ export default function Benefits() {
           }}
         >
           <div>
-            <Eyebrow light>Ce que tu repars avec</Eyebrow>
+            <Eyebrow light>Ce avec quoi vous repartez</Eyebrow>
             <h2
               style={{
                 fontFamily: "var(--font-quicksand), system-ui, sans-serif",

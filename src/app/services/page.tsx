@@ -7,7 +7,7 @@ import PawPattern from "@/components/ui/PawPattern";
 import HowItWorks from "@/components/sections/home/HowItWorks";
 
 export const metadata: Metadata = {
-  title: "Services — Les 4 prestations",
+  title: "Services : les 4 prestations",
   description:
     "Éducation chiot, conseils pré-adoption, rééducation comportementale, renforcement du lien humain-chien. Tout commence par un bilan comportemental à 50€.",
 };
@@ -63,7 +63,7 @@ const services = [
     tag: "Reconnexion",
     title: "Renforcement du lien humain-chien",
     hook: "Vous aimez votre chien, mais vous ne vous comprenez plus vraiment ?",
-    intro: "Vous avez perdu confiance en lui — ou en vous ? Vous sentez que quelque chose coince dans votre relation, sans savoir exactement quoi ?",
+    intro: "Vous avez perdu confiance en lui ou en vous ? Vous sentez que quelque chose coince dans votre relation, sans savoir exactement quoi ?",
     bullets: [
       "Retrouver une communication claire et apaisée",
       "Reconstruire la confiance dans les deux sens",
@@ -405,6 +405,11 @@ export default function ServicesPage() {
               </div>
             ))}
           </div>
+          <figure style={{ margin: "40px auto 0", maxWidth: 820 }}>
+            <div style={{ borderRadius: 28, overflow: "hidden", boxShadow: "0 24px 60px rgba(28,32,24,0.10)" }}>
+              <ImagePlaceholder tone="sage" aspect={0.5} label="Photo collaboration avec Valérie" />
+            </div>
+          </figure>
         </div>
       </section>
 
@@ -431,10 +436,10 @@ export default function ServicesPage() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 20, alignItems: "stretch" }}>
             {[
-              { name: "Découverte", sessions: 3, economy: 0, pop: false, desc: "Pour démarrer ou traiter une problématique ciblée." },
-              { name: "Accompagnement", sessions: 5, economy: 10, pop: true, desc: "Le plus choisi, pour un travail de fond, structuré et progressif." },
-              { name: "Sérénité", sessions: 8, economy: 20, pop: false, desc: "Pour un suivi complet et progressif dans la durée." },
-              { name: "Approfondi", sessions: 10, economy: 30, pop: false, desc: "Pour les cas complexes ou un suivi long terme (chiot, rééducation)." },
+              { name: "Découverte", sessions: 3, price: 150, discount: 0, pop: false, desc: "Pour démarrer ou traiter une problématique ciblée." },
+              { name: "Accompagnement", sessions: 5, price: 238, discount: 5, pop: true, desc: "Le plus choisi, pour un travail de fond, structuré et progressif." },
+              { name: "Sérénité", sessions: 8, price: 360, discount: 10, pop: false, desc: "Pour un suivi complet et progressif dans la durée." },
+              { name: "Approfondi", sessions: 10, price: 425, discount: 15, pop: false, desc: "Pour les cas complexes ou un suivi long terme (chiot, rééducation)." },
             ].map((f, i) => (
               <div
                 key={i}
@@ -524,7 +529,7 @@ export default function ServicesPage() {
                           letterSpacing: "-0.02em",
                         }}
                       >
-                        {f.sessions * 50 - f.economy}
+                        {f.price}
                       </div>
                       <div
                         style={{
@@ -537,7 +542,7 @@ export default function ServicesPage() {
                         €
                       </div>
                     </div>
-                    {f.economy > 0 && (
+                    {f.discount > 0 && (
                       <div
                         style={{
                           fontFamily: "var(--font-manrope), system-ui, sans-serif",
@@ -551,7 +556,7 @@ export default function ServicesPage() {
                       </div>
                     )}
                   </div>
-                  {f.economy > 0 && (
+                  {f.discount > 0 && (
                     <div
                       style={{
                         display: "inline-block",
@@ -568,7 +573,7 @@ export default function ServicesPage() {
                         whiteSpace: "nowrap",
                       }}
                     >
-                      − {f.economy}&nbsp;€ par rapport au tarif solo
+                      −{f.discount}&nbsp;% par rapport au tarif solo
                     </div>
                   )}
                 </div>
@@ -634,7 +639,7 @@ export default function ServicesPage() {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {[
-                { t: "Paiement", d: "Les forfaits sont réglés en une fois. Pour les séances individuelles (hors bilan), un acompte de 15 € est demandé pour réserver votre créneau." },
+                { t: "Paiement", d: "Les bilans sont à régler le jour du rendez-vous. Les forfaits sont réglés en une fois." },
                 { t: "Frais de déplacement", d: "Inclus dans le tarif pour Dijon et ses alentours (rayon de 30 km). Au-delà, un supplément peut s'appliquer, on en parle au moment du bilan." },
                 { t: "Moyens de paiement", d: "Espèces, virement bancaire, paiement par carte. Reçu fourni sur demande." },
                 { t: "Annulation", d: "Possible jusqu'à 24h avant la séance, sans frais. Au-delà, la séance est due." },

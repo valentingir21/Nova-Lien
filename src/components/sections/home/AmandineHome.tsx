@@ -6,12 +6,12 @@ const parcours = [
   {
     y: "2025",
     t: "Diplôme Éducatrice Canine Comportementaliste",
-    d: "Nature de Chien — référence nationale, certifié Qualiopi",
+    d: "Nature de Chien, référence nationale, certifié Qualiopi",
   },
   {
     y: "2025",
     t: "ACACED",
-    d: "Attestation officielle de l'État — Nature de Chien · Qualiopi",
+    d: "Attestation officielle de l'État · Nature de Chien · Qualiopi",
   },
   {
     y: "2025",
@@ -99,7 +99,7 @@ export default function AmandineHome() {
                 letterSpacing: "-0.02em",
               }}
             >
-              Éducatrice canine comportementaliste à Dijon.
+              Éducatrice canin comportementaliste à Dijon.
             </h2>
             <p
               style={{
@@ -111,7 +111,7 @@ export default function AmandineHome() {
                 maxWidth: 520,
               }}
             >
-              Attentive aux émotions et besoins de ton chien et toi.
+              Attentive aux émotions et besoins de votre chien et de vous.
             </p>
 
             <div

@@ -10,15 +10,15 @@ const formations = [
   },
   {
     y: "2025",
-    t: "Diplôme Éducatrice Canine Comportementaliste",
-    sub: "Nature de Chien — centre de formation de référence nationale · certifié Qualiopi",
+    t: "Diplôme Éducatrice Canin Comportementaliste",
+    sub: "Nature de Chien · centre de formation de référence nationale · certifié Qualiopi",
     d: "Une formation complète alliant théorie approfondie, pratique avec de vrais chiens et rendez-vous clients réels.",
     ongoing: false,
   },
   {
     y: "2026",
-    t: "ACACED — Attestation officielle",
-    sub: "Nature de Chien — centre de formation de référence nationale · certifié Qualiopi",
+    t: "ACACED : attestation officielle",
+    sub: "Nature de Chien · centre de formation de référence nationale · certifié Qualiopi",
     d: "Le document officiel délivré par l'État, qui autorise légalement à exercer auprès des animaux de compagnie.",
     ongoing: false,
   },
@@ -26,7 +26,7 @@ const formations = [
     y: "En cours",
     t: "En formation continue",
     sub: null,
-    d: "Le comportement canin est un domaine en perpétuelle évolution. Se former en continu est un engagement envers vous et vos chiens.",
+    d: "Depuis juin 2026 : en formation mensuelle avec Chloé Fesch (éducatrice comportementaliste depuis 2009, formatrice et autrice). Le comportement canin est un domaine en perpétuelle évolution. Se former en continu est un engagement envers vous et votre chien.",
     ongoing: true,
   },
 ];

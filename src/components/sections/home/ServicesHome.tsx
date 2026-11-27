@@ -41,7 +41,7 @@ const services = [
   },
   {
     t: "Renforcement du lien humain-chien",
-    d: "Pour les duos qui veulent retrouver une relation sereine, équilibrée, épanouissante — dans les deux sens.",
+    d: "Pour les duos qui veulent retrouver une relation sereine, équilibrée, épanouissante, dans les deux sens.",
     tag: "Reconnexion",
     icon: (
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6b7a44" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -221,7 +221,7 @@ export default function ServicesHome() {
               Pas sûr·e de la prestation dont vous avez besoin&nbsp;?
             </strong>
             <br />
-            Pas d&apos;inquiétude — c&apos;est exactement le rôle du{" "}
+            Pas d&apos;inquiétude : c&apos;est exactement le rôle du{" "}
             <strong>bilan comportemental</strong>. On en parle ensemble.
           </div>
           <Link

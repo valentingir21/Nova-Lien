@@ -146,31 +146,6 @@ export default function ContactHome() {
             </div>
             </div>
 
-            <div
-              style={{
-                marginTop: 28,
-                padding: 20,
-                background: "#dde2ce",
-                borderRadius: 16,
-                fontFamily: "var(--font-manrope), system-ui, sans-serif",
-                fontSize: 14,
-                lineHeight: 1.6,
-                color: "#3f4a2c",
-              }}
-            >
-              <strong
-                style={{
-                  fontFamily: "var(--font-quicksand), system-ui, sans-serif",
-                  fontSize: 15,
-                  color: "#3f4a2c",
-                }}
-              >
-                Merci 🐾
-              </strong>
-              <br />
-              Faire cette démarche, c&apos;est déjà un grand pas — pour vous, pour votre chien, et
-              envers vous-même. À très vite.
-            </div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20, minHeight: 0, overflow: "hidden" }}>

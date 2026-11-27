@@ -5,7 +5,7 @@ const bullets = [
   "Identifier l'origine du comportement",
   "Développer l'autonomie",
   "Renforcer sa confiance du chien en lui, et en vous",
-  "Accompagner le dog parent",
+  "Accompagner l'humain",
   "Respecter le rythme de chacun",
 ];
 

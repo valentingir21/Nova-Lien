@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Merci — Nova Lien",
+  title: "Merci",
   description: "Votre message a bien été reçu. Amandine vous répondra sous 48h.",
   robots: { index: false },
 };

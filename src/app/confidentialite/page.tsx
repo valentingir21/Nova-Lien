@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité — Nova Lien",
-  description: "Politique de confidentialité et traitement des données personnelles — Nova Lien.",
+  title: "Politique de confidentialité",
+  description: "Politique de confidentialité et traitement des données personnelles, Nova Lien.",
   robots: { index: false },
 };
 
@@ -75,7 +75,7 @@ export default function ConfidentialitePage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Responsable du traitement</h2>
           <p style={pStyle}>
-            Amandine Pinto — Nova Lien, Dijon (21000), France.<br />
+            Amandine Pinto, Nova Lien, Dijon (21000), France.<br />
             Contact : <a href="mailto:amandine.novalien@gmail.com" style={{ color: "#6b7a44" }}>amandine.novalien@gmail.com</a>
           </p>
         </div>
@@ -122,7 +122,7 @@ export default function ConfidentialitePage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Destinataires des données</h2>
           <p style={pStyle}>
-            Les données sont transmises uniquement à Amandine Pinto — Nova Lien.
+            Les données sont transmises uniquement à Amandine Pinto, Nova Lien.
             Elles ne sont pas cédées, vendues ou partagées avec des tiers, à l&apos;exception
             des prestataires techniques strictement nécessaires (hébergeur Vercel, service d&apos;envoi
             d&apos;emails Resend), dans le respect du RGPD.

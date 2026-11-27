@@ -69,7 +69,7 @@ export default function FAQHome() {
                 href="/contact"
                 style={{ color: "#1c2018", fontWeight: 600, borderBottom: "2px solid #1c2018", textDecoration: "none" }}
               >
-                Écris-moi
+                Écrivez-moi
               </Link>
               .
             </p>

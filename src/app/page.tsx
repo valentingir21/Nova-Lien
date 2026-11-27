@@ -7,7 +7,7 @@ import ServicesHome from "@/components/sections/home/ServicesHome";
 import ContactHome from "@/components/sections/home/ContactHome";
 
 export const metadata: Metadata = {
-  title: "Nova Lien — Éducatrice canine comportementaliste à Dijon",
+  title: "Nova Lien, éducatrice canine comportementaliste à Dijon",
   description:
     "Comprendre votre chien, renforcer votre lien. Amandine Pinto, éducatrice canine comportementaliste à Dijon. Méthodes positives, accompagnement personnalisé.",
 };

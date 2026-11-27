@@ -289,7 +289,7 @@ export default function HowItWorks() {
                 marginTop: 10,
               }}
             >
-              Forfaits disponibles – acompte de 30&nbsp;%.
+              Forfaits disponibles.
             </div>
           </div>
         </div>

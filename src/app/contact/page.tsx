@@ -3,7 +3,7 @@ import ContactForm from "./ContactForm";
 import Eyebrow from "@/components/ui/Eyebrow";
 
 export const metadata: Metadata = {
-  title: "Contact — Premier contact",
+  title: "Contact : premier contact",
   description:
     "Prenez contact avec Amandine Pinto, éducatrice canine comportementaliste Nova Lien à Dijon. Réponse sous 48h. Sans engagement.",
 };
@@ -50,8 +50,8 @@ export default function ContactPage() {
               maxWidth: 720,
             }}
           >
-            Une question ? Un doute ? Envie d&apos;en savoir plus ? N&apos;hésitez pas à me contacter
-            — je vous répondrai dans les meilleurs délais, <strong>sans engagement</strong>.
+            Une question ? Un doute ? Envie d&apos;en savoir plus ? N&apos;hésitez pas à me contacter,
+            je vous répondrai dans les meilleurs délais, <strong>sans engagement</strong>.
           </p>
         </div>
       </section>
@@ -146,7 +146,7 @@ export default function ContactPage() {
                 }}
               >
                 J&apos;interviens dans un rayon d&apos;environ <strong>30&nbsp;km autour de Dijon</strong>.
-                Hors zone ? Contacte-moi quand même.
+                Hors zone ? Contactez-moi quand même.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 24 }}>
                 {villes.map((c, i) => (
@@ -354,7 +354,7 @@ export default function ContactPage() {
                 letterSpacing: "0.04em",
               }}
             >
-              NOVA LIEN · Éducatrice canine comportementaliste · Amandine PINTO
+              NOVA LIEN · Éducatrice canin comportementaliste · Amandine PINTO
             </div>
           </div>
         </div>

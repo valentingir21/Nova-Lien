@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Mentions légales — Nova Lien",
+  title: "Mentions légales",
   description: "Mentions légales du site Nova Lien, éducatrice canine comportementaliste à Dijon.",
   robots: { index: false },
 };
@@ -65,7 +65,7 @@ export default function MentionsLegalesPage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Éditeur du site</h2>
           <p style={pStyle}><strong>Amandine Pinto</strong></p>
-          <p style={pStyle}>Éducatrice canine comportementaliste — Nova Lien</p>
+          <p style={pStyle}>Éducatrice canin comportementaliste, Nova Lien</p>
           <p style={pStyle}>Dijon (21000), Bourgogne-Franche-Comté, France</p>
           <p style={pStyle}>Téléphone : 06 13 31 21 47</p>
           <p style={pStyle}>Email : amandine.novalien@gmail.com</p>
@@ -76,7 +76,7 @@ export default function MentionsLegalesPage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Hébergement</h2>
           <p style={pStyle}>Ce site est hébergé par Vercel Inc.</p>
-          <p style={pStyle}>440 N Barranca Ave #4133 — Covina, CA 91723, États-Unis</p>
+          <p style={pStyle}>440 N Barranca Ave #4133, Covina, CA 91723, États-Unis</p>
           <p style={pStyle}>
             <a href="https://vercel.com" style={{ color: "#6b7a44" }}>vercel.com</a>
           </p>
@@ -86,7 +86,7 @@ export default function MentionsLegalesPage() {
           <h2 style={h2Style}>Propriété intellectuelle</h2>
           <p style={pStyle}>
             L&apos;ensemble du contenu de ce site (textes, images, logo, structure) est la propriété
-            exclusive d&apos;Amandine Pinto — Nova Lien, sauf mention contraire.
+            exclusive d&apos;Amandine Pinto, Nova Lien, sauf mention contraire.
           </p>
           <p style={pStyle}>
             Toute reproduction, distribution ou utilisation sans autorisation préalable est interdite.

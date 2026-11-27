@@ -116,7 +116,7 @@ export default function Meaning() {
             margin: "32px auto 0",
           }}
         >
-          Nova Lien, c&apos;est la promesse d&apos;un renouveau — pour les dog parents qui
+          Nova Lien, c&apos;est la promesse d&apos;un renouveau pour les humains qui
           construisent un quotidien serein, pour les chiens qui s&apos;épanouissent dans le respect
           de leurs besoins, et pour une société qui gagne en conscience face au bien-être animal.
         </p>

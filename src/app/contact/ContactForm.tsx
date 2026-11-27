@@ -80,18 +80,6 @@ const sectionTitleStyle = {
   margin: "0 0 20px",
 };
 
-const situationGuide = [
-  "Combien êtes-vous dans le foyer (humain + animaux) ?",
-  "Quel(s) comportement(s) vous pose problème, et depuis quand ?",
-  "Qu'est-ce que vous aimeriez voir changer ?",
-  "Ce qui vous pèse au quotidien ?",
-  "Est-ce votre premier chien ?",
-  "Des changements récents dans votre vie ? (Déménagement, séparation, deuil, travail, ...)",
-  "Y a-t-il des situations que vous évitez à cause de la/les problématiques ?",
-  "Avez-vous déjà fait appel à un éducateur canin précédemment ?",
-  "N'hésitez pas à ajouter tout ce qui vous semble important.",
-];
-
 export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -245,7 +233,7 @@ export default function ContactForm() {
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
 
-            {/* Section 1 — Vos coordonnées */}
+            {/* Section 1 : Vos coordonnées */}
             <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Vos coordonnées</p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
@@ -272,7 +260,7 @@ export default function ContactForm() {
               </div>
             </div>
 
-            {/* Section 2 — Votre chien */}
+            {/* Section 2 : Votre chien */}
             <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Votre chien</p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
@@ -309,7 +297,7 @@ export default function ContactForm() {
               </div>
             </div>
 
-            {/* Section 3 — Objet de la demande */}
+            {/* Section 3 : Objet de la demande */}
             <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Ce qui vous amène *</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 24 }}>
@@ -342,44 +330,6 @@ export default function ContactForm() {
 
               <div>
                 <label style={labelStyle}>Décrivez votre situation *</label>
-                {/* Guide visible au-dessus */}
-                <div
-                  style={{
-                    background: "#f7f2e3",
-                    border: "1px solid #e8e4d4",
-                    borderRadius: 12,
-                    padding: "16px 20px",
-                    marginBottom: 12,
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: "var(--font-manrope), system-ui, sans-serif",
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: "#6b7a44",
-                      marginBottom: 10,
-                      letterSpacing: "0.04em",
-                    }}
-                  >
-                    Décrivez-moi la situation, même imparfaitement, il n&apos;y a pas de mauvaise façon de raconter.
-                    Quelques pistes pour vous guider :
-                  </div>
-                  <ul
-                    style={{
-                      fontFamily: "var(--font-manrope), system-ui, sans-serif",
-                      fontSize: 13,
-                      lineHeight: 1.7,
-                      color: "#4a4f3f",
-                      margin: 0,
-                      paddingLeft: 18,
-                    }}
-                  >
-                    {situationGuide.map((g, i) => (
-                      <li key={i}>{g}</li>
-                    ))}
-                  </ul>
-                </div>
                 <textarea
                   {...register("description")}
                   rows={6}
@@ -390,7 +340,7 @@ export default function ContactForm() {
               </div>
             </div>
 
-            {/* Section 4 — Disponibilités */}
+            {/* Section 4 : Disponibilités */}
             <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 24, padding: "32px 36px" }}>
               <p style={sectionTitleStyle}>Vos disponibilités *</p>
               <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 14, color: "#7a7f6b", marginTop: -10, marginBottom: 20 }}>

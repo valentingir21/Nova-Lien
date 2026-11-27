@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Eyebrow from "@/components/ui/Eyebrow";
 import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
-import CheckIcon from "@/components/ui/CheckIcon";
 import PawPattern from "@/components/ui/PawPattern";
-import PawIcon from "@/components/ui/PawIcon";
 import Meaning from "@/components/sections/home/Meaning";
 import ParcoursSticky from "@/components/sections/about/ParcoursSticky";
 
 export const metadata: Metadata = {
-  title: "À propos — Amandine Pinto",
+  title: "À propos : Amandine Pinto",
   description:
     "Découvrez le parcours d'Amandine Pinto, éducatrice canine comportementaliste à Dijon. ACACED, diplôme Qualiopi, méthodes positives.",
 };
@@ -80,7 +78,7 @@ export default function AProposPage() {
                   maxWidth: 520,
                 }}
               >
-                Éducatrice canine comportementaliste – secteur Dijon et ses alentours.
+                Éducatrice canin comportementaliste, secteur Dijon et ses alentours.
               </p>
             </div>
             <div className="ap-hero-photo" style={{ position: "relative" }}>
@@ -91,7 +89,7 @@ export default function AProposPage() {
                   boxShadow: "0 30px 80px rgba(28,32,24,0.18)",
                 }}
               >
-                <ImagePlaceholder tone="sage" aspect={1.15} label="Portrait Amandine" />
+                <ImagePlaceholder tone="sage" aspect={1.15} label="Portrait Amandine avec Mila" />
               </div>
             </div>
           </div>
@@ -123,7 +121,7 @@ export default function AProposPage() {
               <div className="ap-principes-cards" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                 {[
                   { t: "Méthodes positives et respectueuses", d: "Aucune coercition, aucune violence physique ou psychologique. Le respect du chien est non négociable." },
-                  { t: "Prise en compte des émotions et besoins", d: "Ceux du chien… et du dog parent. On travaille à deux, pas l'un contre l'autre." },
+                  { t: "Prise en compte des émotions et besoins", d: "Ceux de votre chien… et de vous. On travaille à deux, pas l'un contre l'autre." },
                   { t: "Approche basée sur le comportement canin", d: "Sciences du comportement, lecture du langage canin. Ce qui guide mes décisions, c'est la réalité de votre chien." },
                   { t: "Accompagnement personnalisé", d: "Chaque duo est unique. Chaque programme l'est aussi, pas de recette toute faite." },
                 ].map((x, i) => (
@@ -203,7 +201,7 @@ export default function AProposPage() {
       {/* VISION ÉDUCATION */}
       <section className="ap-section ap-section-tall" style={{ padding: "120px 56px", background: "#fbfaf4", minHeight: "100vh", display: "flex", alignItems: "center" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
-          <Eyebrow>Ma vision de l&apos;éducation canine</Eyebrow>
+          <Eyebrow>Ma vision de l&apos;éducation</Eyebrow>
           <h2
             style={{
               fontFamily: "var(--font-quicksand), system-ui, sans-serif",
@@ -220,17 +218,7 @@ export default function AProposPage() {
             <br />
             <span style={{ color: "#6b7a44" }}>des ordres basiques.</span>
           </h2>
-          <div className="ap-vision-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, marginTop: 56 }}>
-            <div>
-              <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 18, lineHeight: 1.75, color: "#4a4f3f", margin: 0 }}>
-                Je forme un chien <strong>bien dans ses pattes</strong> : capable de réfléchir, de
-                s&apos;adapter, et de faire de bons choix, même sans qu&apos;on le lui demande.
-              </p>
-              <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 17, lineHeight: 1.7, color: "#4a4f3f", marginTop: 20 }}>
-                Un comportement non désiré n&apos;apparaît jamais par hasard. Il est toujours la
-                réponse à quelque chose : une émotion, un besoin, une incompréhension…
-              </p>
-            </div>
+          <div className="ap-vision-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 56, marginTop: 56, maxWidth: 760 }}>
             <div
               style={{
                 background: "#8f9e63",
@@ -259,7 +247,7 @@ export default function AProposPage() {
       {/* AUTONOMIE */}
       <section className="ap-section ap-section-tall" style={{ padding: "64px 56px", background: "#f1ecdc", minHeight: "100vh", display: "flex", alignItems: "center" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-          <div className="ap-autonomie-grid" style={{ display: "grid", gridTemplateColumns: "0.85fr 1.15fr", gap: 56, alignItems: "flex-start" }}>
+          <div className="ap-autonomie-grid" style={{ display: "grid", gridTemplateColumns: "0.85fr 1.15fr", gap: 56, alignItems: "center" }}>
             <div>
               <Eyebrow>Mon objectif</Eyebrow>
               <h2
@@ -278,98 +266,21 @@ export default function AProposPage() {
                 <span style={{ color: "#6b7a44" }}>mutuelle.</span>
               </h2>
               <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 17, lineHeight: 1.65, color: "#4a4f3f", margin: "0 0 14px", maxWidth: 380 }}>
-                Qu&apos;il ait confiance en lui, en toi, et en son environnement.
+                Qu&apos;il ait confiance en lui, en vous, et en son environnement.
               </p>
               <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 17, lineHeight: 1.65, color: "#4a4f3f", margin: "0 0 14px", maxWidth: 380 }}>
-                Et toi en tant que dog parent, je t&apos;accompagne dans l&apos;acquisition des
-                connaissances essentielles pour mieux comprendre ton chien, et ne plus jamais te
-                sentir seul(e) face aux situations.
+                Et pour vous, je vous accompagne dans l&apos;acquisition des connaissances
+                essentielles pour mieux comprendre votre chien, et ne plus jamais vous sentir
+                seul(e) face aux situations.
               </p>
               <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 17, lineHeight: 1.65, color: "#4a4f3f", margin: 0, maxWidth: 380, fontWeight: 600 }}>
                 L&apos;autonomie pour chacun. Un lien entre vous encore plus solide.
               </p>
             </div>
             <div>
-              <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 12, color: "#6b7a44", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 14 }}>
-                Concrètement, je travaille pour que ton chien développe&nbsp;:
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
-                {[
-                  {
-                    t: "Ses autocontrôles",
-                    d: "Gérer l'excitation, tolérer la frustration, faire face à l'imprévu sans stress, redescendre après une émotion forte, etc...",
-                    icon: (
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="1,10 5,10 7,3 9,17 11,10 15,10 19,10" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    t: "Sa capacité à rester calme",
-                    d: "Dans la maison, en balade, face aux imprévus.",
-                    icon: (
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M17 2C17 2 17 11 10 14C3 17 2 17 2 17C2 17 2 16 5 10C8 4 17 2 17 2Z" />
-                        <line x1="2" y1="17" x2="10" y2="9" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    t: "Son focus & sa confiance",
-                    d: "Te choisir comme repère, même dans le bruit.",
-                    icon: (
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                        <circle cx="10" cy="10" r="7" />
-                        <circle cx="10" cy="10" r="3" />
-                        <line x1="10" y1="1" x2="10" y2="4" />
-                        <line x1="10" y1="16" x2="10" y2="19" />
-                        <line x1="1" y1="10" x2="4" y2="10" />
-                        <line x1="16" y1="10" x2="19" y2="10" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    t: "Sa prise de décisions",
-                    d: "Faire les bons choix de lui-même, sans consigne.",
-                    icon: (
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M10 2a5 5 0 0 1 3.5 8.5C12 12 12 13 12 14H8c0-1 0-2-1.5-3.5A5 5 0 0 1 10 2Z" />
-                        <line x1="8" y1="16" x2="12" y2="16" />
-                        <line x1="9" y1="18" x2="11" y2="18" />
-                      </svg>
-                    ),
-                  },
-                ].map((x, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      display: "flex",
-                      gap: 16,
-                      alignItems: "flex-start",
-                      background: "#ffffff",
-                      border: "1px solid #e8e4d4",
-                      borderRadius: 16,
-                      padding: "16px 20px",
-                    }}
-                  >
-                    <div style={{ width: 44, height: 44, borderRadius: 12, background: "#dde2ce", color: "#6b7a44", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      {x.icon}
-                    </div>
-                    <div>
-                      <div style={{ fontFamily: "var(--font-quicksand), system-ui, sans-serif", fontWeight: 600, fontSize: 16, color: "#1c2018", lineHeight: 1.2 }}>{x.t}</div>
-                      <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 13, color: "#4a4f3f", marginTop: 5, lineHeight: 1.55 }}>{x.d}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div style={{ background: "#8f9e63", color: "#fbfaf4", borderRadius: 18, padding: "22px 26px" }}>
-                <div style={{ fontFamily: "var(--font-quicksand), system-ui, sans-serif", fontWeight: 600, fontSize: 18, lineHeight: 1.4 }}>
-                  Un chien autonome, c&apos;est un chien en bonne santé mentale. Il comprend le
-                  monde qui l&apos;entoure, gère ses émotions, et sait comment réagir, quelles que
-                  soient les situations.
-                </div>
-                <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 14, marginTop: 12, opacity: 0.92, fontStyle: "italic" }}>
-                  Quand ton chien va bien dans sa tête, vous allez bien tous les deux.{" "}
+              <div style={{ background: "#8f9e63", color: "#fbfaf4", borderRadius: 18, padding: "28px 30px" }}>
+                <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 18, lineHeight: 1.6, fontStyle: "italic" }}>
+                  Quand votre chien va bien dans sa tête, vous allez bien tous les deux.{" "}
                   <strong style={{ fontStyle: "normal", fontWeight: 700 }}>C&apos;est ça, le vrai changement.</strong>
                 </div>
               </div>
@@ -470,10 +381,10 @@ export default function AProposPage() {
                 breed: "Westie",
                 tone: "cream" as const,
                 photo: "/hasko.png",
-                summary: "Le premier déclic. Le mal compris.",
+                summary: "Le premier déclic.",
                 body: "Adolescente, Hasko, un westie m'a fait réaliser quelque chose que beaucoup de familles vivent sans oser en parler : se sentir dépassé par son chien.",
-                body2: "Épuisés par ces aboiements incessants, mes parents ont fait appel à un éducateur canin, sa solution : un collier électrique. « Ça ne fait pas si mal, c'est juste pour lui rappeler d'arrêter d'aboyer », disait-il. Ils lui ont fait confiance. Comme on le ferait avec n'importe quel professionnel. Je ressentais la fragilité émotionnelle qui s'installait en lui. Parce qu'utiliser des outils coercitifs — collier électrique, étrangleurs, laisse lasso… — ont des réelles conséquences sur le chien.",
-                callout: "Respecter la sensibilité du chien, lui offrir un apprentissage bienveillant : ce n'était pas juste un choix. C'était une nécessité pour Hasko.",
+                body2: "Et puis, pour arrêter ces aboiements, l'éducateur avait conseillé à mes parents un collier électrique. « Ça ne fait rien, c'est pour lui rappeler d'arrêter », disait-il. Ils lui ont fait confiance. Comme on le ferait avec n'importe quel professionnel.",
+                callout: "Respecter la sensibilité du chien, lui offrir un apprentissage bienveillant : ce n'était pas juste un choix, c'est une nécessité. Apprendre sans violences physiques et psychologiques.",
                 callout_label: "Le premier déclic",
               },
               {
@@ -482,11 +393,21 @@ export default function AProposPage() {
                 breed: "Croisée labrador × border collie × husky",
                 tone: "sage" as const,
                 photo: "/laska.png",
-                summary: "La deuxième graine. L'empathie pour les dog parents.",
-                body: "À l'âge de 21 ans, Laska entrait dans ma vie. Elle avait 6 ans, lumineuse, et exceptionnelle…. Avec elle, j'ai vécu de l'intérieur ce que vivent tant de dog parents.",
+                summary: "L'empathie pour les personnes ayant un chien.",
+                body: "À l'âge de 21 ans, Laska entrait dans ma vie. Elle avait 6 ans, lumineuse, et exceptionnelle…. Avec elle, j'ai vécu la réalité des problèmes du quotidien.",
                 body2: "Le rappel qui échoue, les interactions compliquées avec d'autres chiens, les moments où l'on veut sincèrement bien faire… sans savoir comment.",
-                callout: "Avec tout ce qu'on a vécu ensemble, tout ce qu'elle m'a appris… merci pour tout, ma fille.",
-                callout_label: "À Laska",
+                callout: "Mon manque de connaissances sur le comportement canin a entraîné de la maladresse, et malgré ça, elle m'a aimée avec toutes mes imperfections. Elle m'a apporté autant qu'appris.",
+                callout_label: "La réalité",
+              },
+              {
+                name: "Mila",
+                yr: "Après la création de NOVA LIEN",
+                breed: "Croisée staffy de la SPA",
+                tone: "cream" as const,
+                summary: "Le choix qui a du sens.",
+                body: "Le hasard m'a menée devant son box, à la SPA. Puis, jour après jour à venir passer du temps avec elle, son comportement et sa personnalité ont fait sens en moi. L'envie de la chérir, avec enfin les bons outils en main.",
+                callout: "On avance ensemble, tout simplement. Chaque jour avec elle est un cadeau.",
+                callout_label: "L'aboutissement",
               },
             ].map((s, i) => (
               <article
@@ -498,13 +419,13 @@ export default function AProposPage() {
                   borderRadius: 32,
                   padding: "32px 40px",
                   display: "grid",
-                  gridTemplateColumns: s.name === "Hasko" ? "1.45fr 0.55fr" : "0.55fr 1.45fr",
+                  gridTemplateColumns: i % 2 === 1 ? "1.45fr 0.55fr" : "0.55fr 1.45fr",
                   gap: 40,
                   alignItems: "center",
                 }}
               >
                 <div className="ap-origines-photo" style={{ order: i % 2 === 0 ? 0 : 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <div style={{ borderRadius: 24, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", width: s.name === "Hasko" ? 340 : "100%" }}>
+                  <div style={{ borderRadius: 24, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", width: i % 2 === 1 ? 340 : "100%" }}>
                     {s.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -641,8 +562,8 @@ export default function AProposPage() {
               <strong>J&apos;avais besoin de me sentir profondément utile.</strong>
             </p>
             <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 17, lineHeight: 1.75, margin: "20px 0 0", color: "#4a4f3f" }}>
-              Chaque année en France, des milliers de chiens sont abandonnés. Des dog parents se
-              sont sentis seuls, dépassés, sans clés pour comprendre et agir. Un comportement mal
+              Chaque année en France, des milliers de chiens sont abandonnés. Des personnes se
+              sont senties seules, dépassées, sans clés pour comprendre et agir. Un comportement mal
               compris, une situation qui s&apos;emballe, et tout un lien qui se fragilise…
             </p>
             <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 17, lineHeight: 1.75, margin: "20px 0 0", color: "#4a4f3f" }}>
@@ -677,7 +598,7 @@ export default function AProposPage() {
           }}
         >
           <div style={{ position: "relative" }}>
-            <Eyebrow>Tu te reconnais dans tout ça ?</Eyebrow>
+            <Eyebrow>Vous vous reconnaissez dans tout ça ?</Eyebrow>
             <h2
               style={{
                 fontFamily: "var(--font-quicksand), system-ui, sans-serif",

@@ -168,11 +168,6 @@ function SeligmanAnswer() {
               l&apos;individu abandonne toute tentative d&apos;agir sur son environnement. Chez le
               chien comme chez l&apos;humain.
             </p>
-            <p style={{ fontFamily: "var(--font-lora), Georgia, serif", fontStyle: "italic", fontSize: 16, color: "#6b7a44", margin: "14px 0 0", fontWeight: 500 }}>
-              Pensez-vous toujours que « dominer » son chien est la meilleure solution ? Un chien qui
-              vous obéit par peur n&apos;est pas un chien éduqué. C&apos;est un chien qui souffre en
-              silence.
-            </p>
           </div>
         </div>
       </div>
@@ -394,14 +389,14 @@ export default function FAQPage() {
               letterSpacing: "-0.02em",
             }}
           >
-            Ne reste pas avec un doute.
+            Ne restez pas avec un doute.
             <br />
             <span
               style={{
                 color: "#6b7a44",
               }}
             >
-              Écris-moi.
+              Écrivez-moi.
             </span>
           </h2>
           <p

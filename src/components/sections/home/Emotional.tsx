@@ -5,9 +5,9 @@ import PawIcon from "@/components/ui/PawIcon";
 const situations = [
   { t: "Tire en laisse", d: "Toutes les balades virent au bras de fer." },
   { t: "Saute sur les gens", d: "L'accueil tourne au chaos systématique." },
-  { t: "Aboiements excessifs", d: "Voisins, livreurs, passants — tout déclenche." },
-  { t: "Malpropreté, destructions", d: "Bêtises quand tu n'es pas là, dégâts au quotidien." },
-  { t: "Rappel difficile ou inexistant", d: "En extérieur, c'est lui qui décide." },
+  { t: "Aboiements excessifs", d: "Voisins, livreurs, passants : tout déclenche." },
+  { t: "Malpropreté, destructions", d: "Dégâts au quotidien." },
+  { t: "Rappel difficile ou inexistant", d: "En extérieur, vous devenez invisible aux yeux de votre chien." },
   { t: "Réagit face à certaines situations", d: "Objets, bruits, étrangers, vétérinaire…" },
   { t: "Conflits avec d'autres chiens", d: "Chaque croisement vire au drame." },
   { t: "Anxiété de séparation, fugues", d: "Vocalises, destructions, panique au départ." },
@@ -79,7 +79,7 @@ export default function Emotional() {
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         {/* Header */}
         <div style={{ marginBottom: 48 }}>
-          <Eyebrow>Tes défis</Eyebrow>
+          <Eyebrow>Vos défis</Eyebrow>
           <div
             className="emotional-header"
             style={{
@@ -100,7 +100,7 @@ export default function Emotional() {
                 letterSpacing: "-0.02em",
               }}
             >
-              Tu rencontres des difficultés{" "}
+              Vous rencontrez des difficultés{" "}
               <span style={{ color: "#6b7a44" }}>au quotidien&nbsp;?</span>
             </h2>
             <div className="emotional-tags" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>

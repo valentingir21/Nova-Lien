@@ -22,7 +22,7 @@ export default function Hero() {
           }}
         >
           <span style={{ width: 6, height: 6, borderRadius: 99, background: "#8f9e63", flexShrink: 0 }} />
-          Éducatrice canine comportementaliste — Dijon &amp; alentours
+          Éducatrice canin comportementaliste, Dijon &amp; alentours
         </div>
 
         {/* H1 */}
@@ -89,7 +89,7 @@ export default function Hero() {
             >
               J&apos;accompagne les{" "}
               <strong style={{ fontStyle: "normal", fontWeight: 700, color: "#1c2018" }}>
-                dog parents
+                humains
               </strong>{" "}
               à transformer les défis du quotidien en moments de complicité et de
               compréhension mutuelle.
