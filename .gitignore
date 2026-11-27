@@ -40,3 +40,13 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .gstack/
+
+# local
+dossier sans titre/
+.claude/settings.local.json
+PROMPT_NOVALIEN.md
+/images/
+supabase/.temp/
+supabase/.branches/
+/test-results/
+/playwright-report/
