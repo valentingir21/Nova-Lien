@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
+import { AMANDINE_INBOX, EMAIL_FROM, EMAIL_FROM_AMANDINE, PHONE_DISPLAY, SITE_DOMAIN, SITE_URL } from "@/lib/site";
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
 const schema = z.object({
   fullName: z.string().min(2),
@@ -49,7 +53,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Validation error", details: parsed.error.flatten() }, { status: 422 });
   }
 
-  const d = parsed.data;
+  const raw = parsed.data;
+  // Échappement HTML de toutes les saisies avant injection dans les e-mails.
+  const d = {
+    ...raw,
+    fullName: esc(raw.fullName),
+    phone: esc(raw.phone),
+    email: esc(raw.email),
+    address: esc(raw.address),
+    dogName: esc(raw.dogName),
+    dogBreed: esc(raw.dogBreed),
+    dogAge: esc(raw.dogAge),
+    description: esc(raw.description),
+    availability: raw.availability.map((a) => ({ date: esc(a.date), timeOfDay: a.timeOfDay })),
+    servicesInterest: raw.servicesInterest.map(esc),
+  };
 
   const availabilityRows = d.availability
     .map((a) => `<li>${a.date} · ${timeLabels[a.timeOfDay] ?? a.timeOfDay}</li>`)
@@ -94,7 +112,7 @@ export async function POST(req: NextRequest) {
   <h2 style="font-size:16px; margin-bottom:4px;">Disponibilités</h2>
   <ul style="margin:0 0 24px; padding-left:20px;">${availabilityRows}</ul>
 
-  <p style="font-size:12px; color:#7a7f6b;">Envoyé via le formulaire novalien.fr</p>
+  <p style="font-size:12px; color:#7a7f6b;">Envoyé via le formulaire ${SITE_DOMAIN}</p>
 </body>
 </html>`;
 
@@ -114,12 +132,12 @@ export async function POST(req: NextRequest) {
     pour convenir d'un premier échange.
   </p>
   <p style="font-size:16px; line-height:1.65; margin-bottom:32px;">
-    En attendant, n'hésitez pas à consulter mes <a href="https://novalien.fr/faq" style="color:#6b7a44;">questions fréquentes</a>
-    ou à me contacter directement au <strong>06 13 31 21 47</strong>.
+    En attendant, n'hésitez pas à consulter mes <a href="${SITE_URL}/faq" style="color:#6b7a44;">questions fréquentes</a>
+    ou à me contacter directement au <strong>${PHONE_DISPLAY}</strong>.
   </p>
 
   <p style="font-size:14px; color:#7a7f6b; border-top:1px solid #e8e4d4; padding-top:16px;">
-    Amandine Pinto · Éducatrice canine comportementaliste<br/>
+    Amandine Pinto · Éducatrice canin comportementaliste<br/>
     Nova Lien · Dijon &amp; alentours
   </p>
 </body>
@@ -128,15 +146,15 @@ export async function POST(req: NextRequest) {
   try {
     await Promise.all([
       resend.emails.send({
-        from: "Nova Lien <contact@novalien.fr>",
-        to: "amandine.novalien@gmail.com",
-        replyTo: d.email,
-        subject: `Nouvelle demande de ${d.fullName} (${d.address})`,
+        from: EMAIL_FROM,
+        to: AMANDINE_INBOX,
+        replyTo: raw.email,
+        subject: `Nouvelle demande de ${raw.fullName} (${raw.address})`,
         html: toAmandine,
       }),
       resend.emails.send({
-        from: "Amandine · Nova Lien <contact@novalien.fr>",
-        to: d.email,
+        from: EMAIL_FROM_AMANDINE,
+        to: raw.email,
         subject: "Votre demande a bien été reçue · Nova Lien",
         html: toClient,
       }),

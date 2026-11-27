@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Quicksand, Manrope, Lora } from "next/font/google";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -27,9 +28,9 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nova-lien.fr"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Nova Lien — Éducatrice canine comportementaliste à Dijon",
+    default: "Nova Lien, éducatrice canine comportementaliste à Dijon",
     template: "%s | Nova Lien",
   },
   description:
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     siteName: "Nova Lien",
-    title: "Nova Lien — Éducatrice canine comportementaliste à Dijon",
+    title: "Nova Lien, éducatrice canine comportementaliste à Dijon",
     description:
       "Comprendre votre chien, renforcer votre lien. Amandine Pinto, éducatrice canine comportementaliste à Dijon. Méthodes positives, sans coercition.",
   },
