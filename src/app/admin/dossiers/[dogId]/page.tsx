@@ -174,7 +174,7 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
     const vals = (row: Record<string, unknown>, keys: string[]) => Object.fromEntries(keys.map((k) => [k, readValue(row, k)]));
     const obs = (notes?.observations ?? {}) as Record<string, string | null>;
     return (
-      <div style={{ display: "grid", gap: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 0 }}>
         <h2 style={{ fontSize: 18, margin: "4px 0 12px" }}>Le propriétaire</h2>
         {OWNER_SECTIONS.map((sec, i) => (
           <Collapsible key={sec.id} title={sec.title} icon={sectionIcons[sec.id]} defaultOpen={i === 0}>

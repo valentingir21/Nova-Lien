@@ -26,7 +26,7 @@ export function ProblemsTable({ dogId, rows }: { dogId: string; rows: Row[] }) {
   return (
     <div>
       <div className={a.scrollX}>
-        <table className={a.table} style={{ minWidth: 1100 }}>
+        <table className={a.table} style={{ minWidth: 1320 }}>
           <thead>
             <tr>
               {cols.map((c) => (

@@ -63,7 +63,10 @@ export default async function AdminHome() {
 
   const weekList = week.data ?? [];
   const todayList = weekList.filter((x) => parisYmd(x.starts_at) === today);
-  const toWrite = (past.data ?? []).filter((x) => !(x.session_reports as unknown as { id: string }[] | null)?.length);
+  const toWrite = (past.data ?? []).filter((x) => {
+    const rep = x.session_reports as unknown as { id: string }[] | { id: string } | null;
+    return Array.isArray(rep) ? rep.length === 0 : !rep;
+  });
   const toConfirm = weekList.filter((x) => x.status === "to_confirm");
   const allDogs = [...weekList, ...toWrite, ...(drafts.data ?? []), ...(feedback.data ?? [])].map((x) => (x.dogs as unknown as DogJoin | null)?.photo_path);
   const photos = await signedUrls(supabase, "dog-photos", allDogs);
