@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { Check, CloudOff, Loader2 } from "lucide-react";
+import { Dictation } from "./Dictation";
 import { saveField } from "@/app/actions/autosave";
 import type { FieldTarget } from "@/lib/schemas/fields";
 import type { Option } from "@/lib/schemas/options";
@@ -247,8 +248,9 @@ export function TextField({
   multiline,
   type = "text",
   rows = 4,
+  dictation,
   ...p
-}: Common & { initial: string | null; multiline?: boolean; type?: "text" | "date" | "email" | "tel" | "url"; rows?: number }) {
+}: Common & { initial: string | null; multiline?: boolean; type?: "text" | "date" | "email" | "tel" | "url"; rows?: number; /** Bouton micro (dictée vocale) sur les champs longs. */ dictation?: boolean }) {
   const id = useId();
   const a = useAutosave<string>(p.target, initial ?? "");
   const ro = p.readOnly || a.readOnly;
@@ -257,15 +259,27 @@ export function TextField({
       {ro ? (
         <ReadOnlyValue value={type === "date" && a.value ? new Date(a.value + "T12:00:00Z").toLocaleDateString("fr-FR") : a.value} />
       ) : multiline ? (
-        <textarea
-          id={id}
-          className={s.input}
-          value={a.value}
-          rows={rows}
-          placeholder={p.placeholder}
-          onChange={(e) => a.change(e.target.value)}
-          onBlur={() => void a.flush()}
-        />
+        <div className={dictation ? s.withMic : undefined}>
+          <textarea
+            id={id}
+            className={s.input}
+            value={a.value}
+            rows={rows}
+            placeholder={p.placeholder}
+            onChange={(e) => a.change(e.target.value)}
+            onBlur={() => void a.flush()}
+          />
+          {dictation && (
+            <Dictation
+              label={p.label}
+              onText={(t) => {
+                const next = a.value ? `${a.value.replace(/\s+$/, "")} ${t}` : t;
+                a.change(next);
+                void a.flush();
+              }}
+            />
+          )}
+        </div>
       ) : (
         <input
           id={id}

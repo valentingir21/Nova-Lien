@@ -17,13 +17,18 @@ export const OWNER_SECTIONS: DuoSection[] = [
     title: "Coordonnées",
     table: "clients",
     fields: [
-      t("bilan_date", "Date du rendez-vous bilan", "date"),
       t("first_name", "Prénom"),
       t("last_name", "Nom"),
       t("phone", "Téléphone"),
       t("email", "E-mail"),
       t("address", "Adresse postale", "textarea"),
     ],
+  },
+  {
+    id: "bilan",
+    title: "Le bilan",
+    table: "clients",
+    fields: [t("bilan_date", "Date du rendez-vous bilan", "date")],
   },
   {
     id: "foyer",

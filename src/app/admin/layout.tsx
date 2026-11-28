@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { BookOpenText, CalendarDays, FolderHeart, LayoutDashboard, LibraryBig, MapPin, MessageSquareQuote, Plus, Settings, Users } from "lucide-react";
 import "@/components/private/private.css";
 import { requireAdmin } from "@/lib/auth";
@@ -19,6 +20,7 @@ const ic = (I: typeof Users) => <I size={20} strokeWidth={1.5} aria-hidden="true
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
+  const discreet = (await cookies()).get("nl_discreet")?.value === "1";
   const supabase = await createClient();
   const [toWrite, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
     reportsToWrite(supabase),
@@ -39,7 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/reglages", label: "Réglages", icon: ic(Settings), group: "Contenus" },
   ];
   return (
-    <div className="nl-private">
+    <div className={`nl-private ${discreet ? "nl-discreet" : ""}`}>
       <ToastProvider>
         <div className={s.shell}>
           <aside className={s.sidebar}>

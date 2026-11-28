@@ -516,3 +516,312 @@ a.row:hover .rowTitle {
     max-height: none;
   }
 }
+
+/* Mode discret et contenu privé */
+.discreetBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+  color: var(--nl-body);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.discreetOn {
+  background: var(--nl-lock);
+  border-color: #ddd2ea;
+  color: var(--nl-lock-ink);
+}
+.revealBox {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--nl-lock-ink);
+  font-size: 14.5px;
+}
+.discreetNote {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--nl-lock);
+  color: var(--nl-lock-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Dossier : en-tête, sommaire, vue d'ensemble */
+.primaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--nl-sage-dark);
+  color: #fbfaf4;
+  font-weight: 700;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.moreMenu {
+  position: relative;
+}
+.moreMenu > summary {
+  list-style: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+}
+.moreMenu > summary::-webkit-details-marker {
+  display: none;
+}
+.moreList {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  min-width: 230px;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  box-shadow: var(--nl-shadow-lg);
+}
+.ficheGrid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .ficheGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.toc {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 4px;
+}
+@media (max-width: 1000px) {
+  .toc {
+    position: static;
+  }
+}
+.bilanBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--nl-sage);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  margin-bottom: 8px;
+}
+.tocList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.tocList button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 0;
+  background: none;
+  color: var(--nl-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.tocList button:hover {
+  background: var(--nl-cream-soft);
+}
+.tocCount {
+  font-size: 12px;
+  color: var(--nl-muted);
+  font-weight: 700;
+}
+.tocBar {
+  display: block;
+  height: 3px;
+  margin: 0 10px 4px;
+  border-radius: 99px;
+  background: var(--nl-border);
+  overflow: hidden;
+}
+.tocBar span {
+  display: block;
+  height: 100%;
+  background: var(--nl-sage);
+}
+.vueGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.vueTitle {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nl-sage-deep);
+  margin-bottom: 8px;
+}
+.contactRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.alertRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--nl-cream-soft);
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--nl-ink);
+  margin-top: 6px;
+}
+.alertRow svg {
+  color: var(--nl-sage-deep);
+  flex-shrink: 0;
+}
+
+/* Mode bilan (plein écran) */
+.bilan {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  background: var(--nl-bg);
+}
+.bilanTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid var(--nl-border);
+}
+.bilanExit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  color: var(--nl-ink);
+  text-decoration: none;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.bilanSteps {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid var(--nl-border);
+  scrollbar-width: none;
+}
+.bilanSteps button {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nl-body);
+  cursor: pointer;
+}
+.bilanSteps .bilanStepOn {
+  background: var(--nl-sage-dark);
+  border-color: var(--nl-sage-dark);
+  color: #fbfaf4;
+}
+.bilanBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px clamp(16px, 4vw, 40px) 40px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  font-size: 17px;
+}
+.bilanBody input,
+.bilanBody textarea,
+.bilanBody select {
+  font-size: 17px !important;
+  min-height: 52px;
+}
+.bilanNav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+  padding: 14px clamp(16px, 4vw, 40px) calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+}
+.bilanNav button,
+.bilanNav a {
+  min-height: 60px;
+  border-radius: 18px;
+  border: 1px solid var(--nl-border-strong);
+  background: var(--nl-surface);
+  font-weight: 700;
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--nl-ink);
+  text-decoration: none;
+}
+.bilanNav button:disabled {
+  opacity: 0.4;
+}
+.bilanNav .bilanNext {
+  background: var(--nl-sage-dark);
+  border-color: var(--nl-sage-dark);
+  color: #fbfaf4;
+}

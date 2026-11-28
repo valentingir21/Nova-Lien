@@ -160,10 +160,11 @@ export async function deleteClientCompletely(clientId: string, confirmName: stri
   const supabase = await createClient();
   const { data: c } = await supabase.from("clients").select("id, first_name, last_name").eq("id", clientId).single();
   if (!c) return fail("Dossier introuvable.");
-  const expected = `${c.first_name} ${c.last_name}`.trim().toLowerCase();
-  if (confirmName.trim().toLowerCase() !== expected) return fail(`Pour confirmer, tapez exactement « ${c.first_name} ${c.last_name} ».`.replace(/\s+»/, " »"));
   const admin = createAdminClient();
-  const { data: dogs } = await admin.from("dogs").select("id").eq("client_id", clientId);
+  const { data: dogs } = await admin.from("dogs").select("id, name").eq("client_id", clientId);
+  // Double confirmation : le nom du chien est retapé.
+  const names = (dogs ?? []).map((d) => d.name.trim().toLowerCase());
+  if (!names.includes(confirmName.trim().toLowerCase())) return fail("Pour confirmer, tapez exactement le nom du chien.");
   for (const d of dogs ?? []) {
     for (const bucket of ["dog-photos", "media"] as const) {
       const paths: string[] = [];
@@ -587,4 +588,15 @@ export async function startPreview(dogId: string) {
   if (!uuid.safeParse(dogId).success) redirect("/admin");
   (await cookies()).set(PREVIEW_COOKIE, dogId, { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 2 });
   redirect("/espace");
+}
+
+/* =============================== Mode discret =============================== */
+
+/** Mode discret : masque tout ce qui est privé dans l'admin (client à côté de l'écran). */
+export async function setDiscreet(on: boolean) {
+  if (!(await guard())) return;
+  const jar = await cookies();
+  if (on) jar.set("nl_discreet", "1", { path: "/admin", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 12 });
+  else jar.delete({ name: "nl_discreet", path: "/admin" });
+  revalidatePath("/admin", "layout");
 }

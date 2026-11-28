@@ -73,7 +73,7 @@ export function ArchiveButton({ dogId, archived }: { dogId: string; archived: bo
   );
 }
 
-export function DangerZone({ clientId, fullName }: { clientId: string; fullName: string }) {
+export function DangerZone({ clientId, dogName }: { clientId: string; dogName: string }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +93,7 @@ export function DangerZone({ clientId, fullName }: { clientId: string; fullName:
         <div style={{ marginTop: 12, display: "grid", gap: 10 }}>
           <div className={f.field}>
             <label className={f.label} htmlFor="confirm-name">
-              Pour confirmer, tapez « {fullName} »
+              Pour confirmer, tapez le nom du chien : « {dogName} »
             </label>
             <input id="confirm-name" className={f.input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
           </div>
@@ -101,7 +101,7 @@ export function DangerZone({ clientId, fullName }: { clientId: string; fullName:
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Button
               variant="danger"
-              disabled={pending || typed.trim().toLowerCase() !== fullName.trim().toLowerCase()}
+              disabled={pending || typed.trim().toLowerCase() !== dogName.trim().toLowerCase()}
               onClick={() =>
                 start(async () => {
                   if (!confirm("Dernière confirmation : supprimer définitivement ce dossier ?")) return;

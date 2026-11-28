@@ -246,3 +246,31 @@ select.input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Dictée vocale */
+.mic {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+  color: var(--nl-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.micOn {
+  background: var(--nl-sage);
+  border-color: var(--nl-sage);
+  color: #fff;
+}
+.withMic {
+  position: relative;
+}
+.withMic textarea {
+  padding-right: 52px;
+}

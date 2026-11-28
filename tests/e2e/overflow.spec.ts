@@ -51,6 +51,7 @@ const RESOLVERS: Record<string, (i: Ids) => string | null> = {
   "/admin/comptes-rendus/[id]": (i) => `/admin/comptes-rendus/${i.r2}`,
   "/admin/comptes-rendus/[id]/apercu": (i) => `/admin/comptes-rendus/${i.r2}/apercu`,
   "/admin/dossiers/[dogId]": (i) => `/admin/dossiers/${i.nala}`,
+  "/admin/dossiers/[dogId]/bilan": (i) => `/admin/dossiers/${i.nala}/bilan`,
   "/admin/modeles/exercices/[id]": (i) => `/admin/modeles/exercices/${i.tpl}`,
   "/admin/demandes/[id]": (i) => (i.contact ? `/admin/demandes/${i.contact}` : null),
   "/admin/rendez-vous/[id]/preparer": () => null,

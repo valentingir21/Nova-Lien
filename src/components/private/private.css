@@ -205,3 +205,14 @@ html:has(.nl-private) {
 .nl-private :where([style*="display:grid"]) > * {
   min-width: 0;
 }
+
+/* Mode discret (admin) : tout ce qui est marqué data-private disparaît */
+.nl-discreet [data-private] {
+  display: none !important;
+}
+.nl-discreet-banner {
+  display: none;
+}
+.nl-discreet .nl-discreet-banner {
+  display: flex;
+}

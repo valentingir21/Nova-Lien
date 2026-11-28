@@ -27,7 +27,7 @@ export function SectionFields({
           const v = values[f.key];
           switch (f.kind) {
             case "textarea":
-              return <TextField key={f.key} target={target} label={f.label} hint={f.hint} initial={(v as string) ?? null} multiline rows={3} />;
+              return <TextField key={f.key} target={target} label={f.label} hint={f.hint} initial={(v as string) ?? null} multiline rows={3} dictation />;
             case "date":
               return <TextField key={f.key} target={target} label={f.label} hint={f.hint} initial={(v as string) ?? null} type="date" />;
             case "select":

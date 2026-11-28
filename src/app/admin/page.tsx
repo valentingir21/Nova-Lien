@@ -19,8 +19,6 @@ export default async function AdminHome() {
   const today = parisYmd();
   const dayStart = parisToUtc(today).toISOString();
   const weekEnd = parisToUtc(addDays(today, 8)).toISOString();
-  const since = parisToUtc(addDays(today, -60)).toISOString();
-  const nowIso = new Date().toISOString();
 
   const [week, rtw, feedback, pendingInvites, skipped, inbox] = await Promise.all([
     supabase
