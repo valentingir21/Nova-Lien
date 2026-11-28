@@ -7,10 +7,12 @@ import { z } from "zod";
 import { assertAdmin, PREVIEW_COOKIE } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { parisToUtc, parisYmd } from "@/lib/domain/dates";
+import { fmtHour, fmtLong, parisToUtc, parisYmd } from "@/lib/domain/dates";
 import { numberSessions } from "@/lib/domain/progress";
 import { sendNotification } from "@/lib/notifications/send";
-import { appointmentToConfirmEmail, invitationEmail, reportPublishedEmail } from "@/lib/notifications/templates";
+import { afterReportPublished } from "@/lib/admin/publish";
+import { notifyClient } from "@/lib/notifications/notify";
+import { appointmentToConfirmEmail, clientEventEmail, invitationEmail } from "@/lib/notifications/templates";
 import { appUrl, requestOrigin } from "@/lib/url";
 
 type R<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -279,34 +281,57 @@ export async function createAppointment(input: z.input<typeof apptSchema>): Prom
   if (error || !a) return fail("Le rendez-vous n'a pas pu être créé.");
 
   let emailStatus: string | undefined;
-  if (d.notify && d.status === "to_confirm" && startsAt > new Date().toISOString()) {
-    const { data: info } = await supabase.from("dogs").select("name, clients(id, first_name, email, client_preferences(notify_email))").eq("id", d.dog_id).single();
-    const cl = info?.clients as unknown as { id: string; first_name: string; email: string | null; client_preferences: { notify_email: boolean } | null } | null;
-    const { data: prof } = await supabase.from("profiles").select("id").eq("client_id", cl?.id ?? "").maybeSingle();
-    if (cl && prof && cl.client_preferences?.notify_email !== false) {
-      const r = await sendNotification("email", {
-        kind: "appointment_to_confirm",
-        to: cl.email,
-        relatedId: a.id,
-        dedupeKey: `to_confirm:${a.id}`,
-        email: appointmentToConfirmEmail({ firstName: cl.first_name, dogName: info!.name, startsAt, place: place.label, url: `${appUrl()}/espace/rendez-vous` }),
-      });
-      emailStatus = r.status;
-    }
-  }
+  if (d.notify && startsAt > new Date().toISOString()) emailStatus = await notifyAppointment(a.id, "created");
   revalidatePath("/admin", "layout");
   return { ok: true, id: a.id, email: emailStatus };
 }
 
+/**
+ * Prévient le client d'un rendez-vous créé, déplacé ou annulé : cloche + e-mail
+ * (s'il l'accepte). Un rendez-vous créé ou déplacé doit être (re)confirmé.
+ */
+async function notifyAppointment(id: string, what: "created" | "moved" | "cancelled"): Promise<string | undefined> {
+  const db = createAdminClient();
+  const { data: a } = await db.from("appointments").select("id, starts_at, status, place_label, dog_id, dogs(name, client_id, clients(first_name))").eq("id", id).single();
+  if (!a) return;
+  const dog = a.dogs as unknown as { name: string; client_id: string; clients: { first_name: string } };
+  const { data: prof } = await db.from("profiles").select("id").eq("client_id", dog.client_id).maybeSingle();
+  if (!prof) return "pas de compte client";
+  const when = `${fmtLong(a.starts_at)} à ${fmtHour(a.starts_at)}`;
+  const title =
+    what === "cancelled" ? "Un rendez-vous est annulé" : what === "moved" ? "Votre rendez-vous a été déplacé" : "Nouveau rendez-vous proposé";
+  const body =
+    what === "cancelled"
+      ? `Le rendez-vous du ${when} est annulé.`
+      : `${when}${a.place_label ? `, ${a.place_label}` : ""}.${a.status === "to_confirm" ? " Pouvez-vous confirmer votre présence ?" : ""}`;
+  const res = await notifyClient({
+    clientId: dog.client_id,
+    dogId: a.dog_id,
+    kind: `appointment_${what}`,
+    title,
+    body,
+    url: "/espace/rendez-vous",
+    section: "rendez-vous",
+    dedupeKey: `appt:${what}:${a.id}:${a.starts_at}`,
+    email:
+      what === "created" && a.status === "to_confirm"
+        ? appointmentToConfirmEmail({ firstName: dog.clients.first_name, dogName: dog.name, startsAt: a.starts_at, place: a.place_label, url: `${appUrl()}/espace/rendez-vous` })
+        : clientEventEmail({ firstName: dog.clients.first_name, title, body, cta: "Voir mon agenda", url: `${appUrl()}/espace/rendez-vous` }),
+  });
+  return res.status;
+}
+
+/** Reporter un rendez-vous : nouvelle date, statut « à confirmer », le client est prévenu. */
 export async function updateAppointmentWhen(id: string, date: string, time: string): Promise<R> {
   if (!(await guard())) return fail("Accès refusé.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return fail("Date invalide.");
   const supabase = await createClient();
   const { error } = await supabase
     .from("appointments")
-    .update({ starts_at: parisToUtc(date, time).toISOString(), reminder_sent_at: null })
+    .update({ starts_at: parisToUtc(date, time).toISOString(), reminder_sent_at: null, status: "to_confirm", confirmed_at: null })
     .eq("id", id);
   if (error) return fail("Modification impossible.");
+  await notifyAppointment(id, "moved");
   revalidatePath("/admin", "layout");
   return { ok: true };
 }
@@ -314,11 +339,13 @@ export async function updateAppointmentWhen(id: string, date: string, time: stri
 export async function setAppointmentStatus(id: string, status: "to_confirm" | "confirmed" | "done" | "cancelled" | "postponed"): Promise<R> {
   if (!(await guard())) return fail("Accès refusé.");
   const supabase = await createClient();
+  const { data: before } = await supabase.from("appointments").select("status, starts_at").eq("id", id).single();
   const { error } = await supabase
     .from("appointments")
     .update({ status, confirmed_at: status === "confirmed" ? new Date().toISOString() : undefined })
     .eq("id", id);
   if (error) return fail("Modification impossible.");
+  if (status === "cancelled" && before?.status !== "cancelled" && before && before.starts_at > new Date().toISOString()) await notifyAppointment(id, "cancelled");
   revalidatePath("/admin", "layout");
   return { ok: true };
 }
@@ -409,35 +436,9 @@ export async function setReportStatus(reportId: string, status: "draft" | "publi
   if (error || !r) return fail("Action impossible.");
   let email: string | undefined;
   if (status === "published") {
-    const { data: fresh } = await supabase.from("duo_exercises").select("id, template_id, title").eq("report_id", r.id).eq("status", "active");
-    for (const ex of fresh ?? []) {
-      let q = supabase
-        .from("duo_exercises")
-        .update({ status: "done", closed_at: new Date().toISOString() })
-        .eq("dog_id", r.dog_id)
-        .eq("status", "active")
-        .neq("id", ex.id)
-        .or(`report_id.is.null,report_id.neq.${r.id}`);
-      q = ex.template_id ? q.eq("template_id", ex.template_id) : q.eq("title", ex.title);
-      await q;
-    }
-    const cl = (r.dogs as unknown as { name: string; clients: { id: string; first_name: string; email: string | null; client_preferences: { notify_email: boolean } | null } }) ?? null;
-    const { data: prof } = await supabase.from("profiles").select("id").eq("client_id", cl?.clients.id ?? "").maybeSingle();
-    if (cl && prof && cl.clients.client_preferences?.notify_email !== false) {
-      const res = await sendNotification("email", {
-        kind: "report_published",
-        to: cl.clients.email,
-        relatedId: r.id,
-        dedupeKey: `report:${r.id}`,
-        email: reportPublishedEmail({
-          firstName: cl.clients.first_name,
-          dogName: cl.name,
-          sessionLabel: r.session_number && r.session_total ? `${r.session_number}/${r.session_total}` : null,
-          url: `${appUrl()}/espace/seances/${r.id}`,
-        }),
-      });
-      email = res.status;
-    }
+    // Une publication manuelle remplace une éventuelle publication programmée.
+    await supabase.from("session_reports").update({ scheduled_publish_at: null }).eq("id", r.id);
+    email = await afterReportPublished(r.id);
   }
   revalidatePath("/admin", "layout");
   return { ok: true, email };
@@ -524,6 +525,24 @@ export async function toggleAssignment(resourceId: string, dogId: string, on: bo
     ? await supabase.from("resource_assignments").upsert({ resource_id: resourceId, dog_id: dogId }, { ignoreDuplicates: true })
     : await supabase.from("resource_assignments").delete().eq("resource_id", resourceId).eq("dog_id", dogId);
   if (error) return fail("Action impossible.");
+  if (on) {
+    const db = createAdminClient();
+    const [{ data: res }, { data: dog }] = await Promise.all([
+      db.from("resources").select("title, published").eq("id", resourceId).single(),
+      db.from("dogs").select("client_id").eq("id", dogId).single(),
+    ]);
+    if (res?.published && dog)
+      await notifyClient({
+        clientId: dog.client_id,
+        dogId,
+        kind: "resource_shared",
+        title: "Nouvelle ressource partagée",
+        body: `Amandine vous a partagé « ${res.title} ».`,
+        url: `/espace/ressources?fiche=${resourceId}`,
+        section: "ressources",
+        dedupeKey: `resource:${resourceId}:${dogId}`,
+      });
+  }
   revalidatePath("/admin/ressources");
   return { ok: true };
 }

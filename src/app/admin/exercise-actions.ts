@@ -7,6 +7,16 @@ import { assertAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parisYmd } from "@/lib/domain/dates";
 import { loadSinceLastSession, sinceLastSessionText } from "@/lib/admin/since";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyClient } from "@/lib/notifications/notify";
+
+async function notifyExercise(exerciseId: string, kind: "admin_reply" | "level_validated", title: string, body: string) {
+  const db = createAdminClient();
+  const { data: ex } = await db.from("duo_exercises").select("dog_id, dogs(client_id)").eq("id", exerciseId).single();
+  const clientId = (ex?.dogs as unknown as { client_id: string } | null)?.client_id;
+  if (!ex || !clientId) return;
+  await notifyClient({ clientId, dogId: ex.dog_id, kind, title, body, url: `/espace/exercices/${exerciseId}${kind === "admin_reply" ? "#echanges" : "#historique"}`, section: "exercices" });
+}
 
 type R<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 const uuid = z.string().uuid();
@@ -247,6 +257,7 @@ export async function setExerciseLevel(input: { exerciseId: string; level: numbe
       body: p.data.message || `C'est validé, bravo à vous deux ! On passe au niveau ${p.data.level}${lvl ? ` : ${lvl.name}` : ""}.`,
     });
   }
+  if (up) await notifyExercise(ex.id, "level_validated", "Nouveau niveau validé", `${ex.title} : ${lvl ? `niveau ${p.data.level}, ${lvl.name}` : `niveau ${p.data.level}`}. Bravo à vous deux !`);
   revalidatePath(`/admin/dossiers/${ex.dog_id}`);
   revalidatePath("/admin");
   return { ok: true };
@@ -260,7 +271,7 @@ export async function replyThread(input: { threadId: string; body: string; decli
   const p = z.object({ threadId: uuid, body: z.string().trim().min(1, "Écrivez votre réponse.").max(4000), decline: z.boolean().optional(), close: z.boolean().optional() }).safeParse(input);
   if (!p.success) return fail(p.error.issues[0]?.message ?? "Requête invalide.");
   const supabase = await createClient();
-  const { data: th } = await supabase.from("exercise_threads").select("id, dog_id, kind").eq("id", p.data.threadId).single();
+  const { data: th } = await supabase.from("exercise_threads").select("id, dog_id, kind, exercise_id").eq("id", p.data.threadId).single();
   if (!th) return fail("Échange introuvable.");
   const { error } = await supabase.from("exercise_messages").insert({ thread_id: th.id, dog_id: th.dog_id, author_role: "admin", body: p.data.body });
   if (error) return fail("Réponse non envoyée.");
@@ -275,6 +286,7 @@ export async function replyThread(input: { threadId: string; body: string; decli
       client_read_at: null,
     })
     .eq("id", th.id);
+  await notifyExercise(th.exercise_id, "admin_reply", "Amandine vous a répondu", p.data.body.slice(0, 160));
   revalidatePath(`/admin/dossiers/${th.dog_id}`);
   revalidatePath("/admin");
   return { ok: true };
@@ -308,5 +320,22 @@ export async function insertSinceSummary(reportId: string, field: (typeof REPORT
     .eq("id", reportId);
   if (error) return fail("Insertion impossible.");
   revalidatePath(`/admin/comptes-rendus/${reportId}`);
+  return { ok: true };
+}
+
+/** Photo ou courte vidéo envoyée pour une étape : crée la ressource (réutilisable) et la rattache. */
+export async function attachStepMedia(input: { stepId: string; path: string; kind: "image" | "video"; title: string }): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  const p = z.object({ stepId: uuid, path: z.string().startsWith("etapes/").max(300), kind: z.enum(["image", "video"]), title: z.string().trim().min(1).max(200) }).safeParse(input);
+  if (!p.success) return fail("Requête invalide.");
+  const supabase = await createClient();
+  const { data: res, error } = await supabase
+    .from("resources")
+    .insert({ title: p.data.title, kind: p.data.kind, storage_path: p.data.path, visibility: "selected", category: "Étapes d'exercices", published: true })
+    .select("id")
+    .single();
+  if (error || !res) return fail("Média non enregistré.");
+  const { data: st } = await supabase.from("exercise_template_steps").update({ media_resource_id: res.id }).eq("id", p.data.stepId).select("template_id").single();
+  if (st) revalidatePath(`/admin/modeles/exercices/${st.template_id}`);
   return { ok: true };
 }
