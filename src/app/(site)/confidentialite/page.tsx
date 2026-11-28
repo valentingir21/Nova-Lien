@@ -147,7 +147,7 @@ export default function ConfidentialitePage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Durées de conservation</h2>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-            <li style={liStyle}>Demande de contact sans suite : 3 ans après le dernier échange</li>
+            <li style={liStyle}>Demande de contact sans suite : 3 ans après le dernier échange. Elle est enregistrée dans l&apos;espace d&apos;administration sécurisé d&apos;Amandine (en plus de l&apos;e-mail), pour ne jamais être perdue, puis supprimée à l&apos;issue de ce délai</li>
             <li style={liStyle}>Dossier d&apos;accompagnement : pendant l&apos;accompagnement, puis 3 ans après sa fin, avant suppression ou anonymisation</li>
             <li style={liStyle}>Données de facturation : durée légale applicable (10 ans pour les pièces comptables)</li>
             <li style={liStyle}>Journal technique des e-mails envoyés : 3 ans</li>

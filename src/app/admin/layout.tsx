@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { BookOpenText, CalendarDays, FolderHeart, LayoutDashboard, LibraryBig, MapPin, MessageSquareQuote, Plus, Settings, Users } from "lucide-react";
+import { Inbox, BookOpenText, CalendarDays, FolderHeart, LayoutDashboard, LibraryBig, MapPin, MessageSquareQuote, Plus, Settings, Users } from "lucide-react";
 import "@/components/private/private.css";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +22,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
   const discreet = (await cookies()).get("nl_discreet")?.value === "1";
   const supabase = await createClient();
-  const [toWrite, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
+  const [{ count: contacts }, toWrite, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
+    supabase.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
     reportsToWrite(supabase),
     supabase.from("client_feedback").select("id", { count: "exact", head: true }).not("submitted_at", "is", null).is("read_by_admin_at", null),
     supabase.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -31,8 +32,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const items: NavItem[] = [
     { href: "/admin", label: "Tableau de bord", tabLabel: "Accueil", icon: ic(LayoutDashboard), tab: true, exact: true, count: (feedback ?? 0) + (threads ?? 0) },
     { href: "/admin/dossiers", label: "Dossiers", icon: ic(Users), tab: true },
+    { href: "/admin/demandes", label: "Demandes de contact", icon: ic(Inbox), count: contacts ?? 0 },
     { href: "/admin/ajout-rapide", label: "Ajout rapide", tabLabel: "Ajouter", icon: ic(Plus), tab: true },
-    { href: "/admin/rendez-vous", label: "Rendez-vous", tabLabel: "Agenda", icon: ic(CalendarDays), tab: true },
+    { href: "/admin/rendez-vous", label: "Agenda", icon: ic(CalendarDays), tab: true },
     { href: "/admin/comptes-rendus", label: "Comptes rendus", icon: ic(BookOpenText), count: toWrite.count },
     { href: "/admin/ressources", label: "Ressources", icon: ic(FolderHeart), group: "Contenus" },
     { href: "/admin/modeles", label: "Modèles", icon: ic(LibraryBig), group: "Contenus" },

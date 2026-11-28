@@ -665,3 +665,51 @@ export async function scheduleReport(reportId: string, at: string | null): Promi
   revalidatePath("/admin", "layout");
   return { ok: true };
 }
+
+/** Nouvelle URL d'abonnement agenda (l'ancienne cesse de fonctionner). */
+export async function regenerateIcsToken(): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  const { randomBytes } = await import("node:crypto");
+  const supabase = await createClient();
+  const { error } = await supabase.from("admin_secrets").upsert({ key: "ics_token", value: randomBytes(24).toString("hex"), updated_at: new Date().toISOString() });
+  if (error) return fail("Régénération impossible.");
+  revalidatePath("/admin/reglages");
+  return { ok: true };
+}
+
+/* =============================== Demandes de contact =============================== */
+
+/** « Créer le dossier » depuis une demande de contact : coordonnées, chien et message préremplis. */
+export async function convertContactRequest(id: string) {
+  if (!(await guard())) redirect("/connexion");
+  if (!uuid.safeParse(id).success) redirect("/admin/demandes");
+  const supabase = await createClient();
+  const { data: c } = await supabase.from("contact_requests").select("*").eq("id", id).single();
+  if (!c) redirect("/admin/demandes");
+  if (c.dog_id) redirect(`/admin/dossiers/${c.dog_id}`);
+  const [first, ...rest] = c.full_name.trim().split(/\s+/);
+  const created = await createDossier({
+    first_name: first || c.full_name,
+    last_name: rest.join(" "),
+    email: c.email ?? "",
+    phone: c.phone ?? "",
+    address: c.address ?? "",
+    dog_name: c.dog_name || "Chien",
+    dog_sex: c.dog_sex === "male" || c.dog_sex === "female" ? c.dog_sex : "",
+    dog_breed: c.dog_breed ?? "",
+    dog_age: c.dog_age ?? "",
+  });
+  if (!created.ok) redirect(`/admin/demandes/${id}?erreur=${encodeURIComponent(created.error)}`);
+  const { data: dog } = await supabase.from("dogs").select("client_id").eq("id", created.dogId).single();
+  await Promise.all([
+    supabase.from("dogs").update({ sterilized: c.dog_neutered }).eq("id", created.dogId),
+    supabase.from("clients").update({ discovery_source: c.source }).eq("id", dog!.client_id),
+    // Le message reste une note de travail d'Amandine (jamais affichée au client).
+    supabase.from("private_notes").upsert({
+      dog_id: created.dogId,
+      free_text: `Demande de contact du ${new Date(c.created_at).toLocaleDateString("fr-FR")}${c.services.length ? ` (${c.services.join(", ")})` : ""} :\n${c.message ?? ""}`,
+    }),
+    supabase.from("contact_requests").update({ status: "converted", client_id: dog!.client_id, dog_id: created.dogId, last_contact_at: new Date().toISOString() }).eq("id", id),
+  ]);
+  redirect(`/admin/dossiers/${created.dogId}?onglet=fiche`);
+}

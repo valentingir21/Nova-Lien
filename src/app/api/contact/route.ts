@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { AMANDINE_INBOX, EMAIL_FROM, EMAIL_FROM_AMANDINE, PHONE_DISPLAY, SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
 const esc = (s: string) =>
@@ -36,11 +37,13 @@ const timeLabels: Record<string, string> = {
   evening: "Soir",
 };
 
+/**
+ * Formulaire de contact du site. La demande est TOUJOURS enregistrée en base
+ * (admin > Demandes), puis les e-mails partent si Resend est configuré. Le
+ * visiteur ne voit « Message envoyé » que si la demande est réellement sauvée
+ * ou transmise : un premier contact ne se perd plus jamais.
+ */
 export async function POST(req: NextRequest) {
-  if (!process.env.RESEND_API_KEY) {
-    return NextResponse.json({ error: "Email service not configured" }, { status: 503 });
-  }
-  const resend = new Resend(process.env.RESEND_API_KEY);
   let body: unknown;
   try {
     body = await req.json();
@@ -54,6 +57,35 @@ export async function POST(req: NextRequest) {
   }
 
   const raw = parsed.data;
+
+  // 1. Enregistrement en base (lecture réservée à l'administratrice, écriture par cette route seulement)
+  let savedId: string | null = null;
+  try {
+    const db = createAdminClient();
+    const { data, error } = await db
+      .from("contact_requests")
+      .insert({
+        full_name: raw.fullName.slice(0, 160),
+        email: raw.email.slice(0, 200),
+        phone: raw.phone.slice(0, 40),
+        address: raw.address.slice(0, 300),
+        dog_name: raw.dogName.slice(0, 80),
+        dog_breed: raw.dogBreed.slice(0, 120),
+        dog_age: raw.dogAge.slice(0, 60),
+        dog_sex: raw.dogSex,
+        dog_neutered: raw.dogNeutered,
+        services: raw.servicesInterest.slice(0, 10),
+        message: raw.description.slice(0, 5000),
+        availability: raw.availability.slice(0, 20),
+        consent_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (error) console.error("[contact] enregistrement impossible :", error.message);
+    savedId = data?.id ?? null;
+  } catch (e) {
+    console.error("[contact] base indisponible :", e instanceof Error ? e.message : e);
+  }
   // Échappement HTML de toutes les saisies avant injection dans les e-mails.
   const d = {
     ...raw,
@@ -143,26 +175,37 @@ export async function POST(req: NextRequest) {
 </body>
 </html>`;
 
-  try {
-    await Promise.all([
-      resend.emails.send({
-        from: EMAIL_FROM,
-        to: AMANDINE_INBOX,
-        replyTo: raw.email,
-        subject: `Nouvelle demande de ${raw.fullName} (${raw.address})`,
-        html: toAmandine,
-      }),
-      resend.emails.send({
-        from: EMAIL_FROM_AMANDINE,
-        to: raw.email,
-        subject: "Votre demande a bien été reçue · Nova Lien",
-        html: toClient,
-      }),
-    ]);
-
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error("Resend error:", err);
-    return NextResponse.json({ error: "Email send failed" }, { status: 500 });
+  // 2. E-mails (Amandine + accusé de réception) si Resend est configuré
+  const key = process.env.RESEND_API_KEY ?? "";
+  let emailStatus: "sent" | "skipped" | "failed" = "skipped";
+  if (key && !/^re_x+$/i.test(key) && key.length >= 20) {
+    try {
+      const resend = new Resend(key);
+      const results = await Promise.all([
+        resend.emails.send({
+          from: EMAIL_FROM,
+          to: AMANDINE_INBOX,
+          replyTo: raw.email,
+          subject: `Nouvelle demande de ${raw.fullName} (${raw.address})`,
+          html: toAmandine,
+        }),
+        resend.emails.send({
+          from: EMAIL_FROM_AMANDINE,
+          to: raw.email,
+          subject: "Votre demande a bien été reçue · Nova Lien",
+          html: toClient,
+        }),
+      ]);
+      emailStatus = results.some((r) => r.error) ? "failed" : "sent";
+    } catch (err) {
+      console.error("Resend error:", err);
+      emailStatus = "failed";
+    }
   }
+  if (savedId) await createAdminClient().from("contact_requests").update({ email_status: emailStatus }).eq("id", savedId);
+
+  if (!savedId && emailStatus !== "sent") {
+    return NextResponse.json({ error: "La demande n'a pas pu être enregistrée" }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true });
 }

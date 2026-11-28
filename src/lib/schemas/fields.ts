@@ -222,6 +222,13 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
     upsert: true,
     fields: { content: { schema: long(20000), roles: A } },
   },
+  contact_requests: {
+    key: "id",
+    fields: {
+      status: { schema: z.enum(["new", "in_progress", "converted", "closed"]), roles: A },
+      notes: { schema: long(5000), roles: A },
+    },
+  },
   duo_problem_private: {
     key: "problem_id",
     upsert: true,
@@ -338,6 +345,7 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
       admin_digest_enabled: { schema: z.boolean(), roles: A },
       admin_digest_hour: { schema: z.number().int().min(0).max(23), roles: A },
       admin_block_email: { schema: z.boolean(), roles: A },
+      contact_retention_years: { schema: z.number().int().min(1).max(10), roles: A },
     },
   },
 };
