@@ -3,7 +3,7 @@ import type { ServerSupabase } from "@/lib/supabase/server";
 import { labelsOf, WORKED_THEMES } from "@/lib/schemas/options";
 import { parisYmd } from "@/lib/domain/dates";
 
-export type TimelineItem = { key: string; day: string; kind: "session" | "win" | "auto" | "start"; title: string; text?: string | null; href?: string };
+export type TimelineItem = { key: string; day: string; kind: "session" | "win" | "auto" | "start" | "level"; title: string; text?: string | null; href?: string };
 
 /** Frise de progression : séances publiées, objectifs travaillés et petites victoires. */
 export async function loadTimeline(supabase: ServerSupabase, dogId: string, opts: { reportHref?: (id: string) => string } = {}) {
@@ -30,6 +30,6 @@ export async function loadTimeline(supabase: ServerSupabase, dogId: string, opts
       href: opts.reportHref?.(r.id),
     });
   }
-  for (const m of milestones ?? []) items.push({ key: m.id, day: m.day, kind: m.kind === "auto" ? "auto" : "win", title: m.title, text: m.description });
+  for (const m of milestones ?? []) items.push({ key: m.id, day: m.day, kind: m.kind === "auto" ? "auto" : m.kind === "level" ? "level" : "win", title: m.title, text: m.description });
   return items.sort((a, b) => a.day.localeCompare(b.day) || (a.kind === "session" ? -1 : 1));
 }

@@ -1,17 +1,21 @@
 import Link from "next/link";
-import { Flag, NotebookPen, Sparkles, Star } from "lucide-react";
+import { BadgeCheck, Flag, NotebookPen, Sparkles, Star } from "lucide-react";
 import type { TimelineItem } from "@/lib/espace/timeline";
-import { fmtLong } from "@/lib/domain/dates";
+import { fmtLong, fmtShort, startOfWeek } from "@/lib/domain/dates";
 import s from "./pages.module.css";
 
-export function Timeline({ items }: { items: TimelineItem[] }) {
+/** Frise de progression ; groupée par semaine si `byWeek`. Une icône par type d'événement. */
+export function Timeline({ items, byWeek }: { items: TimelineItem[]; byWeek?: boolean }) {
+  const weeks = items.map((it) => startOfWeek(it.day));
   return (
     <ol className={s.timeline}>
-      {items.map((it) => {
-        const Icon = it.kind === "session" ? NotebookPen : it.kind === "start" ? Flag : it.kind === "win" ? Sparkles : Star;
+      {items.map((it, idx) => {
+        const Icon = it.kind === "session" ? NotebookPen : it.kind === "start" ? Flag : it.kind === "win" ? Sparkles : it.kind === "level" ? BadgeCheck : Star;
+        const week = weeks[idx];
+        const heading = byWeek && week !== weeks[idx - 1] ? <p className={s.weekHeading}>Semaine du {fmtShort(week + "T12:00:00Z")}</p> : null;
         const body = (
           <>
-            <span className={`${s.tlDot} ${it.kind === "win" || it.kind === "auto" ? s.tlWin : ""}`} aria-hidden="true">
+            <span className={`${s.tlDot} ${it.kind === "win" || it.kind === "auto" || it.kind === "level" ? s.tlWin : ""}`} aria-hidden="true">
               <Icon size={11} strokeWidth={2} />
             </span>
             <p className={s.tlDate}>{fmtLong(it.day + "T12:00:00Z")}</p>
@@ -21,6 +25,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
         );
         return (
           <li key={it.key} className={s.tlItem}>
+            {heading}
             {it.href ? (
               <Link href={it.href} style={{ textDecoration: "none", color: "inherit", display: "block" }}>
                 {body}
