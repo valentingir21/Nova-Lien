@@ -350,3 +350,64 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Accueil : « À faire de votre côté » */
+.todo {
+  margin: 4px 0 18px;
+  padding: 16px;
+  border-radius: var(--nl-radius-lg, 22px);
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  box-shadow: 0 6px 22px rgba(28, 32, 24, 0.06);
+}
+.todoTitle {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+.todoList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.todoItem {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+}
+.todoItem + .todoItem {
+  border-top: 1px solid var(--nl-border);
+}
+.todoIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nl-sage-mist);
+  color: var(--nl-sage-deep);
+}
+.todoText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
+}
+.todoSub {
+  font-size: 13.5px;
+  color: var(--nl-muted);
+}
+/* Petit écran : l'action passe sous le texte, pleine largeur. */
+@media (max-width: 480px) {
+  .todoItem {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .todoItem > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
