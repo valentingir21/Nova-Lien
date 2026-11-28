@@ -45,11 +45,33 @@ Statut : micro-entreprise, pas de DPO obligatoire. Dernière mise à jour : nove
 | Finalités | Aider le client à s'entraîner entre deux séances ; permettre à Amandine de suivre l'assiduité, les ressentis et les blocages ; rappels d'entraînement |
 | Bases légales | Exécution du contrat (exercices, coches, échanges) ; consentement (rappels par notification ou e-mail, choisis et coupables à tout moment dans « Mon compte ») |
 | Données | Coches datées (jour, créneau), ressenti (facile, mitigé, difficile), notes libres, prénom de la personne qui a fait l'exercice (« Fait par », saisi par Amandine dans la fiche du duo), photos et vidéos envoyées, messages, demandes de niveau, pauses (dates et motif facultatif, par exemple « chien malade »), jours choisis, heure et jours de rappel, abonnement push (adresse technique du service de notification, clés de chiffrement, navigateur) |
-| Minimisation | Le contenu d'une notification push ne contient que le nom du chien et le titre des exercices. Aucune géolocalisation : les photos sont réencodées dans le navigateur (EXIF supprimé) ; les vidéos ne sont pas réencodées (voir le rapport) |
+| Minimisation | Le contenu d'une notification push ne contient que le nom du chien et le titre des exercices. Aucune géolocalisation : les photos sont réencodées dans le navigateur (EXIF supprimé) ; les vidéos ne sont pas réencodées, mais leurs métadonnées (dont la position) sont neutralisées avant l'envoi (traitement 6) |
 | Destinataires | Amandine ; le client pour son propre duo ; services push (Apple, Google, Mozilla) pour l'acheminement chiffré, uniquement si le client active les notifications |
 | Conservation | Comme le dossier (traitement 2). Un abonnement push est supprimé dès qu'il est refusé par le service (appareil désabonné) ou à la demande du client (« Couper sur cet appareil ») |
 | Droits | Inclus dans l'export (`exercises`, `exercise_logs`, `exercise_threads`, `exercise_messages`, `pauses`, `reminder_preferences`) ; suppression en cascade avec le dossier |
 | Sécurité | RLS sur les 13 nouvelles tables (tests automatisés) ; le client ne peut ni modifier un niveau, ni une consigne, ni un modèle ; les médias vont dans `media/{duo}/exercises/`, bucket privé, URLs signées |
+
+## Traitement 5 : demandes de contact du site
+| Élément | Contenu |
+|---|---|
+| Finalité | Répondre aux demandes envoyées depuis le formulaire de contact du site, puis, si la personne le souhaite, ouvrir son dossier |
+| Base légale | Mesures précontractuelles prises à la demande de la personne (case de consentement cochée et horodatée) |
+| Données | Nom, téléphone, e-mail, adresse ou commune, chien (nom, race, âge, sexe, stérilisation), prestations souhaitées, message, disponibilités, statut et notes d'Amandine, date du dernier échange, état de l'envoi de l'e-mail |
+| Destinataires | Amandine seulement (table `contact_requests` sans aucune règle d'accès pour les clients ni les visiteurs : écriture par la route serveur, lecture par l'admin) ; Resend pour l'e-mail de notification |
+| Conservation | 3 ans après le dernier échange (réglable dans Admin > Réglages), puis listée dans « À purger ». Une demande transformée en dossier suit ensuite la durée du dossier. **À valider par Amandine** |
+| Information | Mention ajoutée dans la page Confidentialité du site |
+
+## Traitement 6 : notifications, demandes et suivi dans l'espace client
+| Élément | Contenu |
+|---|---|
+| Finalité | Prévenir le client (cloche, e-mail selon sa préférence, push s'il l'a activé) ; lui permettre de signaler une correction, d'annoncer une absence, de demander une suite, de réévaluer sa charge mentale, de mettre à jour ses coordonnées |
+| Base légale | Exécution du contrat ; consentement pour l'e-mail et le push (réglables dans « Mon compte ») |
+| Données | `client_notifications` (titre, texte, lien, lu le) ; `client_requests` (type, message, disponibilités, statut et issue côté admin) ; `problem_checkins` (note de 0 à 10, date) ; `resource_favorites` ; préférence de contact ; dates de visite guidée et de dernière visite des ressources ; « Votre ressenti » (attitude de l'humain), masqué par défaut au client (`duo_problem_private`) |
+| Destinataires | Le client pour son propre duo, Amandine ; jamais un autre client (tests d'isolation automatisés) |
+| Conservation | Comme le dossier (traitement 2), suppression en cascade |
+| Droits | Inclus dans l'export du dossier |
+| Agenda d'Amandine (ICS) | Le flux d'abonnement ne contient que prénom, nom du chien, type et lieu du rendez-vous, jamais e-mail ni téléphone. Adresse secrète (jeton de 48 caractères, régénérable) |
+| Vidéos | Les métadonnées des vidéos (position GPS, modèle, date) sont désormais neutralisées dans le navigateur avant l'envoi |
 
 ## Procédures
 - **Demande d'accès** : Admin > dossier > « Export » (JSON complet, notes privées incluses) ; réponse sous un mois.
