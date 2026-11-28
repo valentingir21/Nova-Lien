@@ -197,7 +197,7 @@ export async function addProblem(dogId: string): Promise<R<{ id: string }>> {
   return { ok: true, id: data.id };
 }
 
-export async function deleteRow(table: "duo_problems" | "homework" | "packages" | "templates" | "places" | "milestones" | "media" | "appointments", id: string, path?: string): Promise<R> {
+export async function deleteRow(table: "duo_problems" | "packages" | "templates" | "places" | "milestones" | "media" | "appointments", id: string, path?: string): Promise<R> {
   if (!(await guard())) return fail("Accès refusé.");
   if (!uuid.safeParse(id).success) return fail("Requête invalide.");
   const supabase = await createClient();
@@ -383,40 +383,6 @@ export async function createBlankReport(dogId: string) {
   redirect(r ? `/admin/comptes-rendus/${r.id}` : `/admin/dossiers/${dogId}`);
 }
 
-export async function addHomework(reportId: string, templateId?: string): Promise<R> {
-  if (!(await guard())) return fail("Accès refusé.");
-  const supabase = await createClient();
-  const { data: rep } = await supabase.from("session_reports").select("dog_id, session_date, next_appointment_id").eq("id", reportId).single();
-  if (!rep) return fail("Compte rendu introuvable.");
-  const { count } = await supabase.from("homework").select("id", { count: "exact", head: true }).eq("report_id", reportId);
-  let tpl: { title: string; body: string | null; resource_id: string | null; level: string | null; frequency: string | null; duration: string | null } | null = null;
-  if (templateId) {
-    const { data } = await supabase.from("templates").select("title, body, resource_id, level, frequency, duration").eq("id", templateId).single();
-    tpl = data;
-  }
-  let end: string | null = null;
-  if (rep.next_appointment_id) {
-    const { data: n } = await supabase.from("appointments").select("starts_at").eq("id", rep.next_appointment_id).maybeSingle();
-    if (n) end = parisYmd(n.starts_at);
-  }
-  const { error } = await supabase.from("homework").insert({
-    report_id: reportId,
-    dog_id: rep.dog_id,
-    title: tpl?.title ?? "Nouvel exercice",
-    description: tpl?.body ?? null,
-    resource_id: tpl?.resource_id ?? null,
-    level: tpl?.level ?? null,
-    frequency: tpl?.frequency ?? null,
-    duration: tpl?.duration ?? null,
-    start_date: parisYmd(rep.session_date),
-    end_date: end,
-    position: (count ?? 0) + 1,
-  });
-  if (error) return fail("Exercice non ajouté.");
-  revalidatePath(`/admin/comptes-rendus/${reportId}`);
-  return { ok: true };
-}
-
 export async function addWinMilestone(reportId: string, title: string): Promise<R> {
   if (!(await guard())) return fail("Accès refusé.");
   const t = title.trim().slice(0, 200);
@@ -443,6 +409,18 @@ export async function setReportStatus(reportId: string, status: "draft" | "publi
   if (error || !r) return fail("Action impossible.");
   let email: string | undefined;
   if (status === "published") {
+    const { data: fresh } = await supabase.from("duo_exercises").select("id, template_id, title").eq("report_id", r.id).eq("status", "active");
+    for (const ex of fresh ?? []) {
+      let q = supabase
+        .from("duo_exercises")
+        .update({ status: "done", closed_at: new Date().toISOString() })
+        .eq("dog_id", r.dog_id)
+        .eq("status", "active")
+        .neq("id", ex.id)
+        .or(`report_id.is.null,report_id.neq.${r.id}`);
+      q = ex.template_id ? q.eq("template_id", ex.template_id) : q.eq("title", ex.title);
+      await q;
+    }
     const cl = (r.dogs as unknown as { name: string; clients: { id: string; first_name: string; email: string | null; client_preferences: { notify_email: boolean } | null } }) ?? null;
     const { data: prof } = await supabase.from("profiles").select("id").eq("client_id", cl?.clients.id ?? "").maybeSingle();
     if (cl && prof && cl.clients.client_preferences?.notify_email !== false) {
@@ -550,10 +528,10 @@ export async function toggleAssignment(resourceId: string, dogId: string, on: bo
   return { ok: true };
 }
 
-export async function createTemplate(kind: "exercise" | "phrase", section?: string): Promise<R> {
+export async function createTemplate(kind: "phrase", section?: string): Promise<R> {
   if (!(await guard())) return fail("Accès refusé.");
   const supabase = await createClient();
-  const { error } = await supabase.from("templates").insert({ kind, section: section ?? null, title: kind === "exercise" ? "Nouvel exercice" : "Nouvelle phrase type" });
+  const { error } = await supabase.from("templates").insert({ kind, section: section ?? null, title: "Nouvelle phrase type" });
   if (error) return fail("Modèle non créé.");
   revalidatePath("/admin/modeles");
   return { ok: true };

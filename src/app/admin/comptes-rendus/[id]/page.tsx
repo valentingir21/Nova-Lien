@@ -9,8 +9,10 @@ import { STRESS_LEVELS, WORKED_THEMES } from "@/lib/schemas/options";
 import { Badge, ButtonLink, Card } from "@/components/private/ui";
 import { AutosaveScope, ChipsField, FieldGrid, MOOD_GRADIENT, NumberField, SelectField, SliderField, TextField } from "@/components/private/fields/AutosaveField";
 import { PhraseField } from "@/components/private/admin/PhraseField";
-import { AddHomework, AddWin, DeleteDraft, MarkRead, PublishButton } from "@/components/private/admin/ReportTools";
-import { DeleteButton } from "@/components/private/admin/PackageTools";
+import { AddWin, DeleteDraft, MarkRead, PublishButton } from "@/components/private/admin/ReportTools";
+import { AssignExercise, ExerciseStatusButtons, InsertSummary, LevelControl } from "@/components/private/admin/ExerciseTools";
+import { loadSinceLastSession } from "@/lib/admin/since";
+import { feelingLabel, FREQ_TYPES } from "@/lib/domain/exercises";
 import { MediaManager } from "@/components/private/admin/MediaManager";
 import { Gallery, type ViewItem } from "@/components/private/media/Viewer";
 import a from "@/components/private/admin/admin.module.css";
@@ -32,17 +34,19 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
   const supabase = await createClient();
   const { data: r } = await supabase.from("session_reports").select("*").eq("id", id).maybeSingle();
   if (!r) notFound();
-  const [{ data: dog }, { data: homework }, { data: templates }, { data: resources }, { data: appts }, { data: note }, { data: feedback }, { data: media }, { data: wins }] =
+  const [{ data: dog }, { data: exercises }, { data: templates }, { data: resources }, { data: appts }, { data: note }, { data: feedback }, { data: media }, { data: wins }, { data: library }, since] =
     await Promise.all([
       supabase.from("dogs").select("id, name, clients(first_name, last_name)").eq("id", r.dog_id).single(),
-      supabase.from("homework").select("*").eq("report_id", id).order("position"),
-      supabase.from("templates").select("id, kind, section, title, body").order("position"),
+      supabase.from("duo_exercises").select("*, exercise_templates(exercise_template_levels(position, name))").eq("report_id", id).order("position"),
+      supabase.from("templates").select("id, kind, section, title, body").eq("kind", "phrase").order("position"),
       supabase.from("resources").select("id, title, is_troubleshooting").eq("published", true).order("title"),
       supabase.from("appointments").select("id, starts_at, place_label, status").eq("dog_id", r.dog_id).gte("starts_at", r.session_date).neq("id", r.appointment_id ?? "00000000-0000-0000-0000-000000000000").order("starts_at").limit(10),
       supabase.from("report_private_notes").select("content, updated_at").eq("report_id", id).maybeSingle(),
       supabase.from("client_feedback").select("*").eq("report_id", id).maybeSingle(),
       supabase.from("media").select("id, kind, storage_path, external_url, caption, report_id, feedback_id").eq("report_id", id).order("created_at"),
       supabase.from("milestones").select("id, title").eq("report_id", id),
+      supabase.from("exercise_templates").select("id, title, category").eq("status", "published").order("category").order("title"),
+      loadSinceLastSession(supabase, r),
     ]);
   const { data: fbMedia } = feedback ? await supabase.from("media").select("id, kind, storage_path, external_url, caption").eq("feedback_id", feedback.id) : { data: [] };
   const urls = await signedUrls(supabase, "media", [...(media ?? []), ...(fbMedia ?? [])].map((m) => m.storage_path));
@@ -55,7 +59,6 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
   });
   const owner = dog?.clients as unknown as { first_name: string; last_name: string } | null;
   const phrases = (section: string) => (templates ?? []).filter((t) => t.kind === "phrase" && t.section === section);
-  const exercises = (templates ?? []).filter((t) => t.kind === "exercise");
   const resOpts = (resources ?? []).map((x) => ({ value: x.id, label: x.title }));
   const t = (field: string) => ({ table: "session_reports", id, field });
 
@@ -80,7 +83,7 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
 
       <div className={a.editorGrid}>
         <div style={{ display: "grid", gap: 12 }}>
-          <AutosaveScope initialAt={r.updated_at} showStamp={false}>
+          <AutosaveScope key={r.updated_at} initialAt={r.updated_at} showStamp={false}>
             <Block title="En-tête">
               <FieldGrid>
                 <NumberField target={t("session_number")} label="Séance n°" initial={r.session_number} min={1} max={99} />
@@ -139,29 +142,42 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
 
           <Block title="La prochaine étape" id="devoirs">
             <div style={{ display: "grid", gap: 12 }}>
-              {(homework ?? []).map((h) => (
-                <div key={h.id} style={{ border: "1px solid var(--nl-border)", borderRadius: 18, padding: 16, background: "var(--nl-cream-soft)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                    <span style={{ display: "inline-flex", gap: 8, alignItems: "center", fontWeight: 650 }}>
-                      <Repeat size={16} strokeWidth={1.6} /> Devoir
-                    </span>
-                    <DeleteButton table="homework" id={h.id} path={`/admin/comptes-rendus/${id}`} label="Retirer" confirmText="Retirer cet exercice (et ses coches) ?" />
+              <p style={{ fontSize: 13.5, color: "var(--nl-muted)" }}>
+                Les exercices apparaîtront dans « Mes exercices » du client dès la publication, à cocher au quotidien. Dans le compte rendu, ils sont en lecture seule.
+              </p>
+              {(exercises ?? []).map((h) => {
+                const lv = ((h.exercise_templates as unknown as { exercise_template_levels: { position: number; name: string }[] } | null)?.exercise_template_levels ?? []).sort((x, y) => x.position - y.position);
+                const ef = (field: string) => ({ table: "duo_exercises", id: h.id, field });
+                return (
+                  <div key={h.id} style={{ border: "1px solid var(--nl-border)", borderRadius: 18, padding: 16, background: "var(--nl-cream-soft)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, gap: 8, flexWrap: "wrap" }}>
+                      <span style={{ display: "inline-flex", gap: 8, alignItems: "center", fontWeight: 650 }}>
+                        <Repeat size={16} strokeWidth={1.6} /> {h.template_id ? "Exercice de la bibliothèque" : "Exercice libre"}
+                      </span>
+                      <ExerciseStatusButtons id={h.id} status={h.status} path={`/admin/comptes-rendus/${id}`} />
+                    </div>
+                    <AutosaveScope initialAt={h.updated_at} showStamp={false}>
+                      <FieldGrid>
+                        <TextField target={ef("title")} label="Exercice" initial={h.title} full />
+                        <TextField target={ef("instructions")} label="Consigne pour ce duo" initial={h.instructions} multiline rows={2} full />
+                        <SelectField target={ef("frequency_type")} label="Type de fréquence" initial={h.frequency_type} options={FREQ_TYPES} />
+                        <NumberField target={ef("frequency_target")} label="Combien de fois" initial={h.frequency_target} min={1} max={14} />
+                        <NumberField target={ef("duration_minutes")} label="Durée (minutes)" initial={h.duration_minutes} min={1} max={180} />
+                        {lv.length === 0 && <TextField target={ef("level_label")} label="Niveau à travailler" initial={h.level_label} />}
+                        <SelectField target={ef("resource_id")} label="Fiche liée" initial={h.resource_id} options={resOpts} />
+                        <TextField target={ef("end_date")} label="Date de fin indicative" type="date" initial={h.end_date} hint="Laissez vide si l'exercice continue" />
+                      </FieldGrid>
+                    </AutosaveScope>
+                    {lv.length > 0 && (
+                      <div style={{ marginTop: 12 }}>
+                        <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Niveau de départ</p>
+                        <LevelControl exerciseId={h.id} current={h.current_level} levels={lv} />
+                      </div>
+                    )}
                   </div>
-                  <AutosaveScope initialAt={h.updated_at} showStamp={false}>
-                    <FieldGrid>
-                      <TextField target={{ table: "homework", id: h.id, field: "title" }} label="Exercice" initial={h.title} full />
-                      <TextField target={{ table: "homework", id: h.id, field: "description" }} label="Description" initial={h.description} multiline rows={2} full />
-                      <SelectField target={{ table: "homework", id: h.id, field: "resource_id" }} label="Fiche liée" initial={h.resource_id} options={resOpts} />
-                      <TextField target={{ table: "homework", id: h.id, field: "level" }} label="Niveau à travailler" initial={h.level} />
-                      <TextField target={{ table: "homework", id: h.id, field: "frequency" }} label="Fréquence conseillée" initial={h.frequency} />
-                      <TextField target={{ table: "homework", id: h.id, field: "duration" }} label="Durée conseillée" initial={h.duration} />
-                      <TextField target={{ table: "homework", id: h.id, field: "start_date" }} label="Du" type="date" initial={h.start_date} />
-                      <TextField target={{ table: "homework", id: h.id, field: "end_date" }} label="Au" type="date" initial={h.end_date} hint="Vide : deux semaines" />
-                    </FieldGrid>
-                  </AutosaveScope>
-                </div>
-              ))}
-              <AddHomework reportId={id} templates={exercises.map((e) => ({ id: e.id, title: e.title }))} />
+                );
+              })}
+              <AssignExercise dogId={r.dog_id} reportId={id} templates={library ?? []} />
               <AutosaveScope showStamp={false}>
                 <FieldGrid>
                   <TextField target={t("equipment")} label="Matériel nécessaire" initial={r.equipment} full />
@@ -247,6 +263,40 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
                 {!feedback.read_by_admin_at ? <MarkRead feedbackId={feedback.id} /> : <p style={{ fontSize: 12.5, color: "var(--nl-muted)" }}>Lu le {fmtShort(feedback.read_by_admin_at)}</p>}
               </div>
             )}
+          </Card>
+          <Card tone="lock">
+            <p style={{ fontWeight: 650, marginBottom: 4, display: "flex", gap: 8, alignItems: "center" }}>
+              <Lock size={16} strokeWidth={1.6} /> Depuis la dernière séance
+            </p>
+            <p style={{ fontSize: 12.5, color: "var(--nl-lock-ink)", marginBottom: 10 }}>
+              Du {fmtShort(since.from + "T12:00:00Z")} au {fmtShort(since.to + "T12:00:00Z")}. Aide de travail, invisible pour le client.
+            </p>
+            <div className={a.since}>
+              {since.exercises.length === 0 && <p>Pas d&apos;entraînement noté dans l&apos;espace sur cette période.</p>}
+              {since.exercises.map((e) => (
+                <div key={e.id}>
+                  <p style={{ fontWeight: 650, color: "var(--nl-ink)" }}>{e.title}</p>
+                  <p>
+                    {e.days} jour{e.days > 1 ? "s" : ""}, {e.moments} moment{e.moments > 1 ? "s" : ""}
+                    {e.easy + e.mixed + e.hard > 0 && ` · ${e.easy} facile, ${e.mixed} mitigé, ${e.hard} difficile`}
+                    {e.people.length > 0 && ` · avec ${e.people.join(", ")}`}
+                  </p>
+                  {e.notes.slice(0, 3).map((n, i) => (
+                    <p key={i} style={{ fontStyle: "normal", color: "var(--nl-muted)" }}>
+                      « {n.text} »{n.feeling ? ` (${feelingLabel(n.feeling)?.toLowerCase()})` : ""}
+                    </p>
+                  ))}
+                </div>
+              ))}
+              {since.blocks.length > 0 && <p><strong>Blocages :</strong> {since.blocks.map((b) => `${b.exercise}${b.answered ? " (répondu)" : ""}`).join(", ")}</p>}
+              {since.videos.length > 0 && <p><strong>Vidéos :</strong> {since.videos.length} envoyée{since.videos.length > 1 ? "s" : ""}</p>}
+              {since.levelRequests.length > 0 && <p><strong>Demandes de niveau :</strong> {since.levelRequests.map((b) => b.exercise).join(", ")}</p>}
+              {since.pauses.length > 0 && <p><strong>Pauses :</strong> {since.pauses.map((p) => `${fmtShort(p.start + "T12:00:00Z")} au ${fmtShort(p.end + "T12:00:00Z")}${p.reason ? ` (${p.reason})` : ""}`).join(", ")}</p>}
+            </div>
+            <InsertSummary reportId={id} />
+            <ButtonLink href={`/admin/dossiers/${r.dog_id}?onglet=exercices`} variant="ghost" size="sm" style={{ marginTop: 8 }}>
+              Voir le détail dans le dossier
+            </ButtonLink>
           </Card>
           {r.status === "draft" && <DeleteDraft reportId={id} dogId={r.dog_id} />}
         </aside>

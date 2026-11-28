@@ -6,6 +6,7 @@ import {
   BookOpenText,
   CalendarDays,
   Dog,
+  Dumbbell,
   Download,
   Eye,
   FileText,
@@ -39,6 +40,7 @@ import { ArchiveButton, DangerZone, InviteButton, PhotoChanger } from "@/compone
 import { AddPackage, DeleteButton } from "@/components/private/admin/PackageTools";
 import { AppointmentForm } from "@/components/private/admin/AppointmentForm";
 import { MediaManager } from "@/components/private/admin/MediaManager";
+import { ExercisesTab } from "@/components/private/admin/ExercisesTab";
 import { ObjectivesForm } from "@/components/private/espace/ObjectivesForm";
 import type { ViewItem } from "@/components/private/media/Viewer";
 import { createBlankReport, openReportForAppointment, startPreview } from "../../actions";
@@ -51,6 +53,7 @@ const TABS = [
   { id: "forfaits", l: "Forfaits", i: Wallet },
   { id: "rendez-vous", l: "Rendez-vous", i: CalendarDays },
   { id: "comptes-rendus", l: "Comptes rendus", i: BookOpenText },
+  { id: "exercices", l: "Exercices", i: Dumbbell },
   { id: "medias", l: "Photos et vidéos", i: Images },
   { id: "historique", l: "Historique", i: History },
 ];
@@ -158,6 +161,7 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
       {tab === "forfaits" && (await ForfaitsTab())}
       {tab === "rendez-vous" && (await RdvTab())}
       {tab === "comptes-rendus" && (await ReportsTab())}
+      {tab === "exercices" && <ExercisesTab supabase={supabase} dogId={dogId} dogName={dog.name} household={dog.household_members ?? []} />}
       {tab === "medias" && (await MediasTab())}
       {tab === "historique" && (await HistoryTab())}
     </>
@@ -432,14 +436,15 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
 
   /* ------------------------------------------------------------------ */
   async function HistoryTab() {
-    const [{ data: pr }, { data: pk }, { data: ap }, { data: rp }, { data: hw }] = await Promise.all([
+    const [{ data: pr }, { data: pk }, { data: ap }, { data: rp }, { data: hw }, { data: pz }] = await Promise.all([
       supabase.from("duo_problems").select("id").eq("dog_id", dogId),
       supabase.from("packages").select("id").eq("dog_id", dogId),
       supabase.from("appointments").select("id").eq("dog_id", dogId),
       supabase.from("session_reports").select("id").eq("dog_id", dogId),
-      supabase.from("homework").select("id").eq("dog_id", dogId),
+      supabase.from("duo_exercises").select("id").eq("dog_id", dogId),
+      supabase.from("duo_pauses").select("id").eq("dog_id", dogId),
     ]);
-    const ids = [dogId, client!.id, ...[pr, pk, ap, rp, hw].flatMap((x) => (x ?? []).map((r) => r.id))];
+    const ids = [dogId, client!.id, ...[pr, pk, ap, rp, hw, pz].flatMap((x) => (x ?? []).map((r) => r.id))];
     const { data: log } = await supabase
       .from("audit_log")
       .select("id, table_name, row_id, action, field, old_value, new_value, actor, at")

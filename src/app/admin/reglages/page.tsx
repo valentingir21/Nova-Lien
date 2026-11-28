@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, CalendarX, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { BellRing, CalendarX, Dumbbell, Mail, ShieldCheck, Trash2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -44,6 +44,26 @@ export default async function SettingsPage() {
               <YesNoField target={t("reminders_enabled")} label="Rappel automatique par e-mail deux jours avant chaque séance" initial={s?.reminders_enabled ?? true} />
               <TextField target={t("admin_notify_email")} label="Adresse qui reçoit les notifications (retours, confirmations)" type="email" initial={s?.admin_notify_email ?? null} hint="Vide : amandine.novalien@gmail.com" />
               <TextField target={t("google_review_url")} label="Lien de votre fiche Google (avis)" type="url" initial={s?.google_review_url ?? null} full />
+            </FieldGrid>
+          </AutosaveScope>
+        </Card>
+
+        <Card pad="lg" id="exercices">
+          <h2 style={{ fontSize: 18, marginBottom: 14, display: "flex", gap: 8, alignItems: "center" }}>
+            <Dumbbell size={18} strokeWidth={1.6} /> Mes exercices
+          </h2>
+          <AutosaveScope showStamp={false}>
+            <FieldGrid>
+              <TextField
+                target={t("response_delay_text")}
+                label="Délai de réponse affiché au client"
+                initial={s?.response_delay_text ?? ""}
+                full
+                hint="Visible sous « Ça bloque » et « Montrer à Amandine ». Rappelle que ce n'est pas un chat en temps réel."
+              />
+              <YesNoField target={t("admin_block_email")} label="E-mail immédiat quand un client signale un blocage" initial={s?.admin_block_email ?? true} />
+              <YesNoField target={t("admin_digest_enabled")} label="Récapitulatif quotidien des entraînements" initial={s?.admin_digest_enabled ?? true} hint="Un seul e-mail par jour, jamais un e-mail par coche." />
+              <NumberField target={t("admin_digest_hour")} label="Heure du récapitulatif (0 à 23)" initial={s?.admin_digest_hour ?? 19} min={0} max={23} />
             </FieldGrid>
           </AutosaveScope>
         </Card>

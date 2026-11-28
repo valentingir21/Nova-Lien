@@ -28,7 +28,7 @@ export default async function ReportPreview({ params }: { params: Promise<{ id: 
           Aperçu tel que le client le verra{view.report.status === "draft" ? " après publication (actuellement en brouillon, invisible pour lui)" : ""}. Les notes privées n&apos;y figurent pas.
         </Notice>
       </div>
-      <ReportNotebook view={{ ...view, media: view.media }} dogName={dog?.name ?? ""} readOnly resourceHref={() => "/admin/ressources"} />
+      <ReportNotebook view={{ ...view, media: view.media }} dogName={dog?.name ?? ""} readOnly resourceHref={() => "/admin/ressources"} exerciseHref={null} />
     </div>
   );
 }

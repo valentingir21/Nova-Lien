@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCheck, Plus, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
-import { addHomework, addWinMilestone, deleteDraftReport, markFeedbackRead, setReportStatus } from "@/app/admin/actions";
+import { CheckCheck, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { addWinMilestone, deleteDraftReport, markFeedbackRead, setReportStatus } from "@/app/admin/actions";
 import { Button } from "@/components/private/ui";
 import { useToast } from "@/components/private/ui/Toast";
 import f from "@/components/private/fields/fields.module.css";
@@ -39,35 +39,6 @@ export function PublishButton({ reportId, status }: { reportId: string; status: 
     >
       {published ? <Undo2 size={16} /> : <Send size={16} />} {pending ? "Un instant…" : published ? "Repasser en brouillon" : "Publier"}
     </Button>
-  );
-}
-
-export function AddHomework({ reportId, templates }: { reportId: string; templates: { id: string; title: string }[] }) {
-  const [tpl, setTpl] = useState("");
-  const [pending, start] = useTransition();
-  const toast = useToast();
-  const router = useRouter();
-  const add = (templateId?: string) =>
-    start(async () => {
-      const r = await addHomework(reportId, templateId);
-      if (!r.ok) toast(r.error, "error");
-      setTpl("");
-      router.refresh();
-    });
-  return (
-    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <select className={f.input} style={{ flex: "1 1 220px", maxWidth: 360 }} value={tpl} onChange={(e) => (setTpl(e.target.value), e.target.value && add(e.target.value))} aria-label="Ajouter un exercice depuis un modèle" disabled={pending}>
-        <option value="">Ajouter depuis un modèle…</option>
-        {templates.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.title}
-          </option>
-        ))}
-      </select>
-      <Button variant="secondary" size="sm" disabled={pending} onClick={() => add()}>
-        <Plus size={14} /> Exercice vierge
-      </Button>
-    </div>
   );
 }
 

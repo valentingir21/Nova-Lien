@@ -22,7 +22,7 @@ function useRun() {
   return { pending, run };
 }
 
-export function NewTemplate({ kind, section, label }: { kind: "exercise" | "phrase"; section?: string; label: string }) {
+export function NewTemplate({ kind, section, label }: { kind: "phrase"; section?: string; label: string }) {
   const { pending, run } = useRun();
   return (
     <Button variant="secondary" size="sm" disabled={pending} onClick={() => run(() => createTemplate(kind, section))}>

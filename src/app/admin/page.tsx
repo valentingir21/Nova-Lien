@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AlertTriangle, BellRing, CalendarClock, Dog, MailQuestion, MessageSquareHeart, NotebookPen, Plus } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarClock, Dog, HeartHandshake, HelpCircle, MailQuestion, MessageSquareHeart, NotebookPen, Plus, TrendingUp, Video } from "lucide-react";
+import { exerciseInbox, type InboxDog, type InboxItem } from "@/lib/admin/exerciseInbox";
 import { createClient } from "@/lib/supabase/server";
 import { signedUrls } from "@/lib/storage";
 import { addDays, fmtHour, fmtLong, fmtShort, parisToUtc, parisYmd } from "@/lib/domain/dates";
@@ -20,7 +21,7 @@ export default async function AdminHome() {
   const since = parisToUtc(addDays(today, -60)).toISOString();
   const nowIso = new Date().toISOString();
 
-  const [week, past, drafts, feedback, pendingInvites, skipped] = await Promise.all([
+  const [week, past, drafts, feedback, pendingInvites, skipped, inbox] = await Promise.all([
     supabase
       .from("appointments")
       .select("id, starts_at, type, status, place_label, dogs(id, name, photo_path, clients(first_name, last_name))")
@@ -59,6 +60,7 @@ export default async function AdminHome() {
       .select("id", { count: "exact", head: true })
       .eq("status", "skipped")
       .gte("created_at", parisToUtc(addDays(today, -7)).toISOString()),
+    exerciseInbox(supabase),
   ]);
 
   const weekList = week.data ?? [];
@@ -69,7 +71,8 @@ export default async function AdminHome() {
   });
   const toConfirm = weekList.filter((x) => x.status === "to_confirm");
   const allDogs = [...weekList, ...toWrite, ...(drafts.data ?? []), ...(feedback.data ?? [])].map((x) => (x.dogs as unknown as DogJoin | null)?.photo_path);
-  const photos = await signedUrls(supabase, "dog-photos", allDogs);
+  const inboxDogs = [...inbox.blocked, ...inbox.levelRequests, ...inbox.videos].map((i) => i.dog.photo_path).concat(inbox.inactive.map((d) => d.photo_path));
+  const photos = await signedUrls(supabase, "dog-photos", [...allDogs, ...inboxDogs]);
 
   const Avatar = ({ dog }: { dog: DogJoin | null }) => (
     <span className={a.avatar}>
@@ -124,6 +127,18 @@ export default async function AdminHome() {
             <span className={a.kpiLabel}>{k.l}</span>
           </Card>
         ))}
+      </div>
+
+      <h2 style={{ fontSize: 18, margin: "4px 0 10px" }}>Entre les séances</h2>
+      <div className={a.cols} style={{ marginBottom: 12 }}>
+        <div style={{ display: "grid", gap: 12 }}>
+          <InboxCard title="Blocages signalés" icon={HelpCircle} items={inbox.blocked} empty="Aucun blocage en attente." tab="exercices#echanges" photos={photos} />
+          <InboxCard title="Demandes de passage de niveau" icon={TrendingUp} items={inbox.levelRequests} empty="Aucune demande en attente." tab="exercices#echanges" photos={photos} />
+        </div>
+        <div style={{ display: "grid", gap: 12 }}>
+          <InboxCard title="Nouvelles vidéos clients" icon={Video} items={inbox.videos.slice(0, 6)} empty="Pas de nouvelle vidéo cette semaine." tab="exercices" photos={photos} />
+          <InactiveCard dogs={inbox.inactive} photos={photos} />
+        </div>
       </div>
 
       <div className={a.cols}>
@@ -250,5 +265,70 @@ export default async function AdminHome() {
         </div>
       </div>
     </>
+  );
+}
+
+function DogAvatar({ dog, photos }: { dog: InboxDog; photos: Map<string, string> }) {
+  const url = dog.photo_path ? photos.get(dog.photo_path) : null;
+  return (
+    <span className={a.avatar}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {url ? <img src={url} alt="" /> : <Dog size={20} strokeWidth={1.4} />}
+    </span>
+  );
+}
+
+function InboxCard({ title, icon: Icon, items, empty, tab, photos }: { title: string; icon: typeof Dog; items: InboxItem[]; empty: string; tab: string; photos: Map<string, string> }) {
+  return (
+    <Card>
+      <div className={a.listTitle}>
+        <h2 style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <Icon size={18} strokeWidth={1.6} style={{ color: "var(--nl-sage-deep)" }} /> {title}
+        </h2>
+        {items.length > 0 && <Badge tone="sage">{items.length}</Badge>}
+      </div>
+      {items.length === 0 && <p style={{ color: "var(--nl-muted)", fontSize: 14 }}>{empty}</p>}
+      {items.map((it) => (
+        <Link key={it.id} href={`/admin/dossiers/${it.dog.id}?onglet=${tab}`} className={a.row}>
+          <DogAvatar dog={it.dog} photos={photos} />
+          <span className={a.rowMain}>
+            <span className={a.rowTitle} style={{ display: "block" }}>
+              {it.dog.name} · {it.exercise}
+            </span>
+            <span className={a.rowSub} style={{ display: "block" }}>
+              {fmtShort(it.at)}
+              {it.text ? ` · « ${it.text.slice(0, 70)}${it.text.length > 70 ? "…" : ""} »` : ""}
+            </span>
+          </span>
+        </Link>
+      ))}
+    </Card>
+  );
+}
+
+function InactiveCard({ dogs, photos }: { dogs: InboxDog[]; photos: Map<string, string> }) {
+  return (
+    <Card tone="cream">
+      <div className={a.listTitle}>
+        <h2 style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <HeartHandshake size={18} strokeWidth={1.6} style={{ color: "var(--nl-sage-deep)" }} /> Sans entraînement depuis 7 jours
+        </h2>
+      </div>
+      {dogs.length === 0 ? (
+        <p style={{ color: "var(--nl-muted)", fontSize: 14 }}>Tous les duos actifs se sont entraînés cette semaine.</p>
+      ) : (
+        <p style={{ color: "var(--nl-body)", fontSize: 14, marginBottom: 6 }}>Hors pauses déclarées. Peut-être un petit message ?</p>
+      )}
+      {dogs.map((d) => (
+        <Link key={d.id} href={`/admin/dossiers/${d.id}?onglet=exercices`} className={a.row}>
+          <DogAvatar dog={d} photos={photos} />
+          <span className={a.rowMain}>
+            <span className={a.rowTitle} style={{ display: "block" }}>
+              {d.name} · {d.client}
+            </span>
+          </span>
+        </Link>
+      ))}
+    </Card>
   );
 }

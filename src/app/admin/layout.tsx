@@ -19,16 +19,17 @@ const ic = (I: typeof Users) => <I size={20} strokeWidth={1.5} aria-hidden="true
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   const supabase = await createClient();
-  const [{ count: drafts }, { count: feedback }, { count: testimonials }] = await Promise.all([
+  const [{ count: drafts }, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
     supabase.from("session_reports").select("id", { count: "exact", head: true }).eq("status", "draft"),
     supabase.from("client_feedback").select("id", { count: "exact", head: true }).not("submitted_at", "is", null).is("read_by_admin_at", null),
     supabase.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("exercise_threads").select("id", { count: "exact", head: true }).eq("status", "open").is("admin_read_at", null),
   ]);
   const items: NavItem[] = [
-    { href: "/admin", label: "Tableau de bord", icon: ic(LayoutDashboard), tab: true, exact: true, count: feedback ?? 0 },
+    { href: "/admin", label: "Tableau de bord", tabLabel: "Accueil", icon: ic(LayoutDashboard), tab: true, exact: true, count: (feedback ?? 0) + (threads ?? 0) },
     { href: "/admin/dossiers", label: "Dossiers", icon: ic(Users), tab: true },
-    { href: "/admin/ajout-rapide", label: "Ajout rapide", icon: ic(Plus), tab: true },
-    { href: "/admin/rendez-vous", label: "Rendez-vous", icon: ic(CalendarDays), tab: true },
+    { href: "/admin/ajout-rapide", label: "Ajout rapide", tabLabel: "Ajout", icon: ic(Plus), tab: true },
+    { href: "/admin/rendez-vous", label: "Rendez-vous", tabLabel: "Agenda", icon: ic(CalendarDays), tab: true },
     { href: "/admin/comptes-rendus", label: "Comptes rendus", icon: ic(BookOpenText), count: drafts ?? 0 },
     { href: "/admin/ressources", label: "Ressources", icon: ic(FolderHeart), group: "Contenus" },
     { href: "/admin/modeles", label: "Modèles", icon: ic(LibraryBig), group: "Contenus" },
