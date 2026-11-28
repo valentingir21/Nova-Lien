@@ -39,6 +39,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_secrets: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           confirmed_at: string | null
@@ -49,11 +67,15 @@ export type Database = {
           gps_url: string | null
           id: string
           package_id: string | null
+          paid_at: string | null
+          payment_method: string | null
+          payment_status: string | null
           place_address: string | null
           place_id: string | null
           place_kind: string | null
           place_label: string | null
           pre_instructions: string | null
+          price_cents: number | null
           reminder_sent_at: string | null
           starts_at: string
           status: string
@@ -70,11 +92,15 @@ export type Database = {
           gps_url?: string | null
           id?: string
           package_id?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_status?: string | null
           place_address?: string | null
           place_id?: string | null
           place_kind?: string | null
           place_label?: string | null
           pre_instructions?: string | null
+          price_cents?: number | null
           reminder_sent_at?: string | null
           starts_at: string
           status?: string
@@ -91,11 +117,15 @@ export type Database = {
           gps_url?: string | null
           id?: string
           package_id?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_status?: string | null
           place_address?: string | null
           place_id?: string | null
           place_kind?: string | null
           place_label?: string | null
           pre_instructions?: string | null
+          price_cents?: number | null
           reminder_sent_at?: string | null
           starts_at?: string
           status?: string
@@ -226,14 +256,73 @@ export type Database = {
           },
         ]
       }
+      client_notifications: {
+        Row: {
+          body: string | null
+          client_id: string
+          created_at: string
+          dedupe_key: string | null
+          dog_id: string | null
+          id: string
+          kind: string
+          read_at: string | null
+          section: string | null
+          title: string
+          url: string | null
+        }
+        Insert: {
+          body?: string | null
+          client_id: string
+          created_at?: string
+          dedupe_key?: string | null
+          dog_id?: string | null
+          id?: string
+          kind: string
+          read_at?: string | null
+          section?: string | null
+          title: string
+          url?: string | null
+        }
+        Update: {
+          body?: string | null
+          client_id?: string
+          created_at?: string
+          dedupe_key?: string | null
+          dog_id?: string | null
+          id?: string
+          kind?: string
+          read_at?: string | null
+          section?: string | null
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_notifications_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_notifications_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_preferences: {
         Row: {
           client_id: string
           notify_email: boolean
           notify_sms: boolean
           onboarded_at: string | null
+          resources_seen_at: string | null
           rgpd_consent_at: string | null
           rgpd_consent_version: string | null
+          tour_done_at: string | null
           updated_at: string
           updated_by: string | null
         }
@@ -242,8 +331,10 @@ export type Database = {
           notify_email?: boolean
           notify_sms?: boolean
           onboarded_at?: string | null
+          resources_seen_at?: string | null
           rgpd_consent_at?: string | null
           rgpd_consent_version?: string | null
+          tour_done_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -252,8 +343,10 @@ export type Database = {
           notify_email?: boolean
           notify_sms?: boolean
           onboarded_at?: string | null
+          resources_seen_at?: string | null
           rgpd_consent_at?: string | null
           rgpd_consent_version?: string | null
+          tour_done_at?: string | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -267,12 +360,89 @@ export type Database = {
           },
         ]
       }
+      client_requests: {
+        Row: {
+          admin_note: string | null
+          appointment_id: string | null
+          availability: string | null
+          body: string | null
+          client_id: string
+          created_at: string
+          created_by: string | null
+          dog_id: string | null
+          handled_at: string | null
+          id: string
+          kind: string
+          outcome: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          appointment_id?: string | null
+          availability?: string | null
+          body?: string | null
+          client_id: string
+          created_at?: string
+          created_by?: string | null
+          dog_id?: string | null
+          handled_at?: string | null
+          id?: string
+          kind: string
+          outcome?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          appointment_id?: string | null
+          availability?: string | null
+          body?: string | null
+          client_id?: string
+          created_at?: string
+          created_by?: string | null
+          dog_id?: string | null
+          handled_at?: string | null
+          id?: string
+          kind?: string
+          outcome?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_requests_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_requests_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           activated_at: string | null
           address: string | null
           archived_at: string | null
           bilan_date: string | null
+          contact_preference: string | null
           created_at: string
           daily_caregiver: string | null
           discovery_source: string | null
@@ -296,6 +466,7 @@ export type Database = {
           address?: string | null
           archived_at?: string | null
           bilan_date?: string | null
+          contact_preference?: string | null
           created_at?: string
           daily_caregiver?: string | null
           discovery_source?: string | null
@@ -319,6 +490,7 @@ export type Database = {
           address?: string | null
           archived_at?: string | null
           bilan_date?: string | null
+          contact_preference?: string | null
           created_at?: string
           daily_caregiver?: string | null
           discovery_source?: string | null
@@ -339,6 +511,105 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_requests: {
+        Row: {
+          address: string | null
+          availability: Json
+          client_id: string | null
+          consent_at: string | null
+          created_at: string
+          dog_age: string | null
+          dog_breed: string | null
+          dog_id: string | null
+          dog_name: string | null
+          dog_neutered: boolean | null
+          dog_sex: string | null
+          email: string | null
+          email_status: string | null
+          full_name: string
+          id: string
+          is_demo: boolean
+          last_contact_at: string
+          message: string | null
+          notes: string | null
+          phone: string | null
+          services: string[]
+          source: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          address?: string | null
+          availability?: Json
+          client_id?: string | null
+          consent_at?: string | null
+          created_at?: string
+          dog_age?: string | null
+          dog_breed?: string | null
+          dog_id?: string | null
+          dog_name?: string | null
+          dog_neutered?: boolean | null
+          dog_sex?: string | null
+          email?: string | null
+          email_status?: string | null
+          full_name: string
+          id?: string
+          is_demo?: boolean
+          last_contact_at?: string
+          message?: string | null
+          notes?: string | null
+          phone?: string | null
+          services?: string[]
+          source?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          address?: string | null
+          availability?: Json
+          client_id?: string | null
+          consent_at?: string | null
+          created_at?: string
+          dog_age?: string | null
+          dog_breed?: string | null
+          dog_id?: string | null
+          dog_name?: string | null
+          dog_neutered?: boolean | null
+          dog_sex?: string | null
+          email?: string | null
+          email_status?: string | null
+          full_name?: string
+          id?: string
+          is_demo?: boolean
+          last_contact_at?: string
+          message?: string | null
+          notes?: string | null
+          phone?: string | null
+          services?: string[]
+          source?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_requests_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_requests_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dogs: {
         Row: {
           adoption_age: string | null
@@ -355,6 +626,7 @@ export type Database = {
           household_members: string[]
           id: string
           life_rules: Json
+          likes: string | null
           name: string
           needs: Json
           photo_path: string | null
@@ -364,6 +636,7 @@ export type Database = {
           updated_by: string | null
           vet: string | null
           vet_check_needed: boolean | null
+          vet_phone: string | null
           weight: string | null
         }
         Insert: {
@@ -381,6 +654,7 @@ export type Database = {
           household_members?: string[]
           id?: string
           life_rules?: Json
+          likes?: string | null
           name: string
           needs?: Json
           photo_path?: string | null
@@ -390,6 +664,7 @@ export type Database = {
           updated_by?: string | null
           vet?: string | null
           vet_check_needed?: boolean | null
+          vet_phone?: string | null
           weight?: string | null
         }
         Update: {
@@ -407,6 +682,7 @@ export type Database = {
           household_members?: string[]
           id?: string
           life_rules?: Json
+          likes?: string | null
           name?: string
           needs?: Json
           photo_path?: string | null
@@ -416,6 +692,7 @@ export type Database = {
           updated_by?: string | null
           vet?: string | null
           vet_check_needed?: boolean | null
+          vet_phone?: string | null
           weight?: string | null
         }
         Relationships: [
@@ -683,12 +960,53 @@ export type Database = {
           },
         ]
       }
+      duo_problem_private: {
+        Row: {
+          dog_id: string
+          human_attitude: string | null
+          problem_id: string
+          updated_at: string
+          updated_by: string | null
+          visible_to_client: boolean
+        }
+        Insert: {
+          dog_id: string
+          human_attitude?: string | null
+          problem_id: string
+          updated_at?: string
+          updated_by?: string | null
+          visible_to_client?: boolean
+        }
+        Update: {
+          dog_id?: string
+          human_attitude?: string | null
+          problem_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          visible_to_client?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duo_problem_private_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duo_problem_private_problem_id_fkey"
+            columns: ["problem_id"]
+            isOneToOne: true
+            referencedRelation: "duo_problems"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       duo_problems: {
         Row: {
           actions_taken: string | null
           created_at: string
           dog_id: string
-          human_attitude: string | null
           id: string
           mental_load: number | null
           position: number
@@ -702,7 +1020,6 @@ export type Database = {
           actions_taken?: string | null
           created_at?: string
           dog_id: string
-          human_attitude?: string | null
           id?: string
           mental_load?: number | null
           position?: number
@@ -716,7 +1033,6 @@ export type Database = {
           actions_taken?: string | null
           created_at?: string
           dog_id?: string
-          human_attitude?: string | null
           id?: string
           mental_load?: number | null
           position?: number
@@ -989,6 +1305,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          media_resource_id: string | null
           position: number
           template_id: string
           tip: string | null
@@ -999,6 +1316,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          media_resource_id?: string | null
           position?: number
           template_id: string
           tip?: string | null
@@ -1009,6 +1327,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          media_resource_id?: string | null
           position?: number
           template_id?: string
           tip?: string | null
@@ -1016,6 +1335,13 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "exercise_template_steps_media_resource_id_fkey"
+            columns: ["media_resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "exercise_template_steps_template_id_fkey"
             columns: ["template_id"]
@@ -1344,11 +1670,14 @@ export type Database = {
       packages: {
         Row: {
           amount_cents: number
+          catalog_id: string | null
           created_at: string
           dog_id: string
           id: string
           notes: string | null
+          paid_at: string | null
           payment_method: string | null
+          payment_status: string
           purchase_date: string
           sessions_count: number
           title: string
@@ -1357,11 +1686,14 @@ export type Database = {
         }
         Insert: {
           amount_cents?: number
+          catalog_id?: string | null
           created_at?: string
           dog_id: string
           id?: string
           notes?: string | null
+          paid_at?: string | null
           payment_method?: string | null
+          payment_status?: string
           purchase_date?: string
           sessions_count: number
           title: string
@@ -1370,11 +1702,14 @@ export type Database = {
         }
         Update: {
           amount_cents?: number
+          catalog_id?: string | null
           created_at?: string
           dog_id?: string
           id?: string
           notes?: string | null
+          paid_at?: string | null
           payment_method?: string | null
+          payment_status?: string
           purchase_date?: string
           sessions_count?: number
           title?: string
@@ -1382,6 +1717,13 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "packages_catalog_fk"
+            columns: ["catalog_id"]
+            isOneToOne: false
+            referencedRelation: "service_catalog"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "packages_dog_id_fkey"
             columns: ["dog_id"]
@@ -1461,6 +1803,48 @@ export type Database = {
             columns: ["dog_id"]
             isOneToOne: true
             referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      problem_checkins: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dog_id: string
+          id: string
+          problem_id: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dog_id: string
+          id?: string
+          problem_id: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dog_id?: string
+          id?: string
+          problem_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "problem_checkins_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "problem_checkins_problem_id_fkey"
+            columns: ["problem_id"]
+            isOneToOne: false
+            referencedRelation: "duo_problems"
             referencedColumns: ["id"]
           },
         ]
@@ -1650,9 +2034,43 @@ export type Database = {
           },
         ]
       }
+      resource_favorites: {
+        Row: {
+          client_id: string
+          created_at: string
+          resource_id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          resource_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          resource_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_favorites_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resource_favorites_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resources: {
         Row: {
           category: string | null
+          content: Json
           created_at: string
           description: string | null
           external_url: string | null
@@ -1669,6 +2087,7 @@ export type Database = {
         }
         Insert: {
           category?: string | null
+          content?: Json
           created_at?: string
           description?: string | null
           external_url?: string | null
@@ -1685,6 +2104,7 @@ export type Database = {
         }
         Update: {
           category?: string | null
+          content?: Json
           created_at?: string
           description?: string | null
           external_url?: string | null
@@ -1698,6 +2118,54 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           visibility?: string
+        }
+        Relationships: []
+      }
+      service_catalog: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          discount_pct: number
+          highlighted: boolean
+          id: string
+          kind: string
+          position: number
+          price_cents: number
+          sessions_count: number
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          discount_pct?: number
+          highlighted?: boolean
+          id?: string
+          kind: string
+          position?: number
+          price_cents: number
+          sessions_count?: number
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          discount_pct?: number
+          highlighted?: boolean
+          id?: string
+          kind?: string
+          position?: number
+          price_cents?: number
+          sessions_count?: number
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -1716,6 +2184,7 @@ export type Database = {
           observations: string | null
           place_label: string | null
           published_at: string | null
+          scheduled_publish_at: string | null
           session_date: string
           session_number: number | null
           session_total: number | null
@@ -1743,6 +2212,7 @@ export type Database = {
           observations?: string | null
           place_label?: string | null
           published_at?: string | null
+          scheduled_publish_at?: string | null
           session_date?: string
           session_number?: number | null
           session_total?: number | null
@@ -1770,6 +2240,7 @@ export type Database = {
           observations?: string | null
           place_label?: string | null
           published_at?: string | null
+          scheduled_publish_at?: string | null
           session_date?: string
           session_number?: number | null
           session_total?: number | null
@@ -1822,6 +2293,7 @@ export type Database = {
           admin_notify_email: string | null
           allow_self_signup: boolean
           cancellation_policy: string
+          contact_retention_years: number
           google_review_url: string | null
           id: number
           reminders_enabled: boolean
@@ -1839,6 +2311,7 @@ export type Database = {
           admin_notify_email?: string | null
           allow_self_signup?: boolean
           cancellation_policy?: string
+          contact_retention_years?: number
           google_review_url?: string | null
           id?: number
           reminders_enabled?: boolean
@@ -1856,6 +2329,7 @@ export type Database = {
           admin_notify_email?: string | null
           allow_self_signup?: boolean
           cancellation_policy?: string
+          contact_retention_years?: number
           google_review_url?: string | null
           id?: number
           reminders_enabled?: boolean
@@ -2027,6 +2501,10 @@ export type Database = {
           photo_path: string
           total_count: number
         }[]
+      }
+      update_my_contact: {
+        Args: { p_address: string; p_phone: string; p_preference: string }
+        Returns: undefined
       }
     }
     Enums: {
