@@ -1,4 +1,5 @@
-import { FileText, FolderHeart, Image as ImageIcon, Link2, Plus, Video } from "lucide-react";
+import { BookOpenText, FileText, FolderHeart, Image as ImageIcon, Link2, PencilLine, Plus, Video } from "lucide-react";
+import { createArticle } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -9,7 +10,7 @@ import { ResourceCreate } from "@/components/private/admin/ResourceCreate";
 import { Assignments, RemoveResource } from "@/components/private/admin/SmallActions";
 
 export const metadata = { title: "Ressources" };
-const ICON = { pdf: FileText, video: Video, image: ImageIcon, link: Link2 };
+const ICON = { pdf: FileText, video: Video, image: ImageIcon, link: Link2, article: BookOpenText };
 
 export default async function AdminResources() {
   await requireAdmin();
@@ -25,6 +26,11 @@ export default async function AdminResources() {
       <PageHeader eyebrow="Contenus" title="Bibliothèque de ressources" lead="Fiches PDF, vidéos, images et liens, visibles par tous les clients ou par certains duos." />
       <div style={{ marginBottom: 14 }}>
         <Collapsible title="Ajouter une ressource" icon={Plus} defaultOpen={(list ?? []).length === 0}>
+          <form action={createArticle} style={{ marginBottom: 14 }}>
+            <button type="submit" className="nl-btn-inline" style={{ minHeight: 44, display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <PencilLine size={16} /> Rédiger une fiche (lisible sur téléphone)
+            </button>
+          </form>
           <ResourceCreate maxMb={env.videoMaxMb} />
         </Collapsible>
       </div>
@@ -61,7 +67,12 @@ export default async function AdminResources() {
                     <p style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 8 }}>Attribuer à des duos (mise en avant dans leur espace)</p>
                     <Assignments resourceId={r.id} dogs={dogOpts} assigned={(assigns ?? []).filter((x) => x.resource_id === r.id).map((x) => x.dog_id)} />
                   </div>
-                  <div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    {(r.kind === "article" || r.kind === "pdf") && (
+                      <a href={`/admin/ressources/${r.id}`} className="nl-btn-inline" style={{ display: "inline-flex", alignItems: "center", minHeight: 40, textDecoration: "none" }}>
+                        <PencilLine size={15} style={{ marginRight: 6 }} /> {Array.isArray(r.content) && r.content.length ? "Modifier la fiche rédigée" : "Rédiger la version lisible sur téléphone"}
+                      </a>
+                    )}
                     <RemoveResource id={r.id} />
                   </div>
                 </div>

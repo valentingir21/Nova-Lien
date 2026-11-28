@@ -40,7 +40,8 @@ async function demoIds() {
   const tpl = (await service.from("exercise_templates").select("id").eq("is_example", true).order("position").limit(1).single()).data!.id;
   const contact = (await service.from("contact_requests").select("id").limit(1).maybeSingle()).data?.id ?? null;
   const appt = (await service.from("appointments").select("id").eq("dog_id", nala).order("starts_at", { ascending: false }).limit(1).single()).data?.id ?? null;
-  return { nala, r2, ex, tpl, contact, appt };
+  const resource = (await service.from("resources").select("id").limit(1).maybeSingle()).data?.id ?? null;
+  return { nala, r2, ex, tpl, contact, appt, resource };
 }
 
 type Ids = Awaited<ReturnType<typeof demoIds>>;
@@ -54,6 +55,7 @@ const RESOLVERS: Record<string, (i: Ids) => string | null> = {
   "/admin/dossiers/[dogId]": (i) => `/admin/dossiers/${i.nala}`,
   "/admin/dossiers/[dogId]/bilan": (i) => `/admin/dossiers/${i.nala}/bilan`,
   "/admin/modeles/exercices/[id]": (i) => `/admin/modeles/exercices/${i.tpl}`,
+  "/admin/ressources/[id]": (i) => (i.resource ? `/admin/ressources/${i.resource}` : null),
   "/admin/demandes/[id]": (i) => (i.contact ? `/admin/demandes/${i.contact}` : null),
   "/admin/rendez-vous/[id]/preparer": (i) => (i.appt ? `/admin/rendez-vous/${i.appt}/preparer` : null),
 };

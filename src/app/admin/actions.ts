@@ -800,3 +800,31 @@ export async function globalSearch(q: string): Promise<SearchHit[]> {
     ...(contacts ?? []).map((c) => ({ href: `/admin/demandes/${c.id}`, title: `${c.full_name}${c.dog_name ? ` · ${c.dog_name}` : ""}`, sub: "Demande de contact", kind: "demande" as const })),
   ];
 }
+
+/* =============================== Fiches rédigées en ligne =============================== */
+
+/** Nouvelle fiche à rédiger directement (sans PDF). */
+export async function createArticle() {
+  if (!(await guard())) redirect("/connexion");
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("resources")
+    .insert({ title: "Nouvelle fiche", kind: "article", visibility: "all", published: false, content: [{ type: "h2", text: "Pourquoi cette fiche" }, { type: "p", text: "" }] })
+    .select("id")
+    .single();
+  redirect(data ? `/admin/ressources/${data.id}` : "/admin/ressources");
+}
+
+/** Enregistre le contenu d'une fiche (blocs nettoyés côté serveur). */
+export async function saveArticle(id: string, raw: unknown): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  if (!uuid.safeParse(id).success) return fail("Requête invalide.");
+  const { sanitizeBlocks } = await import("@/lib/content/blocks");
+  const content = sanitizeBlocks(raw);
+  const supabase = await createClient();
+  const { error } = await supabase.from("resources").update({ content: content as unknown as import("@/lib/supabase/database.types").Json }).eq("id", id);
+  if (error) return fail("La fiche n'a pas pu être enregistrée.");
+  revalidatePath(`/admin/ressources/${id}`);
+  revalidatePath("/espace/ressources");
+  return { ok: true };
+}
