@@ -57,7 +57,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
 }
 
 /** Barre d'onglets en bas (mobile) + feuille « Plus ». */
-export function TabBar({ items, extra }: { items: NavItem[]; extra?: React.ReactNode }) {
+export function TabBar({ items, extra, moreHref }: { items: NavItem[]; extra?: React.ReactNode; /** « Plus » devient une page (espace client) au lieu d'une feuille. */ moreHref?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const picked = items.filter((i) => i.tab).slice(0, 4);
@@ -66,7 +66,7 @@ export function TabBar({ items, extra }: { items: NavItem[]; extra?: React.React
   const others = picked.filter((i) => i !== center);
   const tabs = center ? [...others.slice(0, 2), center, ...others.slice(2)] : picked;
   const more = items.filter((i) => !tabs.includes(i));
-  const moreActive = more.some((i) => isActive(pathname, i));
+  const moreActive = more.some((i) => isActive(pathname, i)) || (!!moreHref && pathname === moreHref);
   const moreCount = more.reduce((n, i) => n + (i.count ?? 0) + (i.dot ? 1 : 0), 0);
 
   return (
@@ -83,11 +83,19 @@ export function TabBar({ items, extra }: { items: NavItem[]; extra?: React.React
             </Link>
           );
         })}
-        <button type="button" className={`${s.tab} ${moreActive ? s.tabOn : ""}`} onClick={() => setOpen(true)} aria-expanded={open}>
-          <LayoutGrid size={22} strokeWidth={1.5} aria-hidden="true" />
-          Plus
-          {moreCount > 0 && <span className={s.tabDot} />}
-        </button>
+        {moreHref ? (
+          <Link href={moreHref} className={`${s.tab} ${moreActive ? s.tabOn : ""}`} aria-current={pathname === moreHref ? "page" : undefined}>
+            <LayoutGrid size={22} strokeWidth={1.5} aria-hidden="true" />
+            <span className={s.tabLabel}>Plus</span>
+            {moreCount > 0 && <span className={s.tabDot} aria-label="Nouveautés" />}
+          </Link>
+        ) : (
+          <button type="button" className={`${s.tab} ${moreActive ? s.tabOn : ""}`} onClick={() => setOpen(true)} aria-expanded={open}>
+            <LayoutGrid size={22} strokeWidth={1.5} aria-hidden="true" />
+            <span className={s.tabLabel}>Plus</span>
+            {moreCount > 0 && <span className={s.tabDot} />}
+          </button>
+        )}
       </nav>
       <AnimatePresence>
         {open && (

@@ -291,3 +291,102 @@
     border: 2px solid #fff;
   }
 }
+
+/* Cloche des notifications */
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bell {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+  color: var(--nl-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.bellDot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--nl-sage);
+  border: 2px solid #fff;
+}
+.bellAll {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  background: #fff;
+  color: var(--nl-sage-deep);
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.notifList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.notif {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: var(--nl-ink);
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  min-height: 56px;
+}
+.notifNew {
+  background: var(--nl-sage-mist);
+  border-color: var(--nl-sage-soft);
+}
+.notifDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--nl-sage);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+.notifTitle {
+  display: block;
+  font-weight: 650;
+  font-size: 15px;
+}
+.notifBody {
+  display: block;
+  font-size: 14px;
+  color: var(--nl-body);
+  margin-top: 2px;
+}
+.notifWhen {
+  display: block;
+  font-size: 12.5px;
+  color: var(--nl-muted);
+  margin-top: 4px;
+}
+.sideTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
