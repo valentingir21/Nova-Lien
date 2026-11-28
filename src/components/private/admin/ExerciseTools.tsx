@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, BadgeCheck, Check, CirclePause, CirclePlay, Copy, Eye, FilePlus2, Flag, Plus, RefreshCw, Search, Send, Trash2, X } from "lucide-react";
 import {
   addTemplateChild,
+  attachStepMedia,
   assignExercise,
   deleteExercise,
   deleteTemplateChild,
@@ -19,6 +20,7 @@ import {
   toggleTemplateMedia,
 } from "@/app/admin/exercise-actions";
 import { Badge, Button } from "@/components/private/ui";
+import { Uploader } from "@/components/private/media/Uploader";
 import { useToast } from "@/components/private/ui/Toast";
 import a from "./admin.module.css";
 
@@ -327,5 +329,29 @@ export function ConfirmSubmit({ children, text, variant = "ghost" }: { children:
     >
       {children}
     </Button>
+  );
+}
+
+/** Ajout rapide d'une photo ou vidéo à une étape (envoi direct, depuis le téléphone aussi). */
+export function StepMediaUpload({ stepId, stepLabel, maxVideoMb }: { stepId: string; stepLabel: string; maxVideoMb: number }) {
+  const router = useRouter();
+  const toast = useToast();
+  return (
+    <Uploader
+      bucket="resources"
+      prefix="etapes"
+      accept="image/*,video/*"
+      multiple={false}
+      capture
+      compact
+      maxVideoMb={maxVideoMb}
+      label="Photo ou courte vidéo pour cette étape"
+      onUploaded={async (u) => {
+        if (u.kind === "pdf") return;
+        const r = await attachStepMedia({ stepId, path: u.path, kind: u.kind, title: stepLabel });
+        if (!r.ok) toast(r.error, "error");
+        else router.refresh();
+      }}
+    />
   );
 }

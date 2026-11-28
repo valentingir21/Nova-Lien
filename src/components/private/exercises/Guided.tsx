@@ -115,7 +115,7 @@ export function GuidedSession({
   const toast = useToast();
   const t = ex.template;
   const steps = useMemo(() => {
-    const list = t?.steps?.length ? t.steps : ex.instructions ? [{ body: ex.instructions, tip: null }] : [];
+    const list: { body: string; tip: string | null; media?: import("@/lib/espace/exercise-types").MediaView | null }[] = t?.steps?.length ? t.steps : ex.instructions ? [{ body: ex.instructions, tip: null }] : [];
     return list;
   }, [t, ex.instructions]);
   const screens = useMemo<Screen[]>(() => {
@@ -267,6 +267,11 @@ export function GuidedSession({
 
         {screen.kind === "step" && (
           <div>
+            {steps[screen.index].media && (
+              <div style={{ marginBottom: 14 }}>
+                <MediaPlayer items={[steps[screen.index].media!]} />
+              </div>
+            )}
             <span className={s.stepNum}>{screen.index + 1}</span>
             <p className={s.stepText}>{steps[screen.index].body}</p>
             {steps[screen.index].tip && (

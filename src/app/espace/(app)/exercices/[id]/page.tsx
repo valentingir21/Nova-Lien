@@ -10,6 +10,7 @@ import { feelingLabel, feelingsByWeek, heatmap } from "@/lib/domain/exercises";
 import { Badge } from "@/components/private/ui";
 import { ExerciseMeta } from "@/components/private/exercises/parts";
 import { SheetContent } from "@/components/private/exercises/SheetContent";
+import { FicheTabs } from "@/components/private/exercises/FicheTabs";
 import { TrainButton } from "@/components/private/exercises/TrainButton";
 import { DayPlanPicker, HelpActions, MarkRepliesRead } from "@/components/private/exercises/ClientActions";
 import s from "@/components/private/exercises/exercises.module.css";
@@ -78,16 +79,21 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
             </Link>
           </p>
         )}
-        {ex.status === "active" && (
-          <div className={s.cardActions}>
-            <TrainButton exercise={ex} dogId={duo.id} dogName={duo.name} today={today} household={data.household} logs={logsLite} maxVideoMb={env.videoMaxMb} />
-            <Link href="/espace/exercices" className={s.ghostBtn}>
-              Cocher dans ma checklist
-            </Link>
-          </div>
-        )}
       </header>
 
+      <FicheTabs
+        trainBar={
+          ex.status === "active" ? (
+            <>
+              <TrainButton exercise={ex} dogId={duo.id} dogName={duo.name} today={today} household={data.household} logs={logsLite} maxVideoMb={env.videoMaxMb} />
+              <Link href="/espace/exercices" className={s.ghostBtn}>
+                Ma checklist
+              </Link>
+            </>
+          ) : null
+        }
+        unreadReplies={unreadReplies}
+        how={
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
         <SheetContent ex={ex} resourceHref={(id) => `/espace/ressources?fiche=${id}`} />
 
@@ -100,6 +106,10 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
           </section>
         )}
 
+      </div>
+        }
+        history={
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
         {/* Historique */}
         <section className={s.section} style={{ marginTop: 14 }} aria-labelledby="historique">
           <div className={s.sectionHead}>
@@ -218,6 +228,10 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
           </section>
         )}
 
+      </div>
+        }
+        talk={
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
         {/* Lien avec Amandine */}
         {ex.status !== "done" && (
           <section className={s.section} style={{ marginTop: 14 }} aria-labelledby="amandine" id="echanges">
@@ -269,6 +283,8 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
           </p>
         )}
       </div>
+        }
+      />
     </>
   );
 }

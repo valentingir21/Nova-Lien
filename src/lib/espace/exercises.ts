@@ -97,6 +97,18 @@ export async function loadExercises(dogId: string, opts: { light?: boolean } = {
         signedUrls(supabase, "media", [...logs.map((l) => l.media_path), ...threads.flatMap((t) => t.exercise_messages.map((m) => m.media_path))]),
       ]);
 
+  // Médias par étape (photo ou courte vidéo au-dessus du texte dans le mode guidé)
+  const stepRows = (steps.data ?? []) as { template_id: string; body: string; tip: string | null; media_resource_id: string | null }[];
+  const stepResIds = [...new Set(stepRows.map((x) => x.media_resource_id).filter(Boolean) as string[])];
+  const { data: stepRes } = stepResIds.length ? await supabase.from("resources").select("id, title, kind, storage_path, external_url").in("id", stepResIds).eq("published", true) : { data: [] };
+  const stepUrls = await signedUrls(supabase, "resources", (stepRes ?? []).map((r) => r.storage_path));
+  const stepMedia = new Map(
+    (stepRes ?? []).map((r) => [
+      r.id,
+      { id: r.id, kind: r.kind as MediaView["kind"], url: r.storage_path ? stepUrls.get(r.storage_path) ?? null : r.external_url, embed: r.kind === "link" ? videoEmbed(r.external_url) : null, title: r.title },
+    ]),
+  );
+
   const resourceIds = [...new Set(rows.map((r) => r.resource_id).filter(Boolean) as string[])];
   const { data: linked } = resourceIds.length ? await supabase.from("resources").select("id, title").in("id", resourceIds).eq("published", true) : { data: [] };
   const linkedMap = new Map((linked ?? []).map((r) => [r.id, r]));
@@ -138,9 +150,9 @@ export async function loadExercises(dogId: string, opts: { light?: boolean } = {
             easier: str("easier_variant"),
             harder: str("harder_variant"),
             equipment: (t.equipment as string[] | null) ?? [],
-            steps: ((steps.data ?? []) as { template_id: string; body: string; tip: string | null }[])
+            steps: stepRows
               .filter((x) => x.template_id === r.template_id && x.body.trim())
-              .map((x) => ({ body: x.body, tip: x.tip })),
+              .map((x) => ({ body: x.body, tip: x.tip, media: x.media_resource_id ? stepMedia.get(x.media_resource_id) ?? null : null })),
           }
         : null,
       media: t

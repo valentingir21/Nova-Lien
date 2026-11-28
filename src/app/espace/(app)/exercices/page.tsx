@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CalendarRange, ChevronRight, Dog, Sparkles } from "lucide-react";
 import { getEspaceContext } from "@/lib/auth";
@@ -9,6 +8,7 @@ import { addDays, fmtLong, fmtShort } from "@/lib/domain/dates";
 import { encouragementFor, isPausedDay, pausedDaysBetween, summarySentence, summaryWeekStart, weekSummary } from "@/lib/domain/exercises";
 import { Collapsible, EmptyState } from "@/components/private/ui";
 import { TodayChecklist } from "@/components/private/exercises/Checklist";
+import { DogAvatar } from "@/components/private/espace/DogAvatar";
 import { WeekCard } from "@/components/private/exercises/WeekCard";
 import { DayPlanPicker, PauseControl } from "@/components/private/exercises/ClientActions";
 import s from "@/components/private/exercises/exercises.module.css";
@@ -56,7 +56,7 @@ export default async function ExercisesPage() {
             maxVideoMb={env.videoMaxMb}
             header={
               <div className={s.todayWho}>
-                <span className={s.avatar}>{photo ? <Image src={photo} alt="" fill sizes="56px" /> : <Dog size={26} strokeWidth={1.4} />}</span>
+                <DogAvatar src={photo} name={duo.name} size={56} />
                 <div style={{ minWidth: 0 }}>
                   <p className={s.todayDate}>Aujourd&apos;hui, {fmtLong(today + "T12:00:00Z")}</p>
                   <h1 className={s.todayTitle}>Votre programme avec {duo.name}</h1>

@@ -8,7 +8,8 @@ import type { ExerciseView } from "@/lib/espace/exercise-types";
 import { EQUIPMENT, WORKED_THEMES } from "@/lib/schemas/options";
 import { Badge, ButtonLink, Card, Notice } from "@/components/private/ui";
 import { AutosaveScope, ChipsField, FieldGrid, NumberField, SelectField, TextField } from "@/components/private/fields/AutosaveField";
-import { AddChild, ChildControls, ConfirmSubmit, MediaPicker, RefreshPreview, TemplateStatus } from "@/components/private/admin/ExerciseTools";
+import { AddChild, ChildControls, ConfirmSubmit, MediaPicker, RefreshPreview, StepMediaUpload, TemplateStatus } from "@/components/private/admin/ExerciseTools";
+import { env } from "@/lib/env";
 import { SheetContent } from "@/components/private/exercises/SheetContent";
 import { ExerciseMeta } from "@/components/private/exercises/parts";
 import { deleteTemplate, duplicateTemplate } from "@/app/admin/exercise-actions";
@@ -171,8 +172,20 @@ export default async function TemplateEditor({ params }: { params: Promise<{ id:
                     <FieldGrid>
                       <TextField target={{ table: "exercise_template_steps", id: st.id, field: "body" }} label="Consigne" initial={st.body} multiline rows={2} full />
                       <TextField target={{ table: "exercise_template_steps", id: st.id, field: "tip" }} label="Petite astuce (facultatif)" initial={st.tip} full />
+                      <SelectField
+                        target={{ table: "exercise_template_steps", id: st.id, field: "media_resource_id" }}
+                        label="Photo ou vidéo de l'étape (facultatif)"
+                        hint="Affichée au-dessus du texte dans le mode « Je m'entraîne »"
+                        initial={st.media_resource_id}
+                        options={(resources ?? []).filter((r) => r.kind === "image" || r.kind === "video" || r.kind === "link").map((r) => ({ value: r.id, label: r.title }))}
+                      />
                     </FieldGrid>
                   </AutosaveScope>
+                  {!st.media_resource_id && (
+                    <div style={{ marginTop: 8 }}>
+                      <StepMediaUpload stepId={st.id} stepLabel={`${t.title} : étape ${i + 1}`} maxVideoMb={env.videoMaxMb} />
+                    </div>
+                  )}
                 </div>
               ))}
               <div>

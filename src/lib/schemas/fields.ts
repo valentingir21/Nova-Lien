@@ -280,6 +280,7 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
     fields: {
       body: { schema: z.string().max(1500), roles: A },
       tip: { schema: long(600), roles: A },
+      media_resource_id: { schema: z.string().uuid().nullable().or(z.literal("").transform(() => null)), roles: A },
     },
   },
   client_feedback: {

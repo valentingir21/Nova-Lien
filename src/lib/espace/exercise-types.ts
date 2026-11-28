@@ -56,7 +56,7 @@ export type ExerciseView = {
     easier: string | null;
     harder: string | null;
     equipment: string[];
-    steps: { body: string; tip: string | null }[];
+    steps: { body: string; tip: string | null; media?: MediaView | null }[];
   } | null;
   media: MediaView[];
   resource: { id: string; title: string } | null;

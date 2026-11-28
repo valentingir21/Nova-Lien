@@ -898,9 +898,8 @@
 .mediaThumbs {
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
 }
 .mediaThumb {
   min-height: 44px;
@@ -910,11 +909,16 @@
   background: var(--nl-surface);
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+  text-align: left;
+  padding-block: 6px;
+}
+.mediaThumb svg {
+  flex-shrink: 0;
 }
 .mediaThumbOn {
   border-color: var(--nl-sage);
@@ -1306,5 +1310,74 @@
   }
   .check {
     padding: 0 12px 0 10px;
+  }
+}
+
+/* Fiche en onglets collants */
+.ficheTabs {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  margin: 0 -4px 16px;
+  padding: 6px 4px;
+  background: var(--nl-bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+@media (max-width: 900px) {
+  .ficheTabs {
+    top: calc(73px + env(safe-area-inset-top));
+  }
+}
+.ficheTab {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--nl-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ficheTabOn {
+  background: var(--nl-sage-dark);
+  border-color: var(--nl-sage-dark);
+  color: #fbfaf4;
+}
+.ficheTabDot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--nl-sage);
+}
+.trainBar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+  padding: 10px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--nl-border);
+  box-shadow: var(--nl-shadow);
+}
+@media (max-width: 900px) {
+  .trainBar {
+    bottom: calc(92px + env(safe-area-inset-bottom));
   }
 }
