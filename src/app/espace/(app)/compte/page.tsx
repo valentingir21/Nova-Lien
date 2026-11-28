@@ -1,11 +1,14 @@
-import { AlarmClock, BellRing, Download, FileText, KeyRound, ShieldCheck, Star } from "lucide-react";
+import Link from "next/link";
+import { AlarmClock, BellRing, Compass, Download, FileText, KeyRound, ShieldCheck, Smartphone, Star } from "lucide-react";
 import { getEspaceContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtStamp } from "@/lib/domain/dates";
 import { AutosaveScope, YesNoField } from "@/components/private/fields/AutosaveField";
 import { ButtonLink, Card, PageHeader } from "@/components/private/ui";
+import s from "@/components/private/espace/pages.module.css";
 import { DeletionRequest, PasswordForm, TestimonialForm } from "@/components/private/espace/AccountForms";
 import { ReminderSettings } from "@/components/private/exercises/ReminderSettings";
+import { InstallGuide } from "@/components/private/espace/InstallGuide";
 
 export const metadata = { title: "Mon compte" };
 
@@ -27,7 +30,7 @@ export default async function ComptePage() {
   const [{ data: prefs }, { data: settings }, { data: testimonials }, { data: reminder }] = await Promise.all([
     supabase.from("client_preferences").select("notify_email, rgpd_consent_at, rgpd_consent_version").eq("client_id", client.id).maybeSingle(),
     supabase.from("settings").select("google_review_url").eq("id", 1).maybeSingle(),
-    supabase.from("testimonials").select("id").eq("client_id", client.id).limit(1),
+    supabase.from("testimonials").select("id, content, author_name, status").eq("client_id", client.id).order("created_at", { ascending: false }).limit(1),
     supabase.from("reminder_preferences").select("enabled, at_time, weekdays, via_push, via_email").eq("client_id", client.id).maybeSingle(),
   ]);
 
@@ -35,7 +38,8 @@ export default async function ComptePage() {
     <>
       <PageHeader eyebrow="Réglages" title="Mon compte" lead={readOnly ? undefined : `Connecté(e) avec ${viewer.email}`} />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
-        <Block icon={BellRing} title="Mes notifications">
+        <h2 className={s.groupTitle}>Notifications</h2>
+        <Block icon={BellRing} title="Par e-mail">
           <AutosaveScope readOnly={readOnly} showStamp={false}>
             <YesNoField
               target={{ table: "client_preferences", id: client.id, field: "notify_email" }}
@@ -55,17 +59,28 @@ export default async function ComptePage() {
           />
         </Block>
 
+        <h2 className={s.groupTitle}>Sécurité</h2>
         <Block icon={KeyRound} title="Mot de passe">
           <PasswordForm readOnly={readOnly} />
         </Block>
 
+        <h2 className={s.groupTitle} id="installer">Installer l&apos;application</h2>
+        <Block icon={Smartphone} title="Sur votre téléphone">
+          <InstallGuide />
+          <Link href="/espace?visite=1" className="nl-btn-inline" style={{ display: "inline-flex", gap: 6, alignItems: "center", minHeight: 44, marginTop: 14, textDecoration: "none" }}>
+            <Compass size={16} /> Revoir la visite guidée
+          </Link>
+        </Block>
+
+        <h2 className={s.groupTitle}>Avis</h2>
         <Block icon={Star} title="Laisser un avis">
           <p style={{ fontSize: 14.5, color: "var(--nl-body)", marginBottom: 14 }}>
             Votre expérience peut aider d&apos;autres duos à franchir le pas. C&apos;est facultatif, et toujours apprécié.
           </p>
-          <TestimonialForm readOnly={readOnly} defaultName={client.first_name} dogId={duo.id} googleUrl={settings?.google_review_url ?? null} already={(testimonials ?? []).length > 0} />
+          <TestimonialForm readOnly={readOnly} defaultName={client.first_name} dogId={duo.id} googleUrl={settings?.google_review_url ?? null} existing={(testimonials ?? [])[0] ?? null} />
         </Block>
 
+        <h2 className={s.groupTitle}>Mes données</h2>
         <Block icon={ShieldCheck} title="Mes données">
           <p style={{ fontSize: 14.5, color: "var(--nl-body)", lineHeight: 1.6 }}>
             {prefs?.rgpd_consent_at

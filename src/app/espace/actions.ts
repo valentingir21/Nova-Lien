@@ -150,10 +150,25 @@ export async function submitTestimonial(_: unknown, form: FormData): Promise<{ e
       content: z.string().trim().min(20, "Quelques mots de plus ? (20 caractères minimum)").max(1500),
       author_name: z.string().trim().min(2, "Indiquez un prénom.").max(80),
       dog_id: uuid.nullable(),
+      id: uuid.nullable(),
     })
-    .safeParse({ content: form.get("content"), author_name: form.get("author_name"), dog_id: form.get("dog_id") || null });
+    .safeParse({ content: form.get("content"), author_name: form.get("author_name"), dog_id: form.get("dog_id") || null, id: form.get("id") || null });
   if (!p.success) return { error: p.error.issues[0].message };
   const supabase = await createClient();
+  if (p.data.id) {
+    // Modification de son propre avis : il repasse « en attente » de relecture.
+    const { data: mine } = await supabase.from("testimonials").select("id").eq("id", p.data.id).eq("client_id", viewer.clientId).maybeSingle();
+    if (!mine) return { error: "Avis introuvable." };
+    const { error } = await createAdminClient()
+      .from("testimonials")
+      .update({ content: p.data.content, author_name: p.data.author_name, status: "pending", published_at: null })
+      .eq("id", p.data.id)
+      .eq("client_id", viewer.clientId);
+    if (error) return { error: "Votre avis n'a pas pu être modifié." };
+    revalidatePath("/espace/compte");
+    revalidatePath("/", "layout");
+    return { ok: true };
+  }
   let dogName: string | null = null;
   if (p.data.dog_id) {
     const { data } = await supabase.from("dogs").select("name").eq("id", p.data.dog_id).maybeSingle();
