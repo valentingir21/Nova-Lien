@@ -24,3 +24,22 @@ export async function compressImage(file: File, maxSide = 2000, quality = 0.85):
   const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", quality));
   return blob ?? file;
 }
+
+/**
+ * Vidéo : retire la position GPS et les autres métadonnées (sans réencodage,
+ * voir src/lib/media/mp4.ts). En cas de format inattendu, le fichier est
+ * renvoyé tel quel plutôt que d'être abîmé.
+ */
+export async function stripVideoMetadata(file: File): Promise<Blob> {
+  const { findMoov, neuterMetadata } = await import("@/lib/media/mp4");
+  try {
+    const read = async (a: number, b: number) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+    const moov = await findMoov(read, file.size);
+    if (!moov || moov.size > 64 * 1024 * 1024) return file;
+    const bytes = await read(moov.offset, moov.offset + moov.size);
+    if (neuterMetadata(bytes) === 0) return file;
+    return new Blob([file.slice(0, moov.offset), bytes, file.slice(moov.offset + moov.size)], { type: file.type || "video/mp4" });
+  } catch {
+    return file;
+  }
+}

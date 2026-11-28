@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, UploadCloud, X } from "lucide-react";
 import * as tus from "tus-js-client";
 import { getBrowserClient } from "@/lib/supabase/browser";
-import { compressImage } from "./compress";
+import { compressImage, stripVideoMetadata } from "./compress";
 import s from "./media.module.css";
 
 export type Uploaded = { path: string; kind: "image" | "video" | "pdf"; name: string; size: number };
@@ -71,6 +71,7 @@ export function Uploader({
       let body: Blob = file;
       let ext = (file.name.split(".").pop() || "bin").toLowerCase();
       let type = file.type || "application/octet-stream";
+      if (isVideo) body = await stripVideoMetadata(file);
       if (file.type.startsWith("image/")) {
         body = await compressImage(file);
         if (body !== file) {
