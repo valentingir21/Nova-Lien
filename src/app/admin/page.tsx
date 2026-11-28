@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AlertTriangle, BellRing, CalendarClock, Dog, HeartHandshake, HelpCircle, MailQuestion, MessageSquareHeart, NotebookPen, Plus, TrendingUp, Video } from "lucide-react";
+import { reportsToWrite } from "@/lib/admin/counters";
 import { exerciseInbox, type InboxDog, type InboxItem } from "@/lib/admin/exerciseInbox";
 import { createClient } from "@/lib/supabase/server";
 import { signedUrls } from "@/lib/storage";
@@ -21,7 +22,7 @@ export default async function AdminHome() {
   const since = parisToUtc(addDays(today, -60)).toISOString();
   const nowIso = new Date().toISOString();
 
-  const [week, past, drafts, feedback, pendingInvites, skipped, inbox] = await Promise.all([
+  const [week, rtw, feedback, pendingInvites, skipped, inbox] = await Promise.all([
     supabase
       .from("appointments")
       .select("id, starts_at, type, status, place_label, dogs(id, name, photo_path, clients(first_name, last_name))")
@@ -29,19 +30,7 @@ export default async function AdminHome() {
       .lt("starts_at", weekEnd)
       .not("status", "in", "(cancelled,postponed)")
       .order("starts_at"),
-    supabase
-      .from("appointments")
-      .select("id, starts_at, type, status, dogs(id, name, photo_path, clients(first_name, last_name)), session_reports!session_reports_appointment_id_fkey(id)")
-      .gte("starts_at", since)
-      .lt("starts_at", nowIso)
-      .in("status", ["done", "confirmed", "to_confirm"])
-      .order("starts_at", { ascending: false }),
-    supabase
-      .from("session_reports")
-      .select("id, session_number, session_total, session_date, updated_at, dogs(id, name, photo_path, clients(first_name, last_name))")
-      .eq("status", "draft")
-      .order("updated_at", { ascending: false })
-      .limit(8),
+    reportsToWrite(supabase),
     supabase
       .from("client_feedback")
       .select("id, rating, submitted_at, report_id, dogs(id, name, photo_path, clients(first_name, last_name))")
@@ -65,10 +54,8 @@ export default async function AdminHome() {
 
   const weekList = week.data ?? [];
   const todayList = weekList.filter((x) => parisYmd(x.starts_at) === today);
-  const toWrite = (past.data ?? []).filter((x) => {
-    const rep = x.session_reports as unknown as { id: string }[] | { id: string } | null;
-    return Array.isArray(rep) ? rep.length === 0 : !rep;
-  });
+  const toWrite = rtw.toWrite;
+  const drafts = { data: rtw.drafts };
   const toConfirm = weekList.filter((x) => x.status === "to_confirm");
   const allDogs = [...weekList, ...toWrite, ...(drafts.data ?? []), ...(feedback.data ?? [])].map((x) => (x.dogs as unknown as DogJoin | null)?.photo_path);
   const inboxDogs = [...inbox.blocked, ...inbox.levelRequests, ...inbox.videos].map((i) => i.dog.photo_path).concat(inbox.inactive.map((d) => d.photo_path));
@@ -117,7 +104,7 @@ export default async function AdminHome() {
       <div className={a.kpis}>
         {[
           { v: todayList.length, l: "Séances aujourd'hui", i: CalendarClock, tone: "white" as const },
-          { v: toWrite.length + (drafts.data?.length ?? 0), l: "Comptes rendus à rédiger", i: NotebookPen, tone: "cream" as const },
+          { v: rtw.count, l: "Comptes rendus à rédiger", i: NotebookPen, tone: "cream" as const },
           { v: feedback.data?.length ?? 0, l: "Retours non lus", i: MessageSquareHeart, tone: "white" as const },
           { v: toConfirm.length, l: "À confirmer par le client", i: BellRing, tone: "cream" as const },
         ].map((k) => (

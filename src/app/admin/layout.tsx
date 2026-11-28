@@ -3,6 +3,7 @@ import { BookOpenText, CalendarDays, FolderHeart, LayoutDashboard, LibraryBig, M
 import "@/components/private/private.css";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { reportsToWrite } from "@/lib/admin/counters";
 import { Brand } from "@/components/private/brand/Brand";
 import { ToastProvider } from "@/components/private/ui/Toast";
 import { BackToSite, SideNav, SignOutButton, TabBar, type NavItem } from "@/components/private/shell/Nav";
@@ -19,8 +20,8 @@ const ic = (I: typeof Users) => <I size={20} strokeWidth={1.5} aria-hidden="true
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   const supabase = await createClient();
-  const [{ count: drafts }, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
-    supabase.from("session_reports").select("id", { count: "exact", head: true }).eq("status", "draft"),
+  const [toWrite, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
+    reportsToWrite(supabase),
     supabase.from("client_feedback").select("id", { count: "exact", head: true }).not("submitted_at", "is", null).is("read_by_admin_at", null),
     supabase.from("testimonials").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("exercise_threads").select("id", { count: "exact", head: true }).eq("status", "open").is("admin_read_at", null),
@@ -28,9 +29,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const items: NavItem[] = [
     { href: "/admin", label: "Tableau de bord", tabLabel: "Accueil", icon: ic(LayoutDashboard), tab: true, exact: true, count: (feedback ?? 0) + (threads ?? 0) },
     { href: "/admin/dossiers", label: "Dossiers", icon: ic(Users), tab: true },
-    { href: "/admin/ajout-rapide", label: "Ajout rapide", tabLabel: "Ajout", icon: ic(Plus), tab: true },
+    { href: "/admin/ajout-rapide", label: "Ajout rapide", tabLabel: "Ajouter", icon: ic(Plus), tab: true },
     { href: "/admin/rendez-vous", label: "Rendez-vous", tabLabel: "Agenda", icon: ic(CalendarDays), tab: true },
-    { href: "/admin/comptes-rendus", label: "Comptes rendus", icon: ic(BookOpenText), count: drafts ?? 0 },
+    { href: "/admin/comptes-rendus", label: "Comptes rendus", icon: ic(BookOpenText), count: toWrite.count },
     { href: "/admin/ressources", label: "Ressources", icon: ic(FolderHeart), group: "Contenus" },
     { href: "/admin/modeles", label: "Modèles", icon: ic(LibraryBig), group: "Contenus" },
     { href: "/admin/lieux", label: "Lieux", icon: ic(MapPin), group: "Contenus" },
