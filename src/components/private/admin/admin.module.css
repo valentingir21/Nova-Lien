@@ -234,6 +234,9 @@ a.row:hover .rowTitle {
 }
 .scrollX {
   overflow-x: auto;
+  /* Les libellés masqués (position: absolute) du tableau doivent se positionner ICI :
+     sinon ils échappent au défilement et élargissent toute la page sur mobile. */
+  position: relative;
 }
 .lock {
   background: var(--nl-lock);
@@ -611,6 +614,11 @@ a.row:hover .rowTitle {
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+}
+/* Un élément de grille ne rétrécit pas sous son contenu par défaut : le tableau des
+   problématiques élargissait la page entière (et la barre d'onglets) sur mobile. */
+.ficheGrid > * {
+  min-width: 0;
 }
 @media (max-width: 1000px) {
   .ficheGrid {

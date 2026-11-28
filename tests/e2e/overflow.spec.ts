@@ -92,11 +92,22 @@ async function overflow(page: Page) {
 }
 
 async function check(page: Page, url: string, problems: string[], width: number, after?: (p: Page) => Promise<void>) {
-  await page.goto(url, { waitUntil: "networkidle" });
-  if (after) await after(page);
+  const t0 = Date.now();
+  await page.goto(url, { waitUntil: "load", timeout: 30_000 });
+  // « networkidle » n'arrive jamais sur certaines pages (vidéo, flux) : on borne l'attente.
+  await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+  if (after) {
+    try {
+      await after(page);
+    } catch (e) {
+      problems.push(`${width} px  ${url} (modale) : ouverture impossible (${(e as Error).message.split("\n")[0]})`);
+      return;
+    }
+  }
   await page.waitForTimeout(250);
   const o = await overflow(page);
   if (o) problems.push(`${width} px  ${url}${after ? " (modale)" : ""} : ${o}`);
+  if (process.env.OVERFLOW_DEBUG) console.log(width, url, `${Date.now() - t0} ms`);
 }
 
 for (const who of ["client", "admin"] as const) {
@@ -113,13 +124,13 @@ for (const who of ["client", "admin"] as const) {
       if (who === "client") {
         // Modales principales : mode « Je m'entraîne » et visionneuse de fiche.
         await check(page, `/espace/exercices/${i.ex}`, problems, width, async (p) => {
-          await p.getByRole("button", { name: "Je m'entraîne" }).first().click();
-          await p.getByRole("dialog").waitFor();
-          await p.getByRole("button", { name: /Suivant/ }).click();
+          await p.getByRole("button", { name: "Je m'entraîne" }).first().click({ timeout: 10_000 });
+          await p.getByRole("dialog").waitFor({ timeout: 10_000 });
+          await p.getByRole("button", { name: /Suivant/ }).click({ timeout: 10_000 });
         });
         await check(page, "/espace/ressources", problems, width, async (p) => {
-          await p.getByRole("button", { name: /Ouvrir|Lire/ }).first().click();
-          await p.getByRole("dialog").waitFor();
+          await p.getByRole("button", { name: /Ouvrir|Lire/ }).first().click({ timeout: 10_000 });
+          await p.getByRole("dialog").waitFor({ timeout: 10_000 });
         });
       }
       await ctx.close();

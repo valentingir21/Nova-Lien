@@ -92,7 +92,7 @@ export default async function TemplateEditor({ params }: { params: Promise<{ id:
         </ButtonLink>
       </div>
       <header style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 16 }}>
-        <div>
+        <div style={{ minWidth: 0, flex: "1 1 240px" }}>
           <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--nl-sage-deep)" }}>Modèle d&apos;exercice</p>
           <h1 style={{ fontSize: "clamp(24px,3.2vw,32px)" }}>{t.title}</h1>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
