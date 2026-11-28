@@ -44,17 +44,17 @@ export function InstallGuide({ compact }: { compact?: boolean }) {
           <span className={s.installIcon}>
             <Share size={20} strokeWidth={1.6} />
           </span>
-          Touchez le bouton <strong>Partager</strong>, en bas de l&apos;écran.
+          <span>Touchez le bouton <strong>Partager</strong>, en bas de l&apos;écran.</span>
         </li>
         <li>
           <span className={s.installIcon}>
             <SquarePlus size={20} strokeWidth={1.6} />
           </span>
-          Choisissez <strong>Sur l&apos;écran d&apos;accueil</strong>, puis <strong>Ajouter</strong>.
+          <span>Choisissez <strong>Sur l&apos;écran d&apos;accueil</strong>, puis <strong>Ajouter</strong>.</span>
         </li>
         <li>
           <span className={s.installIcon}>N</span>
-          Ouvrez ensuite NOVA LIEN depuis la nouvelle icône, comme une application.
+          <span>Ouvrez ensuite NOVA LIEN depuis la nouvelle icône, comme une application.</span>
         </li>
       </ol>
     </div>
@@ -79,13 +79,13 @@ export function InstallGuide({ compact }: { compact?: boolean }) {
             <span className={s.installIcon}>
               <EllipsisVertical size={20} strokeWidth={1.6} />
             </span>
-            Touchez le menu <strong>⋮</strong>, en haut à droite.
+            <span>Touchez le menu <strong>⋮</strong>, en haut à droite.</span>
           </li>
           <li>
             <span className={s.installIcon}>
               <Download size={20} strokeWidth={1.6} />
             </span>
-            Choisissez <strong>Installer l&apos;application</strong> (ou « Ajouter à l&apos;écran d&apos;accueil »).
+            <span>Choisissez <strong>Installer l&apos;application</strong> (ou « Ajouter à l&apos;écran d&apos;accueil »).</span>
           </li>
         </ol>
       )}
