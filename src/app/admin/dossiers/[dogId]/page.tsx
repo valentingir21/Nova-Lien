@@ -170,7 +170,7 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
   /* ------------------------------------------------------------------ */
   async function FicheTab() {
     const [{ data: problems }, { data: objectives }, { data: notes }] = await Promise.all([
-      supabase.from("duo_problems").select("id, problem, since, situations, actions_taken, human_attitude, mental_load").eq("dog_id", dogId).order("position"),
+      supabase.from("duo_problems").select("id, problem, since, situations, actions_taken, mental_load, duo_problem_private(human_attitude, visible_to_client)").eq("dog_id", dogId).order("position"),
       supabase.from("duo_objectives").select("*").eq("dog_id", dogId).maybeSingle(),
       supabase.from("private_notes").select("*").eq("dog_id", dogId).maybeSingle(),
     ]);
@@ -213,7 +213,13 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
             <YesNoField target={{ table: "dogs", id: dog!.id, field: "vet_check_needed" }} label="Besoin de passer par le vétérinaire avant de commencer ?" initial={dog!.vet_check_needed} />
           </AutosaveScope>
           <div style={{ marginTop: 16 }}>
-            <ProblemsTable dogId={dog!.id} rows={problems ?? []} />
+            <ProblemsTable
+              dogId={dog!.id}
+              rows={(problems ?? []).map(({ duo_problem_private: pv, ...p }) => {
+                const priv = (Array.isArray(pv) ? pv[0] : pv) as { human_attitude: string | null; visible_to_client: boolean } | null;
+                return { ...p, human_attitude: priv?.human_attitude ?? null, attitude_visible: priv?.visible_to_client ?? false };
+              })}
+            />
           </div>
         </Card>
 

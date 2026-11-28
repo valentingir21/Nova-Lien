@@ -16,7 +16,7 @@ export async function buildClientExport(clientId: string, opts: { full: boolean 
   const inDogs = <T,>(p: PromiseLike<{ data: T | null }>) => p;
   const [prefs, problems, objectives, packages, appointments, reports, exercises, logs, feedback, media, milestones, testimonials, threads, messages, pauses, plans, reminders] = await Promise.all([
     db.from("client_preferences").select("*").eq("client_id", clientId).maybeSingle(),
-    inDogs(db.from("duo_problems").select("*").in("dog_id", dogIds)),
+    inDogs(db.from("duo_problems").select("*, duo_problem_private(human_attitude, visible_to_client)").in("dog_id", dogIds)),
     inDogs(db.from("duo_objectives").select("*").in("dog_id", dogIds)),
     inDogs(db.from("packages").select("*").in("dog_id", dogIds)),
     inDogs(db.from("appointments").select("*").in("dog_id", dogIds)),
@@ -45,7 +45,11 @@ export async function buildClientExport(clientId: string, opts: { full: boolean 
     client,
     preferences: prefs.data,
     dogs,
-    problems: problems.data,
+    // Export client : « Attitude de l'humain » seulement si visible ; export admin : tout (droit d'accès).
+    problems: (problems.data ?? []).map(({ duo_problem_private: pv, ...p }) => {
+      const priv = (Array.isArray(pv) ? pv[0] : pv) as { human_attitude: string | null; visible_to_client: boolean } | null;
+      return { ...p, human_attitude: priv && (opts.full || priv.visible_to_client) ? priv.human_attitude : null };
+    }),
     objectives: objectives.data,
     packages: packages.data,
     appointments: appointments.data,

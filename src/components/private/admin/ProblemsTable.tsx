@@ -4,29 +4,28 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { addProblem, deleteRow } from "@/app/admin/actions";
-import { AutosaveScope, SliderField, TextField } from "@/components/private/fields/AutosaveField";
+import { AutosaveScope, SliderField, TextField, YesNoField } from "@/components/private/fields/AutosaveField";
 import { Button } from "@/components/private/ui";
 import { useToast } from "@/components/private/ui/Toast";
 import a from "./admin.module.css";
 
-type Row = { id: string; problem: string; since: string | null; situations: string | null; actions_taken: string | null; human_attitude: string | null; mental_load: number | null };
+type Row = { id: string; problem: string; since: string | null; situations: string | null; actions_taken: string | null; human_attitude: string | null; attitude_visible: boolean; mental_load: number | null };
 
 /** Tableau éditable des problématiques (côté admin). */
 export function ProblemsTable({ dogId, rows }: { dogId: string; rows: Row[] }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const toast = useToast();
-  const cols: { k: keyof Row; l: string; w: number }[] = [
+  const cols: { k: "problem" | "since" | "situations" | "actions_taken"; l: string; w: number }[] = [
     { k: "problem", l: "Problématique ciblée", w: 180 },
     { k: "since", l: "Depuis quand", w: 120 },
     { k: "situations", l: "Dans quelles situations", w: 200 },
     { k: "actions_taken", l: "Actions déjà mises en place, résultats", w: 220 },
-    { k: "human_attitude", l: "Attitude de l'humain", w: 200 },
   ];
   return (
     <div>
       <div className={a.scrollX}>
-        <table className={a.table} style={{ minWidth: 1320 }}>
+        <table className={a.table} style={{ minWidth: 1360 }}>
           <thead>
             <tr>
               {cols.map((c) => (
@@ -34,6 +33,7 @@ export function ProblemsTable({ dogId, rows }: { dogId: string; rows: Row[] }) {
                   {c.l}
                 </th>
               ))}
+              <th style={{ width: 230 }}>Attitude de l&apos;humain (masquée au client par défaut)</th>
               <th style={{ width: 200 }}>Charge mentale (1 à 10)</th>
               <th style={{ width: 44 }} aria-label="Actions" />
             </tr>
@@ -54,6 +54,15 @@ export function ProblemsTable({ dogId, rows }: { dogId: string; rows: Row[] }) {
                       />
                     </td>
                   ))}
+                  <td>
+                    <TextField target={{ table: "duo_problem_private", id: r.id, field: "human_attitude" }} label="Attitude de l'humain" hideLabel initial={r.human_attitude} multiline rows={2} />
+                    <YesNoField
+                      target={{ table: "duo_problem_private", id: r.id, field: "visible_to_client" }}
+                      label="Visible par le client ?"
+                      initial={r.attitude_visible}
+                      labels={["Visible", "Masquée"]}
+                    />
+                  </td>
                   <td>
                     <SliderField target={{ table: "duo_problems", id: r.id, field: "mental_load" }} label="Charge mentale" hideLabel initial={r.mental_load} />
                   </td>

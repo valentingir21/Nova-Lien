@@ -93,6 +93,8 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
       health: { schema: long(3000), roles: A },
       vet: { schema: text(300), roles: A },
       dislikes: { schema: long(2000), roles: A },
+      likes: { schema: long(2000), roles: A },
+      vet_phone: { schema: text(40), roles: A },
       vet_check_needed: { schema: bool, roles: A },
       // Membres du foyer qui s'entraînent (« Fait par ») : saisis séparés par des virgules.
       household_members: {
@@ -135,7 +137,6 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
       since: { schema: text(200), roles: A },
       situations: { schema: long(2000), roles: A },
       actions_taken: { schema: long(2000), roles: A },
-      human_attitude: { schema: long(2000), roles: A },
       mental_load: { schema: int(1, 10), roles: A },
     },
   },
@@ -220,6 +221,14 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
     key: "report_id",
     upsert: true,
     fields: { content: { schema: long(20000), roles: A } },
+  },
+  duo_problem_private: {
+    key: "problem_id",
+    upsert: true,
+    fields: {
+      human_attitude: { schema: long(2000), roles: A },
+      visible_to_client: { schema: z.boolean(), roles: A },
+    },
   },
   duo_exercises: {
     key: "id",

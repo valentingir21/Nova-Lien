@@ -256,3 +256,30 @@ export function trainingReminderEmail(p: { firstName: string; dogName: string; r
     text: text([`Bonjour ${p.firstName},`, `Au programme avec ${p.dogName} : ${p.remaining.join(", ")}.`, p.url]),
   };
 }
+
+/* ======================= Retouches : demandes du client ======================= */
+
+export function adminCancellationEmail(p: { clientName: string; dogName: string; startsAt: string; message: string | null; availability: string | null; url: string }): Email {
+  return {
+    subject: `Demande d'annulation : ${p.dogName}, ${fmtLong(p.startsAt)}`,
+    html: layout({
+      preheader: `${p.clientName} ne pourra pas venir le ${fmtLong(p.startsAt)}.`,
+      title: `${p.dogName} : rendez-vous à reporter`,
+      paragraphs: [
+        `${esc(p.clientName)} indique ne pas pouvoir venir le <strong>${fmtLong(p.startsAt)} à ${fmtHour(p.startsAt)}</strong>.`,
+        p.message ? `« ${esc(p.message).slice(0, 600)} »` : "",
+        p.availability ? `Disponibilités proposées : ${esc(p.availability)}` : "",
+      ].filter(Boolean),
+      cta: { label: "Reporter ou annuler", url: p.url },
+    }),
+    text: text([`${p.clientName} ne pourra pas venir le ${fmtLong(p.startsAt)}.`, p.message ?? "", p.availability ?? "", p.url]),
+  };
+}
+
+export function clientEventEmail(p: { firstName: string; title: string; body: string | null; cta: string; url: string }): Email {
+  return {
+    subject: p.title,
+    html: layout({ preheader: p.body ?? p.title, title: p.title, paragraphs: [`Bonjour ${esc(p.firstName)},`, ...(p.body ? [esc(p.body)] : [])], cta: { label: p.cta, url: p.url } }),
+    text: text([`Bonjour ${p.firstName},`, p.body ?? "", p.url]),
+  };
+}

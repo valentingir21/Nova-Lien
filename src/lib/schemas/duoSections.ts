@@ -57,6 +57,8 @@ export const DOG_SECTIONS: DuoSection[] = [
       t("weight", "Poids approximatif"),
       t("health", "Point santé", "textarea", { hint: "Allergie, opération, douleurs connues…" }),
       t("vet", "Vétérinaire référent"),
+      t("vet_phone", "Téléphone du vétérinaire"),
+      t("likes", "Ce qu'il aime (jeux, friandises, câlins…)", "textarea"),
       t("dislikes", "Ce qu'il n'aime pas ou ce qui le gêne", "textarea"),
     ],
   },
