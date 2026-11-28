@@ -48,3 +48,17 @@ export async function afterReportPublished(reportId: string): Promise<string | u
   });
   return res.status;
 }
+
+/** Cron : publie les comptes rendus programmés dont l'heure est passée. */
+export async function publishScheduledReports(): Promise<string[]> {
+  const db = createAdminClient();
+  const { data: due } = await db.from("session_reports").select("id").eq("status", "draft").lte("scheduled_publish_at", new Date().toISOString()).not("scheduled_publish_at", "is", null);
+  const done: string[] = [];
+  for (const r of due ?? []) {
+    const { error } = await db.from("session_reports").update({ status: "published", scheduled_publish_at: null }).eq("id", r.id).eq("status", "draft");
+    if (error) continue;
+    await afterReportPublished(r.id);
+    done.push(r.id);
+  }
+  return done;
+}

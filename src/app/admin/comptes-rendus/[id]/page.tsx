@@ -4,12 +4,16 @@ import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signedUrls, videoEmbed } from "@/lib/storage";
 import { env } from "@/lib/env";
-import { fmtHour, fmtLong, fmtShort, fmtStamp } from "@/lib/domain/dates";
+import { addDays, fmtHour, fmtLong, fmtShort, fmtStamp, parisYmd } from "@/lib/domain/dates";
 import { STRESS_LEVELS, WORKED_THEMES } from "@/lib/schemas/options";
 import { Badge, ButtonLink, Card } from "@/components/private/ui";
 import { AutosaveScope, ChipsField, FieldGrid, MOOD_GRADIENT, NumberField, SelectField, SliderField, TextField } from "@/components/private/fields/AutosaveField";
 import { PhraseField } from "@/components/private/admin/PhraseField";
-import { AddWin, DeleteDraft, MarkRead, PublishButton } from "@/components/private/admin/ReportTools";
+import { AddWin, ContextTabs, CopyPrevious, DeleteDraft, MarkRead, PublishButton, SchedulePublish, SessionNumber } from "@/components/private/admin/ReportTools";
+import { DiscreetToggle } from "@/components/private/admin/Discreet";
+import { numberSessions } from "@/lib/domain/progress";
+import { cookies } from "next/headers";
+import Link from "next/link";
 import { AssignExercise, ExerciseStatusButtons, InsertSummary, LevelControl } from "@/components/private/admin/ExerciseTools";
 import { loadSinceLastSession } from "@/lib/admin/since";
 import { feelingLabel, FREQ_TYPES } from "@/lib/domain/exercises";
@@ -48,6 +52,23 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
       supabase.from("exercise_templates").select("id, title, category").eq("status", "published").order("category").order("title"),
       loadSinceLastSession(supabase, r),
     ]);
+  // Numéro de séance calculé (forfait + rendez-vous réalisés), contexte et contrôle avant publication
+  let computed: string | null = null;
+  const { data: linkedAppt } = r.appointment_id ? await supabase.from("appointments").select("id, package_id").eq("id", r.appointment_id).maybeSingle() : { data: null };
+  if (linkedAppt?.package_id) {
+    const [{ data: pk }, { data: pa }] = await Promise.all([
+      supabase.from("packages").select("id, sessions_count").eq("id", linkedAppt.package_id).single(),
+      supabase.from("appointments").select("id, package_id, starts_at, status").eq("package_id", linkedAppt.package_id),
+    ]);
+    const n = pk ? numberSessions(pa ?? [], pk.id).get(linkedAppt.id) : null;
+    if (pk && n) computed = `${n}/${pk.sessions_count}`;
+  }
+  const [{ data: prevReport }, { data: prevFeedback }] = await Promise.all([
+    supabase.from("session_reports").select("id, session_number, session_total, session_date, goal, wins, vigilance").eq("dog_id", r.dog_id).neq("id", id).lt("session_date", r.session_date).order("session_date", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("client_feedback").select("rating, between_text, difficulties, questions, submitted_at").eq("dog_id", r.dog_id).not("submitted_at", "is", null).order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const missing = [!r.goal && "l'objectif de la séance", !(r.worked_details || r.worked_themes.length) && "ce qu'on a travaillé", (exercises ?? []).length === 0 && "la prochaine étape (aucun devoir)"].filter(Boolean) as string[];
+  const tomorrow9 = `${addDays(parisYmd(), 1)}T09:00`;
   const { data: fbMedia } = feedback ? await supabase.from("media").select("id, kind, storage_path, external_url, caption").eq("feedback_id", feedback.id) : { data: [] };
   const urls = await signedUrls(supabase, "media", [...(media ?? []), ...(fbMedia ?? [])].map((m) => m.storage_path));
   const toView = (m: { id: string; kind: string; storage_path: string | null; external_url: string | null; caption: string | null }): ViewItem => ({
@@ -76,9 +97,12 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
             {dog?.name} & {owner?.first_name}, {fmtLong(r.session_date)}
           </h1>
         </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <DiscreetToggle on={(await cookies()).get("nl_discreet")?.value === "1"} />
         <Badge tone={r.status === "published" ? "success" : "warm"} dot>
-          {r.status === "published" ? `Publié le ${fmtShort(r.published_at!)}` : "Brouillon, invisible pour le client"}
+          {r.status === "published" ? `Publié le ${fmtShort(r.published_at!)}` : r.scheduled_publish_at ? `Programmé le ${fmtShort(r.scheduled_publish_at)} à ${fmtHour(r.scheduled_publish_at)}` : "Brouillon, invisible pour le client"}
         </Badge>
+        </div>
       </header>
 
       <div className={a.editorGrid}>
@@ -86,8 +110,19 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
           <AutosaveScope key={r.updated_at} initialAt={r.updated_at} showStamp={false}>
             <Block title="En-tête">
               <FieldGrid>
-                <NumberField target={t("session_number")} label="Séance n°" initial={r.session_number} min={1} max={99} />
-                <NumberField target={t("session_total")} label="Sur (séances du forfait)" initial={r.session_total} min={1} max={99} />
+                {computed ? (
+                  <SessionNumber computed={computed}>
+                    <FieldGrid>
+                      <NumberField target={t("session_number")} label="Séance n°" initial={r.session_number} min={1} max={99} />
+                      <NumberField target={t("session_total")} label="Sur (séances du forfait)" initial={r.session_total} min={1} max={99} />
+                    </FieldGrid>
+                  </SessionNumber>
+                ) : (
+                  <>
+                    <NumberField target={t("session_number")} label="Séance n°" initial={r.session_number} min={1} max={99} />
+                    <NumberField target={t("session_total")} label="Sur (séances du forfait)" initial={r.session_total} min={1} max={99} />
+                  </>
+                )}
                 <TextField target={t("place_label")} label="Lieu" initial={r.place_label} />
                 <TextField target={t("attendees")} label="Personnes présentes" initial={r.attendees} />
               </FieldGrid>
@@ -178,6 +213,7 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
                 );
               })}
               <AssignExercise dogId={r.dog_id} reportId={id} templates={library ?? []} />
+              {prevReport && <CopyPrevious reportId={id} />}
               <AutosaveScope showStamp={false}>
                 <FieldGrid>
                   <TextField target={t("equipment")} label="Matériel nécessaire" initial={r.equipment} full />
@@ -200,7 +236,7 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
             <MediaManager dogId={r.dog_id} reportId={id} items={(media ?? []).filter((m) => m.report_id === id).map(toView)} maxVideoMb={env.videoMaxMb} />
           </Card>
 
-          <div className={a.lock}>
+          <div className={a.lock} data-private>
             <div className={a.lockHead}>
               <Lock size={20} strokeWidth={1.6} />
               <h3>Notes privées de séance</h3>
@@ -218,7 +254,8 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
         <aside className={a.sticky}>
           <Card>
             <p style={{ fontWeight: 650, marginBottom: 10 }}>Publication</p>
-            <PublishButton reportId={id} status={r.status} />
+            <PublishButton reportId={id} status={r.status} missing={missing} />
+            {r.status === "draft" && <SchedulePublish reportId={id} scheduledAt={r.scheduled_publish_at} defaultAt={tomorrow9} />}
             <p style={{ fontSize: 12.5, color: "var(--nl-muted)", marginTop: 10, lineHeight: 1.5 }}>
               Tout est enregistré automatiquement. À la publication, le client est prévenu par e-mail (s&apos;il l&apos;a accepté) et la séance rejoint sa frise.
             </p>
@@ -264,10 +301,17 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
               </div>
             )}
           </Card>
-          <Card tone="lock">
-            <p style={{ fontWeight: 650, marginBottom: 4, display: "flex", gap: 8, alignItems: "center" }}>
-              <Lock size={16} strokeWidth={1.6} /> Depuis la dernière séance
+          <Card tone="lock" data-private>
+            <p style={{ fontWeight: 650, marginBottom: 10, display: "flex", gap: 8, alignItems: "center" }}>
+              <Lock size={16} strokeWidth={1.6} /> Contexte (invisible pour le client)
             </p>
+            <ContextTabs
+              tabs={[
+                {
+                  id: "depuis",
+                  label: "Depuis la dernière séance",
+                  node: (
+                    <div>
             <p style={{ fontSize: 12.5, color: "var(--nl-lock-ink)", marginBottom: 10 }}>
               Du {fmtShort(since.from + "T12:00:00Z")} au {fmtShort(since.to + "T12:00:00Z")}. Aide de travail, invisible pour le client.
             </p>
@@ -297,6 +341,64 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
             <ButtonLink href={`/admin/dossiers/${r.dog_id}?onglet=exercices`} variant="ghost" size="sm" style={{ marginTop: 8 }}>
               Voir le détail dans le dossier
             </ButtonLink>
+                    </div>
+                  ),
+                },
+                {
+                  id: "precedent",
+                  label: "Séance précédente",
+                  node: prevReport ? (
+                    <div className={a.since}>
+                      <p style={{ fontWeight: 650, color: "var(--nl-ink)" }}>
+                        <Link href={`/admin/comptes-rendus/${prevReport.id}`}>
+                          {prevReport.session_number ? `Séance ${prevReport.session_number}/${prevReport.session_total ?? "?"}` : "Séance"} du {fmtShort(prevReport.session_date)}
+                        </Link>
+                      </p>
+                      {prevReport.goal && (
+                        <p>
+                          <strong>Objectif :</strong> {prevReport.goal}
+                        </p>
+                      )}
+                      {prevReport.wins && (
+                        <p>
+                          <strong>Réussites :</strong> {prevReport.wins.slice(0, 280)}
+                        </p>
+                      )}
+                      {prevReport.vigilance && (
+                        <p>
+                          <strong>Vigilance :</strong> {prevReport.vigilance.slice(0, 280)}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className={a.since}>C&apos;est la première séance de ce duo.</p>
+                  ),
+                },
+                {
+                  id: "retour",
+                  label: "Dernier retour du client",
+                  node: prevFeedback ? (
+                    <div className={a.since}>
+                      <p style={{ color: "var(--nl-muted)" }}>Envoyé le {fmtShort(prevFeedback.submitted_at!)}</p>
+                      {prevFeedback.rating && <p>Ressenti : {prevFeedback.rating}/10</p>}
+                      {prevFeedback.between_text && <p>« {prevFeedback.between_text} »</p>}
+                      {prevFeedback.difficulties && (
+                        <p>
+                          <strong>Difficultés :</strong> {prevFeedback.difficulties}
+                        </p>
+                      )}
+                      {prevFeedback.questions && (
+                        <p>
+                          <strong>Ses questions pour cette séance :</strong> {prevFeedback.questions}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className={a.since}>Pas encore de retour du client.</p>
+                  ),
+                },
+              ]}
+            />
           </Card>
           {r.status === "draft" && <DeleteDraft reportId={id} dogId={r.dog_id} />}
         </aside>

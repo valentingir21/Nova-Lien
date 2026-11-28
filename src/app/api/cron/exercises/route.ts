@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { addDays, fmtShort, parisHm, parisYmd } from "@/lib/domain/dates";
 import { isoWeekday, remainingToday } from "@/lib/domain/exercises";
 import { loadToday } from "@/lib/espace/exercises";
+import { publishScheduledReports } from "@/lib/admin/publish";
 import { exerciseInbox } from "@/lib/admin/exerciseInbox";
 import { sendPushToClient } from "@/lib/notifications/push";
 import { adminInbox, sendNotification } from "@/lib/notifications/send";
@@ -23,6 +24,7 @@ function slotOf(at: Date) {
 
 /**
  * Vercel Cron, toutes les 15 minutes (plan Pro) :
+ * 0. publication des comptes rendus programmés ;
  * 1. rappels d'entraînement des clients à l'heure choisie (push et / ou e-mail),
  *    jamais en pause, jamais quand tout est déjà fait, jamais deux fois le même jour ;
  * 2. récapitulatif quotidien pour Amandine à l'heure réglée.
@@ -38,6 +40,9 @@ export async function GET(request: NextRequest) {
   const wd = isoWeekday(today);
   const slots = [...new Set([slotOf(now), slotOf(new Date(now.getTime() - 15 * 60 * 1000))])];
   const results: { client: string; push?: string; email?: string; skipped?: string }[] = [];
+
+  // ------------------------------------------------------------- comptes rendus programmés
+  const published = await publishScheduledReports();
 
   // ------------------------------------------------------------- rappels clients
   const { data: prefs } = await db
@@ -153,5 +158,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: true, date: today, slots, reminders: results.length, results, digest, at: fmtShort(now) });
+  return NextResponse.json({ ok: true, date: today, published, slots, reminders: results.length, results, digest, at: fmtShort(now) });
 }

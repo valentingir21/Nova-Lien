@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { fmtShort } from "@/lib/domain/dates";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/private/ui";
 import a from "@/components/private/admin/admin.module.css";
+import { NewReportPicker } from "@/components/private/admin/ReportTools";
+import { reportsToWrite } from "@/lib/admin/counters";
+import { APPOINTMENT_TYPES, labelOf } from "@/lib/schemas/options";
 
 export const metadata = { title: "Comptes rendus" };
 
@@ -19,10 +22,24 @@ export default async function ReportsList({ searchParams }: { searchParams: Prom
     .limit(100);
   if (statut === "brouillons") q = q.eq("status", "draft");
   if (statut === "publies") q = q.eq("status", "published");
-  const { data } = await q;
+  const [{ data }, rtw, { data: dogs }] = await Promise.all([q, reportsToWrite(supabase), supabase.from("dogs").select("id, name, clients(first_name, last_name)").is("archived_at", null).order("name")]);
+  const sessions = rtw.toWrite.map((x) => {
+    const d = x.dogs as unknown as { id: string; name: string } | null;
+    return { id: x.id, dogId: d?.id ?? "", label: `${labelOf(APPOINTMENT_TYPES, x.type)} du ${fmtShort(x.starts_at)}` };
+  });
   return (
     <>
-      <PageHeader eyebrow="Suivi" title="Comptes rendus" lead="Pour rédiger le compte rendu d'une séance, ouvrez le rendez-vous réalisé depuis le tableau de bord ou le dossier." />
+      <PageHeader eyebrow="Suivi" title="Comptes rendus" lead="Rédigez un compte rendu ici, ou depuis le tableau de bord et le dossier du duo." />
+      <Card style={{ marginBottom: 14 }}>
+        <p style={{ fontWeight: 650, marginBottom: 8 }}>Nouveau compte rendu</p>
+        <NewReportPicker
+          duos={(dogs ?? []).map((d) => {
+            const c = d.clients as unknown as { first_name: string; last_name: string } | null;
+            return { id: d.id, label: `${d.name} · ${c ? `${c.first_name} ${c.last_name}`.trim() : ""}` };
+          })}
+          sessions={sessions}
+        />
+      </Card>
       <div className={a.tabs}>
         {[
           ["tous", "Tous"],

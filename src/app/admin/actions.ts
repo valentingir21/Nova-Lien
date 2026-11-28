@@ -600,3 +600,68 @@ export async function setDiscreet(on: boolean) {
   else jar.delete({ name: "nl_discreet", path: "/admin" });
   revalidatePath("/admin", "layout");
 }
+
+/* =============================== Compte rendu : confort de rédaction =============================== */
+
+/** « Reprendre du compte rendu précédent » : devoirs (à ajuster), matériel et lieu. */
+export async function copyFromPreviousReport(reportId: string): Promise<R<{ copied: number }>> {
+  if (!(await guard())) return fail("Accès refusé.");
+  if (!uuid.safeParse(reportId).success) return fail("Requête invalide.");
+  const supabase = await createClient();
+  const { data: r } = await supabase.from("session_reports").select("id, dog_id, session_date, equipment, place_label, next_appointment_id").eq("id", reportId).single();
+  if (!r) return fail("Compte rendu introuvable.");
+  const { data: prev } = await supabase
+    .from("session_reports")
+    .select("id, equipment, place_label")
+    .eq("dog_id", r.dog_id)
+    .neq("id", r.id)
+    .lt("session_date", r.session_date)
+    .order("session_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!prev) return fail("Pas de compte rendu précédent pour ce duo.");
+  const { data: exs } = await supabase
+    .from("duo_exercises")
+    .select("template_id, title, instructions, category, frequency_type, frequency_target, frequency_label, duration_minutes, duration_label, current_level, level_label, resource_id, position")
+    .eq("report_id", prev.id)
+    .order("position");
+  const { data: already } = await supabase.from("duo_exercises").select("title").eq("report_id", r.id);
+  const have = new Set((already ?? []).map((x) => x.title));
+  const toCopy = (exs ?? []).filter((x) => !have.has(x.title));
+  let end: string | null = null;
+  if (r.next_appointment_id) {
+    const { data: n } = await supabase.from("appointments").select("starts_at").eq("id", r.next_appointment_id).maybeSingle();
+    if (n) end = parisYmd(n.starts_at);
+  }
+  if (toCopy.length) {
+    const { error } = await supabase
+      .from("duo_exercises")
+      .insert(toCopy.map((x, i) => ({ ...x, dog_id: r.dog_id, report_id: r.id, start_date: parisYmd(r.session_date), end_date: end, position: (already?.length ?? 0) + i + 1 })));
+    if (error) return fail("Les devoirs n'ont pas pu être repris.");
+  }
+  await supabase
+    .from("session_reports")
+    .update({ equipment: r.equipment || prev.equipment, place_label: r.place_label || prev.place_label })
+    .eq("id", r.id);
+  revalidatePath(`/admin/comptes-rendus/${r.id}`);
+  return { ok: true, copied: toCopy.length };
+}
+
+/** Publication programmée (« Publier demain à 9 h ») : le client n'est pas notifié en pleine soirée. */
+export async function scheduleReport(reportId: string, at: string | null): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  if (!uuid.safeParse(reportId).success) return fail("Requête invalide.");
+  let iso: string | null = null;
+  if (at) {
+    const m = at.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/);
+    if (!m) return fail("Date invalide.");
+    iso = parisToUtc(m[1], m[2]).toISOString();
+    if (iso <= new Date().toISOString()) return fail("Choisissez une date à venir.");
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.from("session_reports").update({ scheduled_publish_at: iso }).eq("id", reportId).eq("status", "draft");
+  if (error) return fail("Programmation impossible.");
+  revalidatePath(`/admin/comptes-rendus/${reportId}`);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
