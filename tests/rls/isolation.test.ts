@@ -110,9 +110,11 @@ describe("brouillons", () => {
     const { data: j } = await julien.from("session_reports").select("goal");
     expect(j?.some((r) => r.goal === "BROUILLON OSLO")).toBe(false);
   });
-  it("les devoirs d'un brouillon sont invisibles", async () => {
-    const { data } = await camille.from("homework").select("title");
-    expect(data?.map((h) => h.title).sort()).toEqual(["Le rappel du quotidien", "Le regard offert", "Marche en laisse détendue"]);
+  it("les exercices d'un compte rendu en brouillon sont invisibles", async () => {
+    const { data } = await camille.from("duo_exercises").select("title");
+    const titles = data?.map((h) => h.title).sort();
+    expect(titles).toEqual(["Gestion de la sonnette", "Le rappel du quotidien", "Le regard offert", "Marche en laisse détendue"]);
+    expect(titles).not.toContain("Rappel avec distraction");
   });
   it("l'admin voit les brouillons", async () => {
     const { data } = await admin.from("session_reports").select("status").eq("status", "draft");
@@ -133,14 +135,14 @@ describe("écritures", () => {
     const other = await camille.from("duo_objectives").upsert({ dog_id: osloId, three_words: "Piratage" }).select();
     expect(other.error).not.toBeNull();
   });
-  it("le client ne coche pas les devoirs d'un autre duo", async () => {
-    const { data: hw } = await service.from("homework").select("id").eq("dog_id", nalaId).limit(1).single();
-    const res = await julien.from("homework_checks").insert({ homework_id: hw!.id, dog_id: nalaId, day: "2026-01-01" });
+  it("le client ne coche pas les exercices d'un autre duo", async () => {
+    const { data: ex } = await service.from("duo_exercises").select("id").eq("dog_id", nalaId).eq("status", "active").limit(1).single();
+    const res = await julien.from("exercise_logs").insert({ exercise_id: ex!.id, dog_id: nalaId, day: new Date().toISOString().slice(0, 10) });
     expect(res.error).not.toBeNull();
   });
   it("le client ne coche pas un jour futur", async () => {
-    const { data: hw } = await camille.from("homework").select("id").eq("title", "Le rappel du quotidien").single();
-    const res = await camille.from("homework_checks").insert({ homework_id: hw!.id, dog_id: nalaId, day: "2099-01-01" });
+    const { data: ex } = await camille.from("duo_exercises").select("id").eq("title", "Le rappel du quotidien").single();
+    const res = await camille.from("exercise_logs").insert({ exercise_id: ex!.id, dog_id: nalaId, day: "2099-01-01" });
     expect(res.error).not.toBeNull();
   });
   it("un client ne confirme pas le rendez-vous d'un autre", async () => {
@@ -163,6 +165,109 @@ describe("écritures", () => {
   });
 });
 
+describe("Mes exercices", () => {
+  const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+
+  it("le client A ne voit rien des exercices du client B (exercices, coches, échanges, pauses, rappels)", async () => {
+    for (const table of ["duo_exercises", "exercise_logs", "exercise_threads", "exercise_messages", "duo_pauses", "exercise_day_plans"] as const) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (camille.from(table) as any).select("*").eq("dog_id", osloId);
+      expect(data, table).toEqual([]);
+    }
+    const { data: logs } = await camille.from("exercise_logs").select("note");
+    expect(logs?.some((l) => l.note === "NOTE OSLO")).toBe(false);
+    const { data: jEx } = await julien.from("duo_exercises").select("title");
+    expect(jEx?.map((e) => e.title)).toEqual(["Tapis de relaxation"]);
+    const { data: prefs } = await julien.from("reminder_preferences").select("*");
+    expect(prefs).toEqual([]);
+  });
+
+  it("le client ne peut jamais changer un niveau, une consigne ou un statut", async () => {
+    const { data: ex } = await camille.from("duo_exercises").select("id, current_level, instructions").eq("title", "Le rappel du quotidien").single();
+    const { data } = await camille.from("duo_exercises").update({ current_level: 4, instructions: "Piraté", status: "done" }).eq("id", ex!.id).select();
+    expect(data).toEqual([]);
+    const { data: after } = await service.from("duo_exercises").select("current_level, instructions, status").eq("id", ex!.id).single();
+    expect(after).toEqual({ current_level: ex!.current_level, instructions: ex!.instructions, status: "active" });
+    const ins = await camille.from("duo_exercises").insert({ dog_id: nalaId, title: "Exercice pirate" }).select();
+    expect(ins.error).not.toBeNull();
+  });
+
+  it("le client ne modifie pas un modèle et ne voit pas les brouillons", async () => {
+    const { data: draft } = await service.from("exercise_templates").insert({ title: "BROUILLON MODELE RLS", status: "draft" }).select("id").single();
+    // Même rattaché à un de ses exercices, un modèle en brouillon reste invisible.
+    const { data: ex } = await service.from("duo_exercises").insert({ dog_id: nalaId, title: "Test brouillon RLS", template_id: draft!.id }).select("id").single();
+    const { data: seen } = await camille.from("exercise_templates").select("title");
+    expect(seen?.some((t) => t.title === "BROUILLON MODELE RLS")).toBe(false);
+    expect((seen ?? []).length).toBeGreaterThan(0);
+    const { data: upd } = await camille.from("exercise_templates").update({ title: "Piraté" }).neq("id", "00000000-0000-0000-0000-000000000000").select();
+    expect(upd).toEqual([]);
+    const lv = await camille.from("exercise_template_levels").insert({ template_id: draft!.id, name: "Pirate" }).select();
+    expect(lv.error).not.toBeNull();
+    await service.from("duo_exercises").delete().eq("id", ex!.id);
+    await service.from("exercise_templates").delete().eq("id", draft!.id);
+  });
+
+  it("un modèle publié n'est visible que s'il est utilisé par un exercice du client", async () => {
+    const { data } = await julien.from("exercise_templates").select("title");
+    expect(data?.map((t) => t.title)).toEqual(["Tapis de relaxation"]);
+  });
+
+  it("la coche est idempotente (même op rejouée) et le créneau se met à jour", async () => {
+    const { data: ex } = await camille.from("duo_exercises").select("id").eq("title", "Le rappel du quotidien").single();
+    const op = crypto.randomUUID();
+    const day = today();
+    await service.from("exercise_logs").delete().eq("exercise_id", ex!.id).eq("day", day).eq("slot", 2);
+    const a = await camille.rpc("log_exercise", { p_op: op, p_exercise: ex!.id, p_day: day, p_slot: 2, p_source: "check" });
+    const b = await camille.rpc("log_exercise", { p_op: op, p_exercise: ex!.id, p_day: day, p_slot: 2, p_source: "check" });
+    expect(a.error).toBeNull();
+    expect(b.data).toBe(a.data);
+    const c = await camille.rpc("log_exercise", { p_op: crypto.randomUUID(), p_exercise: ex!.id, p_day: day, p_slot: 2, p_source: "guided", p_feeling: "easy" });
+    expect(c.data).toBe(a.data);
+    const { data: rows } = await service.from("exercise_logs").select("id, feeling, source").eq("exercise_id", ex!.id).eq("day", day).eq("slot", 2);
+    expect(rows).toHaveLength(1);
+    expect(rows![0]).toMatchObject({ feeling: "easy", source: "guided" });
+    await service.from("exercise_logs").delete().eq("id", a.data!);
+  });
+
+  it("une coche ne peut pas être déplacée sur un autre exercice ou un autre jour", async () => {
+    const { data: log } = await camille.from("exercise_logs").select("id, day, exercise_id").eq("note", "Le livreur ! Elle est restée sur son tapis, je n'en revenais pas.").single();
+    await camille.from("exercise_logs").update({ day: "2020-01-01", feeling: "mixed" }).eq("id", log!.id);
+    const { data: after } = await service.from("exercise_logs").select("day, feeling").eq("id", log!.id).single();
+    expect(after!.day).toBe(log!.day);
+    expect(after!.feeling).toBe("mixed");
+    await service.from("exercise_logs").update({ feeling: "easy" }).eq("id", log!.id);
+  });
+
+  it("un échange ouvert par le client reste « envoyé » : il ne peut ni le clore ni valider un niveau", async () => {
+    const { data: ex } = await camille.from("duo_exercises").select("id").eq("title", "Le rappel du quotidien").single();
+    const { data: th } = await camille.from("exercise_threads").insert({ exercise_id: ex!.id, dog_id: nalaId, kind: "blocked", status: "closed", decision: "approved", admin_read_at: new Date().toISOString() }).select().single();
+    expect(th).toMatchObject({ status: "open", decision: null, admin_read_at: null });
+    const msg = await camille.from("exercise_messages").insert({ thread_id: th!.id, dog_id: nalaId, author_role: "admin", body: "Je me fais passer pour Amandine" }).select().single();
+    expect(msg.data?.author_role).toBe("client");
+    await camille.from("exercise_threads").update({ status: "closed", decision: "approved" }).eq("id", th!.id);
+    const { data: still } = await service.from("exercise_threads").select("status, decision").eq("id", th!.id).single();
+    expect(still).toEqual({ status: "open", decision: null });
+    const other = await julien.from("exercise_messages").insert({ thread_id: th!.id, dog_id: nalaId, body: "Intrus" });
+    expect(other.error).not.toBeNull();
+    await service.from("exercise_threads").delete().eq("id", th!.id);
+  });
+
+  it("l'historique des changements est réservé à l'admin", async () => {
+    expect((await camille.from("duo_exercise_changes").select("*")).data).toEqual([]);
+    expect(((await admin.from("duo_exercise_changes").select("id")).data ?? []).length).toBeGreaterThan(0);
+  });
+
+  it("le client ne lit pas les vidéos d'un autre duo et ne dépose rien chez lui", async () => {
+    const { data: m } = await service.from("exercise_messages").select("media_path").not("media_path", "is", null).limit(1).single();
+    const ko = await julien.storage.from("media").createSignedUrl(m!.media_path!, 60);
+    expect(ko.error).not.toBeNull();
+    const ok = await camille.storage.from("media").createSignedUrl(m!.media_path!, 60);
+    expect(ok.error).toBeNull();
+    const up = await julien.storage.from("media").upload(`${nalaId}/exercises/intrus.jpg`, new Blob(["x"], { type: "image/jpeg" }));
+    expect(up.error).not.toBeNull();
+  });
+});
+
 describe("storage", () => {
   it("le client lit la photo de son chien, pas celle des autres", async () => {
     const { data: nala } = await service.from("dogs").select("photo_path").eq("id", nalaId).single();
@@ -180,7 +285,7 @@ describe("storage", () => {
 describe("visiteur non connecté", () => {
   it("n'a accès à rien", async () => {
     const c = anon();
-    for (const table of ["clients", "dogs", "session_reports", "private_notes", "testimonials", "settings", "resources"] as const) {
+    for (const table of ["clients", "dogs", "session_reports", "private_notes", "testimonials", "settings", "resources", "duo_exercises", "exercise_logs", "exercise_templates", "exercise_threads"] as const) {
       const { data } = await c.from(table).select("*");
       expect(data ?? [], table).toEqual([]);
     }

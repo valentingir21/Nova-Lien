@@ -13,19 +13,19 @@ test("isolation : un client ne peut pas ouvrir le compte rendu d'un autre", asyn
   await expect(page.locator("body")).not.toContainText("Trois croisements réussis");
 });
 
-test("coche d'un devoir avec l'empreinte, persistée après rechargement", async ({ page }) => {
+test("coche depuis l'accueil (bloc « Mes exercices du moment »), persistée après rechargement", async ({ page }) => {
   await login(page, "camille@demo.novalien.fr");
   await page.goto("/espace");
-  const btn = page.getByRole("button", { name: /« Le rappel du quotidien » pour aujourd'hui/ });
-  const before = await btn.getAttribute("aria-pressed");
-  await btn.click();
-  await expect(btn).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
-  await page.waitForTimeout(1500);
+  const btn = () => page.getByRole("button", { name: /^Le rappel du quotidien, 2 sur 2/ });
+  const before = await btn().getAttribute("aria-pressed");
+  await btn().click();
+  await expect(btn()).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
+  await page.waitForTimeout(2500);
   await page.reload();
-  await expect(page.getByRole("button", { name: /« Le rappel du quotidien » pour aujourd'hui/ })).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
+  await expect(btn()).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
   // Remise en état
-  await page.getByRole("button", { name: /« Le rappel du quotidien » pour aujourd'hui/ }).click();
-  await page.waitForTimeout(1500);
+  await btn().click();
+  await page.waitForTimeout(2500);
 });
 
 test("confirmation d'un rendez-vous par le client", async ({ page }) => {

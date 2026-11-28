@@ -18,6 +18,8 @@ import React from "react";
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import type { Database } from "../src/lib/supabase/database.types";
 import { addDays, parisToUtc, parisYmd } from "../src/lib/domain/dates";
+import { exerciseMilestones, isoWeekday } from "../src/lib/domain/exercises";
+import { EXAMPLE_IDS, seedExampleTemplates } from "./seed-exercises";
 
 export const DEMO_DOMAIN = "demo.novalien.fr";
 export const DEMO_PASSWORD = "NovaLien-demo-2026";
@@ -70,9 +72,17 @@ async function purge() {
   const resPaths = (demoRes ?? []).map((r) => r.storage_path).filter(Boolean) as string[];
   if (resPaths.length) await db.storage.from("resources").remove(resPaths);
 
-  if (clientIds.length) must(await db.from("clients").delete().in("id", clientIds), "clients");
+  if (clientIds.length) {
+    must(await db.from("notification_log").delete().in("recipient", clientIds.map((c) => `client:${c}`)), "journal push");
+    must(await db.from("clients").delete().in("id", clientIds), "clients");
+  }
   must(await db.from("resources").delete().eq("is_demo", true), "resources");
   must(await db.from("templates").delete().eq("is_demo", true), "templates");
+  must(await db.from("exercise_templates").delete().eq("is_demo", true), "modèles d'exercices de démo");
+  if (process.argv.includes("--examples")) {
+    must(await db.from("exercise_templates").delete().in("id", Object.values(EXAMPLE_IDS)), "modèles d'exemple");
+    console.log("Modèles « exemple à adapter » supprimés.");
+  }
   must(await db.from("places").delete().eq("is_demo", true), "places");
   must(await db.from("notification_log").delete().like("recipient", `%@${DEMO_DOMAIN}`), "notification_log");
 
@@ -134,6 +144,199 @@ async function demoPdf(title: string, lines: string[]): Promise<Buffer> {
     ),
   );
   return renderToBuffer(doc);
+}
+
+/** Petite vidéo de démonstration (4 s) fabriquée à partir d'une photo, si ffmpeg est installé. */
+function makeDemoVideo(src: string): Buffer | null {
+  const dir = mkdtempSync(path.join(tmpdir(), "nl-seed-video-"));
+  const out = path.join(dir, "demo.mp4");
+  try {
+    execFileSync(
+      "ffmpeg",
+      ["-y", "-loop", "1", "-i", src, "-t", "4", "-vf", "scale=960:-2,zoompan=z='min(zoom+0.0015,1.2)':d=100:s=960x640,format=yuv420p", "-r", "25", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-movflags", "+faststart", out],
+      { stdio: "ignore" },
+    );
+    return readFileSync(out);
+  } catch {
+    console.warn("ffmpeg indisponible : pas de vidéo de démonstration (les photos suffisent).");
+    return null;
+  }
+}
+
+/** Petit générateur pseudo-aléatoire déterministe (données de démo reproductibles). */
+function rng(seed: number) {
+  let x = seed;
+  return () => {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    return x / 2147483648;
+  };
+}
+
+type LogRow = Database["public"]["Tables"]["exercise_logs"]["Insert"];
+
+/**
+ * Nala : 3 exercices actifs de types différents (2 fois par jour, 3 fois par semaine,
+ * en situation), 3 semaines d'historique avec ressentis, une pause de 2 jours,
+ * un blocage avec réponse d'Amandine, une demande de niveau en attente, une vidéo
+ * envoyée par la cliente, un exercice terminé, des jalons (dont des passages de niveau).
+ */
+async function seedNalaExercises(p: { dogId: string; userId: string; adminId: string; r1: string; r2: string; r3: string; today: string; at: (o: number, hm: string) => string; resRappel: string; resLaisse: string }) {
+  const { dogId, userId, today, at } = p;
+  const d = (o: number) => addDays(today, o);
+  const rand = rng(42);
+  const pause = { start: d(-11), end: d(-10) };
+  const inPause = (day: string) => day >= pause.start && day <= pause.end;
+
+  const rows = must(
+    await db
+      .from("duo_exercises")
+      .insert([
+        {
+          dog_id: dogId, template_id: EXAMPLE_IDS.focus, title: "Le regard offert", category: "Focus", frequency_type: "daily", frequency_target: 3, duration_minutes: 3,
+          current_level: 2, status: "done", start_date: d(-21), end_date: d(-12), closed_at: at(-12, "20:00"),
+          instructions: "Récompensez chaque regard spontané de Nala vers vous, sans l'appeler.", created_at: at(-21, "19:00"),
+        },
+        {
+          dog_id: dogId, template_id: EXAMPLE_IDS.rappel, title: "Le rappel du quotidien", category: "Rappel", frequency_type: "daily", frequency_target: 2, duration_minutes: 5,
+          current_level: 2, status: "active", start_date: d(-21), resource_id: p.resRappel,
+          instructions: "Au jardin pour l'instant. Gardez le fromage pour cet exercice uniquement.", created_at: at(-21, "19:05"),
+        },
+        {
+          dog_id: dogId, template_id: EXAMPLE_IDS.laisse, report_id: p.r1, title: "Marche en laisse détendue", category: "Marche en laisse", frequency_type: "weekly", frequency_target: 3, duration_minutes: 10,
+          current_level: 1, status: "active", start_date: d(-14), resource_id: p.resLaisse,
+          instructions: "Rue des Godrans, le matin avant 9 h, quand il y a peu de monde.", position: 1,
+        },
+        {
+          dog_id: dogId, template_id: EXAMPLE_IDS.sonnette, report_id: p.r2, title: "Gestion de la sonnette", category: "Gestion du stress", frequency_type: "situation", frequency_target: 1,
+          current_level: 1, status: "active", start_date: d(-7),
+          instructions: "Commencez avec la sonnette enregistrée sur votre téléphone, volume bas.", position: 1,
+        },
+        { dog_id: dogId, report_id: p.r3, title: "Rappel avec distraction", instructions: "BROUILLON : à préciser avant publication.", frequency_type: "daily", frequency_target: 1, position: 1, start_date: d(-1) },
+      ], { defaultToNull: false })
+      .select("id, title"),
+    "exercices Nala",
+  );
+  const id = (t: string) => rows.find((r) => r.title === t)!.id;
+  const [regard, rappel, laisse, sonnette] = ["Le regard offert", "Le rappel du quotidien", "Marche en laisse détendue", "Gestion de la sonnette"].map(id);
+  const who = () => (rand() < 0.6 ? "Camille" : rand() < 0.75 ? "Thomas" : "Léo");
+  const logs: LogRow[] = [];
+  const push = (exercise_id: string, day: string, slot: number, extra: Partial<LogRow> = {}) =>
+    logs.push({ exercise_id, dog_id: dogId, day, slot, created_by: userId, created_at: parisToUtc(day, slot === 1 ? "08:30" : "18:45").toISOString(), ...extra });
+
+  // Regard : J-21 à J-12 (terminé), 2 à 3 fois par jour.
+  for (let o = -21; o <= -12; o++) {
+    const day = d(o);
+    if (o === -17 || inPause(day)) continue;
+    const n = o < -18 ? 2 : 3;
+    for (let sl = 1; sl <= n; sl++) push(regard, day, sl, { feeling: sl === 1 ? (o < -18 ? "mixed" : "easy") : null, done_by: sl === 1 ? "Camille" : who() });
+  }
+  // Rappel : 2 fois par jour, de difficile à facile ; pause J-11 / J-10 ; aujourd'hui 1 sur 2.
+  const notesRappel: Record<number, string> = {
+    [-20]: "Le chat est passé au milieu, elle a quand même tourné la tête.",
+    [-16]: "Thomas a réussi trois rappels d'affilée au jardin, elle était ravie.",
+    [-9]: "Premier rappel parfait malgré le voisin dans son jardin !",
+    [-4]: "Elle revient même quand elle renifle la haie.",
+  };
+  for (let o = -21; o <= 0; o++) {
+    const day = d(o);
+    if (inPause(day) || o === -15) continue;
+    const feeling = o < -16 ? "hard" : o < -9 ? "mixed" : "easy";
+    push(rappel, day, 1, { feeling, note: notesRappel[o] ?? null, done_by: o === -16 ? "Thomas" : who(), source: o % 5 === 0 ? "guided" : "check" });
+    if (o < 0 && o !== -18 && o !== -13) push(rappel, day, 2, { feeling: o < -12 ? "mixed" : "easy", done_by: rand() < 0.5 ? "Thomas" : "Camille" });
+  }
+  // Marche en laisse : 3 fois par semaine sur des jours choisis.
+  for (const o of [-13, -12, -8, -6, -4, -2]) {
+    push(laisse, d(o), 1, { feeling: o < -7 ? "mixed" : "easy", source: "walk", done_by: o === -6 ? "Léo" : "Camille", note: o === -2 ? "Toute la rue sans tirer, même devant la boulangerie." : null });
+  }
+  // Sonnette : en situation, plusieurs fois certains jours.
+  const sit: [number, string, string | null][] = [
+    [-6, "hard", "Aboiements pendant une bonne minute avant de pouvoir aller sur le tapis."],
+    [-5, "hard", null],
+    [-3, "mixed", "Elle est allée sur le tapis mais s'est relevée à l'ouverture."],
+    [-2, "mixed", null],
+    [-2, "easy", null],
+    [-1, "easy", "Le livreur ! Elle est restée sur son tapis, je n'en revenais pas."],
+  ];
+  const slotCount: Record<string, number> = {};
+  for (const [o, feeling, note] of sit) {
+    const day = d(o);
+    slotCount[day] = (slotCount[day] ?? 0) + 1;
+    push(sonnette, day, slotCount[day], { feeling, note, source: "situation", done_by: "Camille" });
+  }
+  must(await db.from("exercise_logs").insert(logs, { defaultToNull: false }), "journal Nala");
+
+  // Jours choisis pour la marche : aujourd'hui, J+2, J+4 (la démo montre toujours l'exercice du jour).
+  const wd = isoWeekday(today);
+  must(await db.from("exercise_day_plans").insert({ exercise_id: laisse, dog_id: dogId, weekdays: [wd, ((wd + 1) % 7) + 1, ((wd + 3) % 7) + 1].sort() }), "jours marche");
+
+  // Pause de 2 jours (chienne malade)
+  must(await db.from("duo_pauses").insert({ dog_id: dogId, start_date: pause.start, end_date: pause.end, reason: "Chien malade", created_by: userId, created_at: at(-12, "21:00") }), "pause");
+
+  // Blocage avec réponse d'Amandine (sonnette)
+  const blocked = must(
+    await db.from("exercise_threads").insert({ exercise_id: sonnette, dog_id: dogId, kind: "blocked", status: "answered", admin_read_at: at(-4, "08:10"), client_read_at: at(-4, "12:00"), created_by: userId, created_at: at(-5, "19:30") }).select("id").single(),
+    "blocage",
+  );
+  must(
+    await db.from("exercise_messages").insert([
+      { thread_id: blocked.id, dog_id: dogId, author_role: "client", author_id: userId, body: "Dès que la sonnette retentit, elle file à la porte en aboyant et ne regarde même plus les friandises.", created_at: at(-5, "19:30") },
+      { thread_id: blocked.id, dog_id: dogId, author_role: "admin", author_id: p.adminId, body: "Merci Camille, c'est très clair. On baisse le volume : sonnette enregistrée tout bas, depuis le salon, et vous récompensez dès qu'elle tourne la tête vers le tapis. On en reparle à la séance.", created_at: at(-4, "08:12") },
+    ]),
+    "messages blocage",
+  );
+
+  // Vidéo envoyée par la cliente (« Montrer à Amandine ») sur la marche en laisse
+  const clip = makeDemoVideo(path.join(process.cwd(), "public/puppy-training.jpg"));
+  const clipPath = `${dogId}/exercises/demo-marche.${clip ? "mp4" : "jpg"}`;
+  must(
+    await db.storage.from("media").upload(clipPath, clip ?? resizedPhoto(path.join(process.cwd(), "public/puppy-training.jpg")), { contentType: clip ? "video/mp4" : "image/jpeg", upsert: true }),
+    "vidéo cliente",
+  );
+  const show = must(
+    await db.from("exercise_threads").insert({ exercise_id: laisse, dog_id: dogId, kind: "show", status: "open", created_by: userId, created_at: at(-2, "09:20") }).select("id").single(),
+    "vidéo à montrer",
+  );
+  must(
+    await db.from("exercise_messages").insert({ thread_id: show.id, dog_id: dogId, author_role: "client", author_id: userId, body: "Ce matin dans notre rue : est-ce que je récompense au bon moment ?", media_path: clipPath, media_kind: clip ? "video" : "image", created_at: at(-2, "09:20") }),
+    "message vidéo",
+  );
+
+  // Demande de passage de niveau en attente (marche en laisse)
+  const req = must(
+    await db.from("exercise_threads").insert({ exercise_id: laisse, dog_id: dogId, kind: "level_request", status: "open", created_by: userId, created_at: at(-1, "20:15") }).select("id").single(),
+    "demande de niveau",
+  );
+  must(
+    await db.from("exercise_messages").insert({ thread_id: req.id, dog_id: dogId, author_role: "client", author_id: userId, body: "Elle marche sans tirer sur tout le trajet du matin depuis une semaine. On peut essayer le quartier plus animé ?", created_at: at(-1, "20:15") }),
+    "message demande",
+  );
+
+  // Jalons : passages de niveau validés par Amandine + jalons automatiques
+  must(
+    await db.from("milestones").insert([
+      { dog_id: dogId, exercise_id: regard, day: d(-14), kind: "level", title: "Nouveau niveau : Le regard offert", description: "Niveau 2 : extérieur calme, validé par Amandine." },
+      { dog_id: dogId, exercise_id: rappel, day: d(-7), kind: "level", title: "Nouveau niveau : Le rappel du quotidien", description: "Niveau 2 : au jardin, validé par Amandine." },
+    ]),
+    "jalons de niveau",
+  );
+  const titles = Object.fromEntries(rows.map((r) => [r.id, r.title]));
+  const auto = exerciseMilestones({ logs: logs.map((l) => ({ exercise_id: l.exercise_id, day: l.day, slot: l.slot ?? 1, feeling: l.feeling ?? null, created_at: l.created_at ?? undefined })), titles, pauses: [{ start_date: pause.start, end_date: pause.end }] });
+  must(
+    await db.from("milestones").upsert(
+      auto.map((m) => ({ dog_id: dogId, day: m.day, title: m.title, description: m.description, kind: "auto", auto_key: m.key, exercise_id: m.exerciseId ?? null })),
+      { onConflict: "dog_id,auto_key", ignoreDuplicates: true },
+    ),
+    "jalons automatiques",
+  );
+
+  // Historique des changements (niveau du rappel validé à la séance 2)
+  must(
+    await db.from("duo_exercise_changes").insert([
+      { exercise_id: rappel, dog_id: dogId, field: "current_level", old_value: 1, new_value: 2, actor: p.adminId, created_at: at(-7, "11:40") },
+      { exercise_id: regard, dog_id: dogId, field: "status", old_value: "active", new_value: "done", actor: p.adminId, created_at: at(-12, "20:00") },
+    ]),
+    "historique exercices",
+  );
 }
 
 async function seed() {
@@ -242,13 +445,29 @@ async function seed() {
   }
   const [resRappel, resWhy, resLaisse] = resources;
 
-  // Modèles ------------------------------------------------------------------
+  // Médias de démonstration (vidéo générée à partir d'une photo, et photo) ---
+  const demoImg = resizedPhoto(path.join(process.cwd(), "public/puppy-training.jpg"));
+  must(await db.storage.from("resources").upload("demo/demo-rappel.jpg", demoImg, { contentType: "image/jpeg", upsert: true }), "photo démo");
+  const demoVideo = makeDemoVideo(path.join(process.cwd(), "public/puppy-training.jpg"));
+  const mediaRes = must(
+    await db
+      .from("resources")
+      .insert([
+        { title: "Photo : la bonne distance pour le rappel", category: "Rappel", kind: "image", storage_path: "demo/demo-rappel.jpg", visibility: "selected", is_demo: true },
+        ...(demoVideo ? [{ title: "Vidéo : le rappel en 4 secondes (démonstration)", category: "Rappel", kind: "video", storage_path: "demo/demo-rappel.mp4", visibility: "selected", is_demo: true }] : []),
+      ])
+      .select("id, kind"),
+    "médias démo",
+  );
+  if (demoVideo) must(await db.storage.from("resources").upload("demo/demo-rappel.mp4", demoVideo, { contentType: "video/mp4", upsert: true }), "vidéo démo");
+  await seedExampleTemplates(db, {
+    rappel: [...mediaRes.filter((m) => m.kind === "video").map((m) => m.id), ...mediaRes.filter((m) => m.kind === "image").map((m) => m.id), resRappel.id],
+    laisse: [resLaisse.id],
+  });
+
+  // Phrases types ------------------------------------------------------------
   must(
     await db.from("templates").insert([
-      { kind: "exercise", title: "Le rappel du quotidien", body: "Rappels joyeux à la maison puis au jardin, 5 répétitions maximum.", resource_id: resRappel.id, level: "Niveau 1 : maison", frequency: "2 fois par jour", duration: "5 minutes", position: 1, is_demo: true },
-      { kind: "exercise", title: "Marche en laisse détendue", body: "S'arrêter dès que la laisse se tend, repartir quand elle se détend.", resource_id: resLaisse.id, level: "Niveau 1 : rue calme", frequency: "À chaque balade", duration: "10 minutes", position: 2, is_demo: true },
-      { kind: "exercise", title: "Le regard offert", body: "Récompenser chaque regard spontané vers vous.", level: "Niveau 1", frequency: "3 fois par jour", duration: "3 minutes", position: 3, is_demo: true },
-      { kind: "exercise", title: "Tapis de calme", body: "Associer le tapis à la détente : friandises posées calmement, sans consigne.", level: "Niveau 1", frequency: "1 fois par jour", duration: "10 minutes", position: 4, is_demo: true },
       { kind: "phrase", section: "wins", title: "Bonne gestion de la frustration", body: "Votre chien a su patienter avant de recevoir sa récompense : une vraie progression dans la gestion de sa frustration.", position: 1, is_demo: true },
       { kind: "phrase", section: "vigilance", title: "Éviter les rencontres frontales", body: "Pour l'instant, évitez les rencontres frontales avec d'autres chiens en laisse : privilégiez les courbes et la distance.", position: 1, is_demo: true },
       { kind: "phrase", section: "observations", title: "Stress en début de séance", body: "Signaux d'apaisement fréquents en début de séance (léchage de babines, bâillements), qui diminuent après dix minutes.", position: 1, is_demo: true },
@@ -276,7 +495,7 @@ async function seed() {
         discovery_source: "Instagram",
         previous_educator: "Non",
         recent_changes: "Déménagement il y a six mois.",
-        bilan_date: addDays(today, -21),
+        bilan_date: addDays(today, -22),
         invited_at: at(-20, "18:00"),
         activated_at: at(-19, "20:30"),
         is_demo: true,
@@ -355,6 +574,7 @@ async function seed() {
           other: "",
         },
         vet_check_needed: false,
+        household_members: ["Camille", "Thomas", "Léo"],
       })
       .select()
       .single(),
@@ -550,27 +770,7 @@ async function seed() {
     "notes privées séance",
   );
 
-  const hw = must(
-    await db
-      .from("homework")
-      .insert([
-        { report_id: r1.id, dog_id: nala.id, title: "Le regard offert", description: "Récompensez chaque regard spontané de Nala vers vous.", level: "Niveau 1 : maison", frequency: "3 fois par jour", duration: "3 minutes", start_date: addDays(today, -14), end_date: addDays(today, -8), position: 1 },
-        { report_id: r2.id, dog_id: nala.id, title: "Le rappel du quotidien", description: "Rappels joyeux au jardin, puis en longe dans la rue calme.", resource_id: resRappel.id, level: "Niveau 2 : jardin", frequency: "2 fois par jour", duration: "5 minutes", start_date: addDays(today, -6), end_date: addDays(today, 5), position: 1 },
-        { report_id: r2.id, dog_id: nala.id, title: "Marche en laisse détendue", description: "Arrêt dès que la laisse se tend, on repart quand elle se détend.", resource_id: resLaisse.id, level: "Niveau 1 : rue calme", frequency: "À chaque balade", duration: "10 minutes", start_date: addDays(today, -6), end_date: addDays(today, 5), position: 2 },
-        { report_id: r3.id, dog_id: nala.id, title: "Rappel avec distraction", description: "Brouillon : à préciser.", position: 1 },
-      ], { defaultToNull: false })
-      .select()
-      .order("position"),
-    "devoirs",
-  );
-  const hwRegard = hw.find((h) => h.title === "Le regard offert")!;
-  const hwRappel = hw.find((h) => h.title === "Le rappel du quotidien")!;
-  const hwLaisse = hw.find((h) => h.title === "Marche en laisse détendue")!;
-  const checks: Database["public"]["Tables"]["homework_checks"]["Insert"][] = [];
-  for (let i = -14; i <= -8; i++) if (i !== -11) checks.push({ homework_id: hwRegard.id, dog_id: nala.id, day: addDays(today, i), checked_by: camilleUser.id });
-  for (let i = -6; i <= -1; i++) checks.push({ homework_id: hwRappel.id, dog_id: nala.id, day: addDays(today, i), checked_by: camilleUser.id });
-  for (const i of [-5, -3, -2, -1]) checks.push({ homework_id: hwLaisse.id, dog_id: nala.id, day: addDays(today, i), checked_by: camilleUser.id });
-  must(await db.from("homework_checks").insert(checks), "coches");
+  await seedNalaExercises({ dogId: nala.id, userId: camilleUser.id, adminId: adminUser.id, r1: r1.id, r2: r2.id, r3: r3.id, today, at, resRappel: resRappel.id, resLaisse: resLaisse.id });
 
   must(
     await db.from("client_feedback").insert({
@@ -592,7 +792,6 @@ async function seed() {
     await db.from("milestones").insert([
       { dog_id: nala.id, report_id: r1.id, day: addDays(today, -14), title: "Premier regard offert spontanément", kind: "win" },
       { dog_id: nala.id, report_id: r2.id, day: addDays(today, -7), title: "Trois croisements sereins au parc", description: "À 15 mètres, sans aboiement.", kind: "win" },
-      { dog_id: nala.id, day: addDays(today, -14), title: "Premier exercice coché", description: "Le début d'une belle routine.", kind: "auto", auto_key: "first_check" },
     ], { defaultToNull: false }),
     "jalons",
   );
@@ -659,13 +858,23 @@ async function seed() {
       .order("starts_at"),
     "rdv Oslo",
   );
-  must(
+  const osloReports = must(
     await db.from("session_reports").insert([
       { dog_id: oslo.id, appointment_id: b1.id, session_number: 1, session_total: 3, session_date: b1.starts_at, goal: "Apprendre la propreté et le calme à la maison.", wins: "Oslo s'est posé seul sur son tapis.", status: "published", published_at: at(-2, "18:00") },
       { dog_id: oslo.id, session_number: 2, session_total: 3, session_date: at(-1, "14:00"), goal: "BROUILLON OSLO", status: "draft" },
-    ], { defaultToNull: false }),
+    ], { defaultToNull: false }).select("id, status"),
     "CR Oslo",
   );
+  const osloPub = osloReports.find((r) => r.status === "published")!;
+  const osloEx = must(
+    await db
+      .from("duo_exercises")
+      .insert({ dog_id: oslo.id, report_id: osloPub.id, template_id: EXAMPLE_IDS.tapis, title: "Tapis de relaxation", category: "Calme", frequency_type: "daily", frequency_target: 1, duration_minutes: 10, current_level: 1, instructions: "EXERCICE OSLO : jamais visible par un autre client.", start_date: addDays(today, -3) })
+      .select("id")
+      .single(),
+    "exercice Oslo",
+  );
+  must(await db.from("exercise_logs").insert({ exercise_id: osloEx.id, dog_id: oslo.id, day: addDays(today, -2), slot: 1, feeling: "easy", note: "NOTE OSLO", created_by: julienUser.id }), "coche Oslo");
 
   console.log("\nDonnées de démo créées.");
   console.log(`  Admin   : admin-demo@${DEMO_DOMAIN}`);
