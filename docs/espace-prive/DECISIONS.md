@@ -68,3 +68,66 @@ Chaque choix non dicté par le cahier des charges, avec sa justification.
 - **Demande de suppression** côté client : envoie une notification à Amandine (la suppression reste une action admin, doublement confirmée).
 - **PWA** : manifest, icônes recadrées depuis le logo, service worker minimal qui ne met **aucune donnée privée** en cache (seulement la page hors ligne).
 - **Ajout rapide** : les duos ayant un rendez-vous aujourd'hui sont proposés en premier ; « séance du jour » = compte rendu daté d'aujourd'hui.
+
+## Rubrique « Mes exercices » (mission du 28 novembre 2026)
+### Modèle de données
+- **Migration `20261128100000_exercises.sql`**, appliquée sur le projet lié. `homework` et `homework_checks` sont remplacées par `duo_exercises` et `exercise_logs` en **conservant les identifiants** : aucune perte (4 devoirs et 16 coches repris, vérifiés). Les anciens modèles « exercice » de `templates` deviennent des `exercise_templates` publiés ; `templates` ne garde que les phrases types. La fréquence en texte libre (« 2 fois par jour ») est convertie en type + nombre, le libellé d'origine est conservé (`frequency_label`).
+- **Instances liées au modèle, sans copie** : les étapes, niveaux et médias d'un exercice viennent de son modèle. Modifier un modèle met à jour tous les duos qui l'utilisent (un bandeau le rappelle dans l'éditeur). Ce qui est propre au duo (consigne, niveau courant, fréquence, durée, date de fin, statut) est sur `duo_exercises`.
+- **Médias réutilisables** : ils restent dans `resources` (PDF, vidéo, photo, lien YouTube ou Vimeo) et sont rattachés aux modèles par `exercise_template_media`. Un même média sert à plusieurs exercices, et la page Ressources reste l'unique endroit où l'on dépose des fichiers.
+- **Niveau** : `current_level` = position dans l'échelle du modèle. Les exercices sans modèle (exercice libre, anciens devoirs) gardent un niveau en texte libre (`level_label`).
+- **Visibilité** : un exercice est visible du client si son duo est le sien ET (pas de compte rendu d'origine OU compte rendu publié). Un exercice ajouté à un brouillon n'apparaît donc qu'à la publication ; un exercice assigné depuis le dossier apparaît tout de suite.
+- **Modèles côté client** : lisibles uniquement s'ils sont **publiés** ET utilisés par un exercice visible du client (fonction `private.template_visible`). Un modèle repassé en brouillon fait disparaître étapes et niveaux chez les duos concernés (leurs coches restent).
+- **Remplacement** : à la publication d'un compte rendu, un exercice actif plus ancien du même modèle (ou du même titre pour un exercice libre) est clôturé automatiquement, avec tout son historique. Il apparaît dans « Exercices terminés ».
+- **Historique des changements** : un trigger écrit `duo_exercise_changes` (niveau, fréquence, durée, statut, consigne, date de fin). Lecture admin uniquement, en plus de l'audit général.
+- **Jours choisis** (« X fois par semaine ») dans une table à part, `exercise_day_plans`, écrite par le client : il ne touche jamais à `duo_exercises`.
+- **Membres du foyer** (« Fait par ») : colonne `dogs.household_members`, saisie par Amandine dans l'onglet Exercices du dossier (prénoms séparés par des virgules). Le client ne peut pas modifier la fiche du duo.
+
+### Règles de la checklist
+- **X fois par jour** : N créneaux (« 1 sur 2 »). **À chaque balade** : N balades (1 par défaut, « Fait lors de la balade »).
+- **X fois par semaine** : un créneau par jour. Il ne compte dans l'anneau du jour que si ce jour fait partie des jours choisis. Sans jours choisis, il est proposé « à placer quand vous voulez » sans peser sur l'anneau. Une fois l'objectif de la semaine atteint, il n'est plus proposé.
+- **En situation** : jamais dans la checklist, section « À appliquer quand la situation se présente », compteur (cette semaine, au total) et ressenti.
+- Un exercice dont tous les créneaux sont faits se replie avec une coche, après ceux qui restent à faire. Quand tout est fait : empreinte, halo, phrase d'encouragement (14 phrases, deux jours consécutifs ne se répètent jamais).
+- Les coches sont possibles aujourd'hui et sur les 30 derniers jours (RLS), jamais dans le futur. Un exercice en pause (par Amandine) ou terminé ne se coche plus.
+
+### Séries, pauses, jalons, bilan
+- **Pause** : déclarée par le client pour tout le duo (dates, motif facultatif, 90 jours maximum, début au plus tôt 7 jours en arrière). Les jours de pause sont **neutres** : ils ne cassent pas la série et ne la rallongent pas. Pas de rappel ni de pastille ces jours-là. Amandine les voit dans le dossier et dans « Depuis la dernière séance ».
+- **Jalons automatiques** (dédoublonnés par `auto_key`) : premier exercice coché, première semaine complète (7 jours pratiqués d'affilée, pauses neutres), 10 jours pratiqués sur un exercice, premier « Facile » après au moins un « Difficile » sur un exercice. **Passage de niveau** : jalon de type `level`, créé uniquement quand Amandine valide un niveau supérieur, mis en avant (fond vert) dans la fiche et la frise.
+- **Bilan** affiché le dimanche (semaine en cours) et le lundi (semaine passée) : moments, exercices pratiqués, nouveaux niveaux.
+
+### Hors connexion
+- File d'attente locale (IndexedDB, repli localStorage) : chaque action porte un identifiant unique (`op_id`, contrainte unique en base). Rejouée, elle ne crée jamais de doublon. Une coche puis une décoche faites hors ligne s'annulent localement. Un ressenti ajouté après coup complète la coche en attente. Une action **en cours d'envoi** n'est jamais modifiée : le ressenti part juste après (bug trouvé par l'e2e et corrigé).
+- La RPC `log_exercise` (SECURITY INVOKER, donc RLS appliquée) fait un upsert sur (exercice, jour, créneau). Pour « en situation », le serveur attribue le créneau suivant.
+- Synchronisation au retour du réseau, au retour sur l'onglet, et toutes les 4 s tant qu'il reste des actions. Indicateur discret « En attente de synchronisation (n) ».
+- Le mode « Je m'entraîne » s'ouvre **par-dessus** la page déjà chargée (et non sur une nouvelle page), pour fonctionner sans réseau. La route `/espace/exercices/[id]/entrainement` existe aussi, pour les liens directs.
+- Limite assumée : le service worker ne met toujours **aucune donnée privée en cache** (décision de la phase 6). La page doit avoir été ouverte avant de perdre le réseau, ce qui correspond à l'usage réel (on ouvre l'appli à la maison, puis on part en balade). Les photos et vidéos demandent du réseau.
+
+### Échanges avec Amandine
+- Trois types : « Ça bloque » (la fiche « Pourquoi ça ne fonctionne pas ? » s'affiche d'abord), « Montrer à Amandine » (vidéo obligatoire), « Je pense qu'on est prêts pour le niveau suivant » (une seule demande ouverte à la fois).
+- Statut côté client : Envoyé, Lu par Amandine, Réponse d'Amandine, Niveau validé, « On consolide encore un peu ». Les garde-fous en base empêchent le client de clore un échange, de valider un niveau ou de se faire passer pour Amandine.
+- Ouvrir l'onglet Exercices du dossier marque les échanges comme lus.
+- Délai affiché : « Amandine vous répond généralement sous 48 h. Ce n'est pas une messagerie en temps réel. » (modifiable dans Réglages).
+
+### Notifications
+- **Cron toutes les 15 minutes** (`*/15 * * * *`) : le plan Pro de Vercel autorise jusqu'à une exécution par minute, avec une précision à la minute (documentation Vercel vérifiée le 28/11/2026). Les heures de rappel sont donc proposées par quart d'heure, de 7 h à 22 h. Le créneau précédent est aussi traité, pour rattraper un passage manqué. Au plus **un rappel par client et par jour**, jamais en pause, jamais quand tout est fait.
+- **Push web** : clés VAPID (variables d'environnement), bibliothèque `web-push`. L'abonnement est enregistré par appareil (un appareil passé d'un compte à l'autre est réattribué). Les abonnements refusés (404/410) ou en échec 5 fois de suite sont supprimés. Le contenu ne porte que le nom du chien et le titre des exercices. Sans clés VAPID : `skipped`, journalisé comme les e-mails.
+- **iPhone** : les notifications web n'existent qu'à partir d'iOS 16.4, et seulement pour l'appli ajoutée à l'écran d'accueil. L'écran « Mon compte » le détecte et explique la marche à suivre.
+- **Amandine** : un récapitulatif quotidien à l'heure choisie (19 h par défaut), envoyé seulement s'il y a quelque chose à dire, plus un e-mail immédiat pour un blocage. Jamais d'e-mail par coche. Les deux se règlent dans Réglages > Mes exercices.
+
+### Interface
+- Navigation client : « Mes exercices » juste après Accueil. Sur mobile, onglet central mis en valeur (Accueil, Séances, **Exercices**, Rendez-vous, Plus). « Mon duo » passe dans « Plus ». Les libellés des onglets sont raccourcis (« Exercices », « Séances ») et ne passent plus à la ligne. Pastille verte sans chiffre quand il reste quelque chose à faire aujourd'hui.
+- Compte rendu : « La prochaine étape » est en lecture seule (titre, consigne, niveau, fréquence, durée, liens), avec le bouton « Les faire dans Mes exercices ». Plus aucune case.
+- Accueil : coche du jour directement, lien « Tout voir », légende « x jours sur y cette semaine » (jours écoulés, pauses déduites), un seul appel au retour de séance (la mention en double dans la carte « Dernier compte rendu » est retirée).
+- Ressentis illustrés par la météo (soleil, éclaircie, pluie) plutôt que par des visages : plus sobre, jamais enfantin.
+- Minuteur : reste actif d'une étape à l'autre et vibre à la fin. Wake Lock demandé à l'ouverture du mode guidé et redemandé au retour sur l'onglet ; dégradation silencieuse sinon.
+- Éditeur de modèles : formulaire en sauvegarde automatique à gauche, aperçu « téléphone » à droite (bouton « Actualiser l'aperçu », l'autosave ne recharge pas la page), duplication, suppression, recherche et filtres dans la bibliothèque.
+- « Depuis la dernière séance » : période entre la séance précédente et celle du compte rendu (14 jours s'il n'y en a pas). Le résumé est calculé côté serveur et ajouté à la fin de la section choisie, puis reste modifiable.
+
+### Exemples et démo
+- **5 modèles « exemple à adapter »** (rappel, marche en laisse détendue, regard offert, tapis de relaxation, gestion de la sonnette), avec identifiants fixes. Ils **ne sont pas supprimés** par `npm run seed:purge` (ils servent à Amandine). `npm run seed:purge -- --examples` les supprime aussi. Un exemple déjà présent n'est jamais écrasé par un nouveau seed.
+- Seed de Nala : rappel 2 fois par jour (assigné depuis le dossier, 3 semaines d'historique, ressentis de « difficile » à « facile »), marche en laisse 3 fois par semaine (jours choisis), sonnette « en situation », regard offert terminé, pause de 2 jours, blocage avec réponse, vidéo envoyée (générée avec ffmpeg à partir d'une photo du site), demande de niveau en attente, 9 jalons. Oslo : un exercice « piège » pour les tests d'isolation.
+
+### Corrections annexes
+- **Débordements mobiles dans l'admin** (préexistants, révélés par les tests e2e) : tableau de bord, réglages et éditeur de compte rendu étaient plus larges que l'écran à 412 px, ce qui faisait dézoomer la page. Toutes les grilles `1fr` de l'espace privé passent en `minmax(0, 1fr)`, et les enfants des grilles déclarées en ligne peuvent rétrécir.
+- La colonne latérale de l'éditeur de compte rendu n'est plus collante sur mobile.
+- L'espace privé n'utilise plus le défilement doux du site public (`scroll-behavior` hérité de `globals.css`).
+- Onglets admin raccourcis sur mobile (Accueil, Dossiers, Ajout, Agenda).

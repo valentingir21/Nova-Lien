@@ -1,5 +1,7 @@
 # RAPPORT DE FIN DE MISSION : NOVA LIEN
 
+> **Mise à jour du 28 novembre 2026** : la rubrique « Mes exercices » remplace les devoirs cochés dans les comptes rendus. Tout est détaillé dans [`RAPPORT_EXERCICES.md`](RAPPORT_EXERCICES.md). Les points ci-dessous qui ont changé sont annotés.
+
 > **Hébergement des données** : le projet Supabase « NovaLien » est bien en **région UE (eu-west-1, Irlande)**. Rien à signaler.
 
 ---
@@ -128,7 +130,7 @@ Les deux branches sont poussées sur `origin` : Vercel a dû générer une previ
   - calendrier du mois et liste.
 - **Mes séances** :
   - carnet sur papier crème, sections à icônes fines ;
-  - **devoirs à cocher jour par jour** ;
+  - devoirs en lecture seule, avec le bouton « Les faire dans Mes exercices » (les coches ont rejoint la rubrique « Mes exercices », voir `RAPPORT_EXERCICES.md`) ;
   - fiches liées ;
   - **Mon retour** (curseur 1 à 10, textes, photos et vidéos depuis le téléphone, envoi à Amandine) ;
   - PDF.
@@ -170,9 +172,9 @@ Les deux branches sont poussées sur `origin` : Vercel a dû générer une previ
 | `npm run build` | OK (pages publiques toujours statiques) |
 | `npx tsc --noEmit` | OK |
 | `npm run lint` | 0 erreur (1 avertissement préexistant dans `ContactForm`) |
-| `npm test` | 19 tests unitaires : numéros de séance, forfaits, séries, jalons, fuseau Paris, .ics, montants |
-| `npm run test:rls` | 19 tests d'isolation sur le vrai projet |
-| `npm run test:e2e` | 6 parcours sur mobile : isolation, coche, confirmation, retour client, publication, invitation + première connexion |
+| `npm test` | 46 tests unitaires : numéros de séance, forfaits, séries (avec pauses), jalons, checklist du jour, file hors ligne, fuseau Paris, .ics, montants |
+| `npm run test:rls` | 28 tests d'isolation sur le vrai projet (dont 9 pour « Mes exercices ») |
+| `npm run test:e2e` | 13 parcours sur mobile : isolation, coche, confirmation, retour client, publication, invitation + première connexion, et 7 parcours « Mes exercices » |
 
 Ces 6 parcours e2e passent. Ils ont d'ailleurs révélé et fait corriger un bug : l'étape « notifications » de la première connexion était sautée.
 
@@ -226,7 +228,7 @@ Les noms ont changé : les anciennes `NEXT_PUBLIC_SUPABASE_ANON_KEY` et `SUPABAS
 ### f. Avant la vraie mise en service
 1. `npm run seed:purge` : supprime **toutes** les données de démo (clients, chiens, fichiers, comptes `@demo.novalien.fr`, ressources et modèles de démo).
    - Le lieu « Terrain clos chez Valérie » de la démo est aussi supprimé : recréez-le dans Admin > Lieux.
-2. Le cron : rien à faire, `vercel.json` le déclare (une exécution par jour, compatible Hobby). Vérifiez dans Vercel > Settings > Cron Jobs après le déploiement.
+2. Les crons : rien à faire, `vercel.json` les déclare (rappels J-2 une fois par jour, et « Mes exercices » toutes les 15 minutes, ce qui demande le plan **Pro**). Vérifiez dans Vercel > Settings > Cron Jobs après le déploiement.
 3. Région des fonctions : `cdg1` (Paris) est déclarée dans `vercel.json`. Le plan Hobby autorise une région au choix : rien d'autre à faire.
 
 ### g. Merger proprement dans `main`
@@ -285,15 +287,12 @@ Pour l'espace privé :
 - **Inscription libre** : le réglage `allow_self_signup` existe (Admin > Réglages) et l'inscription Supabase est fermée. Le parcours d'inscription autonome (page et création automatique du dossier) **n'est pas développé** : à faire le jour où ce sera ouvert, sans refonte du schéma.
 - **SMS** : canal prévu dans `sendNotification` et dans les préférences (grisé). Il reste à brancher un fournisseur (Brevo, Twilio…).
 - **Vidéos** : 50 Mo maximum par fichier (plan gratuit Supabase). Au-delà, utiliser un lien YouTube non répertorié ou Vimeo, ce qui est déjà prévu dans l'interface. Passer à Supabase Pro relèverait la limite.
-- **Coche hors connexion** : les champs texte se renvoient automatiquement au retour du réseau. Les coches d'empreinte, elles, affichent une erreur et doivent être refaites.
+- **Coche hors connexion** : résolu. Les coches et ressentis de « Mes exercices » sont mis en file d'attente et synchronisés au retour du réseau.
 - **Date et heure d'un rendez-vous existant** : modifiables via une action serveur déjà écrite (`updateAppointmentWhen`), mais l'interface admin propose seulement de recréer le rendez-vous. Petit ajout d'interface à prévoir (glisser-déposer dans le calendrier, par exemple).
 - **PDF** : le pied de page n'apparaît pas encore à l'extraction de texte (rendu à vérifier).
 - **Performances RLS** : l'advisor Supabase signale des « multiple permissive policies » (admin + client sur la même table). Sans effet à cette échelle. À fusionner si le nombre de dossiers explose.
 - **Idées** :
   - paiement en ligne (Stripe ou SumUp) depuis « Mon forfait » ;
-  - notifications push PWA ;
-  - messagerie courte entre séances ;
-  - rappel quotidien de la coche ;
   - statistiques de progression pour Amandine ;
   - signature électronique des conditions.
 

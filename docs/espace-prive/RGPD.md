@@ -39,6 +39,18 @@ Statut : micro-entreprise, pas de DPO obligatoire. Dernière mise à jour : nove
 | Données publiées | Prénom (ou signature choisie), nom du chien, texte |
 | Conservation | Jusqu'au retrait demandé par le client ou par Amandine |
 
+## Traitement 4 : « Mes exercices » (suivi entre les séances)
+| Élément | Contenu |
+|---|---|
+| Finalités | Aider le client à s'entraîner entre deux séances ; permettre à Amandine de suivre l'assiduité, les ressentis et les blocages ; rappels d'entraînement |
+| Bases légales | Exécution du contrat (exercices, coches, échanges) ; consentement (rappels par notification ou e-mail, choisis et coupables à tout moment dans « Mon compte ») |
+| Données | Coches datées (jour, créneau), ressenti (facile, mitigé, difficile), notes libres, prénom de la personne qui a fait l'exercice (« Fait par », saisi par Amandine dans la fiche du duo), photos et vidéos envoyées, messages, demandes de niveau, pauses (dates et motif facultatif, par exemple « chien malade »), jours choisis, heure et jours de rappel, abonnement push (adresse technique du service de notification, clés de chiffrement, navigateur) |
+| Minimisation | Le contenu d'une notification push ne contient que le nom du chien et le titre des exercices. Aucune géolocalisation : les photos sont réencodées dans le navigateur (EXIF supprimé) ; les vidéos ne sont pas réencodées (voir le rapport) |
+| Destinataires | Amandine ; le client pour son propre duo ; services push (Apple, Google, Mozilla) pour l'acheminement chiffré, uniquement si le client active les notifications |
+| Conservation | Comme le dossier (traitement 2). Un abonnement push est supprimé dès qu'il est refusé par le service (appareil désabonné) ou à la demande du client (« Couper sur cet appareil ») |
+| Droits | Inclus dans l'export (`exercises`, `exercise_logs`, `exercise_threads`, `exercise_messages`, `pauses`, `reminder_preferences`) ; suppression en cascade avec le dossier |
+| Sécurité | RLS sur les 13 nouvelles tables (tests automatisés) ; le client ne peut ni modifier un niveau, ni une consigne, ni un modèle ; les médias vont dans `media/{duo}/exercises/`, bucket privé, URLs signées |
+
 ## Procédures
 - **Demande d'accès** : Admin > dossier > « Export » (JSON complet, notes privées incluses) ; réponse sous un mois.
 - **Demande d'effacement** : Admin > dossier > zone « Supprimer définitivement le dossier » (nom à retaper). Supprime la base (cascade), les fichiers du Storage et le compte de connexion.
