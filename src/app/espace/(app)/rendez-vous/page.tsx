@@ -1,21 +1,22 @@
 import Link from "next/link";
-import { Backpack, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Clock, Download, Info, MapPin, Navigation } from "lucide-react";
+import { Backpack, CalendarDays, ChevronLeft, ChevronRight, Clock, Info, MapPin, Navigation } from "lucide-react";
 import { getEspaceContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, fmtHour, fmtLong, parisYmd, startOfWeek } from "@/lib/domain/dates";
 import { numberSessions } from "@/lib/domain/progress";
-import { googleCalendarUrl } from "@/lib/domain/ics";
+import { googleCalendarUrl, outlookUrl } from "@/lib/domain/ics";
 import { APPOINTMENT_STATUS, APPOINTMENT_TYPES, EQUIPMENT, labelOf, STATUS_TONE } from "@/lib/schemas/options";
 import { Badge, ButtonLink, Card, Collapsible, EmptyState, PageHeader } from "@/components/private/ui";
 import { ConfirmButton } from "@/components/private/espace/ConfirmButton";
+import { AddToCalendar, CantCome } from "@/components/private/espace/AgendaActions";
 import s from "@/components/private/espace/pages.module.css";
 
-export const metadata = { title: "Rendez-vous" };
+export const metadata = { title: "Agenda" };
 
 const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
 
 export default async function RendezVousPage({ searchParams }: { searchParams: Promise<{ mois?: string }> }) {
-  const [{ mois }, { duo, readOnly }] = await Promise.all([searchParams, getEspaceContext()]);
+  const [{ mois }, { duo, readOnly, client }] = await Promise.all([searchParams, getEspaceContext()]);
   const supabase = await createClient();
   const [{ data: appts }, { data: packages }, { data: settings }] = await Promise.all([
     supabase
@@ -26,6 +27,8 @@ export default async function RendezVousPage({ searchParams }: { searchParams: P
     supabase.from("packages").select("id, sessions_count").eq("dog_id", duo.id),
     supabase.from("settings").select("cancellation_policy").eq("id", 1).maybeSingle(),
   ]);
+  const { data: requests } = await supabase.from("client_requests").select("appointment_id, status, outcome").eq("client_id", client.id).eq("kind", "cancellation");
+  const pendingCancel = new Set((requests ?? []).filter((r) => r.status === "new").map((r) => r.appointment_id));
   const list = appts ?? [];
   const nowIso = new Date().toISOString();
   const upcoming = list.filter((a) => a.starts_at >= nowIso && ["to_confirm", "confirmed"].includes(a.status));
@@ -51,7 +54,7 @@ export default async function RendezVousPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader eyebrow="Organisation" title="Rendez-vous" lead={`Les séances de ${duo.name}, passées et à venir.`} />
+      <PageHeader eyebrow="Organisation" title="Agenda" lead={`Les séances de ${duo.name}, passées et à venir.`} />
 
       {next ? (
         <Card tone="cream" pad="lg">
@@ -96,29 +99,36 @@ export default async function RendezVousPage({ searchParams }: { searchParams: P
                 )}
               </div>
               <div className={s.apptActions}>
-                {next.status === "to_confirm" && <ConfirmButton appointmentId={next.id} readOnly={readOnly} />}
+                {next.status === "to_confirm" && !pendingCancel.has(next.id) && <ConfirmButton appointmentId={next.id} readOnly={readOnly} />}
                 {next.gps_url && (
                   <ButtonLink href={next.gps_url} variant="secondary" target="_blank" rel="noopener noreferrer">
                     <Navigation size={16} strokeWidth={1.6} /> Itinéraire
                   </ButtonLink>
                 )}
-                <ButtonLink href={`/api/espace/ics/${next.id}`} variant="secondary" download="">
-                  <Download size={16} strokeWidth={1.6} /> Ajouter à mon agenda
-                </ButtonLink>
-                <ButtonLink
-                  href={googleCalendarUrl({
+                <AddToCalendar
+                  icsUrl={`/api/espace/ics/${next.id}`}
+                  googleUrl={googleCalendarUrl({
                     uid: next.id,
                     start: new Date(next.starts_at),
                     durationMin: next.duration_min,
                     title: `NOVA LIEN : séance avec ${duo.name}`,
                     location: [next.place_label, next.place_address].filter(Boolean).join(", "),
                   })}
-                  variant="ghost"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <CalendarPlus size={16} strokeWidth={1.6} /> Google Agenda
-                </ButtonLink>
+                  outlookUrl={outlookUrl({
+                    start: new Date(next.starts_at),
+                    durationMin: next.duration_min,
+                    title: `NOVA LIEN : séance avec ${duo.name}`,
+                    location: [next.place_label, next.place_address].filter(Boolean).join(", "),
+                  })}
+                />
+                <CantCome
+                  appointmentId={next.id}
+                  dogId={duo.id}
+                  when={`${fmtLong(next.starts_at)} à ${fmtHour(next.starts_at)}`}
+                  policy={settings?.cancellation_policy ?? null}
+                  pending={pendingCancel.has(next.id)}
+                  readOnly={readOnly}
+                />
               </div>
             </div>
           </div>
@@ -137,8 +147,8 @@ export default async function RendezVousPage({ searchParams }: { searchParams: P
         </div>
       )}
 
-      <div className="nl-two" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1.1fr)", gap: 12, marginTop: 24 }}>
-        <Card>
+      <div className={s.agendaGrid}>
+        <Card className="nl-desktop-only">
           <div className={s.calNav}>
             <Link href={`?mois=${prevMonth}`} aria-label="Mois précédent" scroll={false} style={{ display: "inline-flex", padding: 8 }}>
               <ChevronLeft size={20} strokeWidth={1.6} />
@@ -175,8 +185,11 @@ export default async function RendezVousPage({ searchParams }: { searchParams: P
         <Card>
           <p style={{ fontFamily: "var(--nl-font-display)", fontWeight: 600, fontSize: 17, marginBottom: 6 }}>Toutes les séances</p>
           {list.length === 0 && <p style={{ color: "var(--nl-muted)", fontSize: 14 }}>Aucune séance pour l&apos;instant.</p>}
-          {[...upcoming, ...past].map((a) => (
-            <div key={a.id} className={s.apptRow}>
+          {[...upcoming, ...past].map((a, idx) => (
+            <div key={a.id}>
+            {idx === 0 && upcoming.length > 0 && <p className={s.agendaGroup}>À venir</p>}
+            {idx === upcoming.length && past.length > 0 && <p className={s.agendaGroup}>Passées</p>}
+            <div className={s.apptRow}>
               <div className={s.apptRowDate}>
                 <strong>{new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: "Europe/Paris" }).format(new Date(a.starts_at))}</strong>
                 <span>{new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "Europe/Paris" }).format(new Date(a.starts_at))}</span>
@@ -192,6 +205,12 @@ export default async function RendezVousPage({ searchParams }: { searchParams: P
                 </p>
               </div>
               <Badge tone={STATUS_TONE[a.status]}>{labelOf(APPOINTMENT_STATUS, a.status)}</Badge>
+            </div>
+            {upcoming.includes(a) && a.id !== next?.id && (
+              <div style={{ margin: "-4px 0 8px 62px" }}>
+                <CantCome appointmentId={a.id} dogId={duo.id} when={`${fmtLong(a.starts_at)} à ${fmtHour(a.starts_at)}`} policy={settings?.cancellation_policy ?? null} pending={pendingCancel.has(a.id)} readOnly={readOnly} compact />
+              </div>
+            )}
             </div>
           ))}
         </Card>

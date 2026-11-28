@@ -65,3 +65,18 @@ export function googleCalendarUrl(ev: CalEvent): string {
   if (ev.description) p.set("details", ev.description);
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 }
+
+/** Lien « nouvel événement » Outlook (outlook.live.com, comptes personnels et Microsoft 365). */
+export function outlookUrl(ev: Omit<CalEvent, "uid"> & { uid?: string }): string {
+  const end = new Date(ev.start.getTime() + ev.durationMin * 60000);
+  const p = new URLSearchParams({
+    path: "/calendar/action/compose",
+    rru: "addevent",
+    subject: ev.title,
+    startdt: ev.start.toISOString(),
+    enddt: end.toISOString(),
+  });
+  if (ev.location) p.set("location", ev.location);
+  if (ev.description) p.set("body", ev.description);
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${p.toString()}`;
+}
