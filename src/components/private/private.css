@@ -186,7 +186,7 @@
   font-weight: 600;
   color: var(--nl-sage-deep);
   cursor: pointer;
-  white-space: nowrap;
+  max-width: 100%;
 }
 .nl-private .nl-btn-inline:hover {
   background: var(--nl-sage-mist);

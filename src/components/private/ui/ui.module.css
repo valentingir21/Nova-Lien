@@ -80,11 +80,14 @@
   font-family: var(--nl-font-text);
   font-weight: 600;
   font-size: 15px;
-  line-height: 1;
+  line-height: 1.25;
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  white-space: nowrap;
+  /* Les libellés longs reviennent à la ligne plutôt que de déborder sur mobile. */
+  max-width: 100%;
+  text-align: center;
+  padding-block: 8px;
   transition: background 0.2s, border-color 0.2s, transform 0.15s, opacity 0.2s;
   user-select: none;
 }
