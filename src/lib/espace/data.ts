@@ -92,7 +92,7 @@ function sessionNumberLabel(appt: ApptLite, appts: ApptLite[], packages: { id: s
 /** Ressources visibles par le client (reproduit la RLS, utile en aperçu admin). */
 export async function visibleResources(supabase: ServerSupabase, dogId: string) {
   const [{ data: all }, { data: assigned }, { data: exercises }, { data: published }, { data: troubleshoot }] = await Promise.all([
-    supabase.from("resources").select("id, title, description, category, kind, storage_path, external_url, visibility, is_troubleshooting, created_at").eq("published", true).order("created_at", { ascending: false }),
+    supabase.from("resources").select("id, title, description, category, kind, storage_path, external_url, visibility, is_troubleshooting, created_at, content").eq("published", true).order("created_at", { ascending: false }),
     supabase.from("resource_assignments").select("resource_id").eq("dog_id", dogId),
     supabase.from("duo_exercises").select("resource_id, template_id, report_id").eq("dog_id", dogId),
     supabase.from("session_reports").select("id").eq("dog_id", dogId).eq("status", "published"),

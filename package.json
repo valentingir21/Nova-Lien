@@ -15,7 +15,12 @@
     "seed:purge": "tsx --env-file=.env.local scripts/seed-demo.ts purge",
     "admin:create": "tsx --env-file=.env.local scripts/admin-create.ts",
     "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types typescript --remote > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --remote > src/lib/supabase/database.types.ts",
+    "postinstall": "node scripts/copy-pdf-worker.mjs",
+    "test:e2e:isolated": "NL_ENV_FILE=.env.test.local playwright test",
+    "test:rls:isolated": "NL_ENV_FILE=.env.test.local vitest run tests/rls",
+    "seed:demo:test": "tsx --env-file=.env.test.local scripts/seed-demo.ts",
+    "db:push:test": "node scripts/test-project.mjs push"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -25,6 +30,7 @@
     "lucide-react": "^1.82.0",
     "motion": "^14.14.0",
     "next": "16.2.6",
+    "pdfjs-dist": "^5.7.284",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.76.0",
