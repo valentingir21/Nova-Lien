@@ -6,7 +6,8 @@
  * Comptes créés (mot de passe commun : DEMO_PASSWORD ci-dessous) :
  *   admin-demo@demo.novalien.fr  administratrice de démo
  *   camille@demo.novalien.fr     cliente « Camille » et sa chienne « Nala » (espace déjà activé)
- *   julien@demo.novalien.fr      second client « Julien » et « Oslo » (première connexion à faire)
+ *   sophie@demo.novalien.fr      cliente « Sophie » et « Oslo » (données « pièges » des tests d'isolation)
+ *   julien@demo.novalien.fr      client tout neuf « Julien » et « Ulysse » : première connexion à faire, seulement un bilan réalisé
  */
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
@@ -342,6 +343,155 @@ async function seedNalaExercises(p: { dogId: string; userId: string; adminId: st
   );
 }
 
+/**
+ * Données de démo des retouches : client tout neuf (Julien), paiements, catalogue,
+ * notifications, demandes (correction, annulation, contact), réévaluations de charge
+ * mentale, favoris, fiche rédigée en ligne.
+ */
+async function seedRetouches(p: {
+  camilleId: string;
+  nalaId: string;
+  camilleUserId: string;
+  adminId: string;
+  sophieId: string;
+  osloId: string;
+  pkgId: string;
+  today: string;
+  at: (o: number, hm: string) => string;
+  appts: { id: string; starts_at: string; status: string; type: string }[];
+  r2: string;
+  resWhy: string;
+  resLaisse: string;
+  b1Id: string;
+}) {
+  const { at, today } = p;
+  // Paiements et catalogue
+  const { data: cat } = await db.from("service_catalog").select("id").eq("kind", "forfait").eq("sessions_count", 5).maybeSingle();
+  must(await db.from("packages").update({ payment_status: "paid", paid_at: addDays(today, -21), payment_method: "transfer", catalog_id: cat?.id ?? null }).eq("id", p.pkgId), "paiement forfait Camille");
+  const bilan = p.appts.find((a) => a.type === "bilan");
+  if (bilan) must(await db.from("appointments").update({ price_cents: 5000, payment_status: "paid", paid_at: addDays(today, -22), payment_method: "card" }).eq("id", bilan.id), "paiement bilan");
+
+  // Réévaluations de la charge mentale (Réactivité : 8 au bilan, 5 il y a 9 jours ; Laisse : 6, puis 4 avant-hier)
+  const { data: probs } = await db.from("duo_problems").select("id, problem").eq("dog_id", p.nalaId);
+  const reac = probs?.find((x) => x.problem.startsWith("Réactivité"));
+  const laisse = probs?.find((x) => x.problem === "Tire en laisse");
+  must(
+    await db.from("problem_checkins").insert([
+      ...(reac ? [{ problem_id: reac.id, dog_id: p.nalaId, value: 6, created_by: p.camilleUserId, created_at: at(-16, "21:00") }, { problem_id: reac.id, dog_id: p.nalaId, value: 5, created_by: p.camilleUserId, created_at: at(-9, "21:00") }] : []),
+      ...(laisse ? [{ problem_id: laisse.id, dog_id: p.nalaId, value: 4, created_by: p.camilleUserId, created_at: at(-2, "20:30") }] : []),
+    ]),
+    "réévaluations",
+  );
+
+  // Notifications de la cloche (2 non lues)
+  must(
+    await db.from("client_notifications").insert([
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "report_published", title: "Compte rendu de la séance 2/5 disponible", body: "Le carnet de Nala s'est enrichi, avec vos exercices jusqu'à la prochaine fois.", url: `/espace/seances/${p.r2}`, section: "seances", created_at: at(-6, "20:00"), read_at: at(-6, "21:10") },
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "level_validated", title: "Nouveau niveau validé", body: "Le rappel du quotidien : niveau 2, au jardin. Bravo à vous deux !", url: "/espace/exercices", section: "exercices", created_at: at(-7, "12:00"), read_at: at(-7, "18:00") },
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "appointment_created", title: "Nouveau rendez-vous proposé", body: "Pouvez-vous confirmer votre présence ?", url: "/espace/rendez-vous", section: "rendez-vous", created_at: at(-1, "18:30") },
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "resource_shared", title: "Nouvelle ressource partagée", body: "Amandine vous a partagé « Marcher en laisse détendue ».", url: `/espace/ressources?fiche=${p.resLaisse}`, section: "ressources", created_at: at(-1, "19:00") },
+    ], { defaultToNull: false }),
+    "notifications",
+  );
+
+  // Demandes vers Amandine (fil « À traiter ») : une correction de Camille, une annulation de Sophie
+  const { data: sophieNext } = await db.from("appointments").select("id").eq("dog_id", p.osloId).eq("status", "confirmed").limit(1).maybeSingle();
+  must(
+    await db.from("client_requests").insert([
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "correction", body: "Nala pèse maintenant 23 kg, et elle a été vaccinée en octobre.", created_by: p.camilleUserId, created_at: at(-2, "21:15") },
+      ...(sophieNext ? [{ client_id: p.sophieId, dog_id: p.osloId, kind: "cancellation", appointment_id: sophieNext.id, body: "Oslo a un rendez-vous chez le vétérinaire ce jour-là.", availability: "Mardi ou jeudi après 17 h" }] : []),
+    ], { defaultToNull: false }),
+    "demandes clients",
+  );
+
+  // Favori et fiche rédigée en ligne (lue nativement sur téléphone)
+  must(await db.from("resource_favorites").insert({ client_id: p.camilleId, resource_id: p.resWhy }), "favori");
+  must(
+    await db
+      .from("resources")
+      .update({
+        content: [
+          { type: "p", text: "Un exercice qui bloque, ce n'est pas un échec : c'est une information. Voici les causes les plus fréquentes, et quoi faire." },
+          { type: "h2", text: "Trop de distractions" },
+          { type: "p", text: "Revenez à un endroit plus calme, puis réaugmentez la difficulté par petites touches." },
+          { type: "h2", text: "La récompense ne motive pas assez" },
+          { type: "ul", items: ["Testez une friandise de plus haute valeur (fromage, poulet cuit).", "Variez : jeu, caresse, permission d'aller renifler."] },
+          { type: "h2", text: "Fatigue ou stress" },
+          { type: "tip", text: "Raccourcissez la séance et terminez toujours sur une réussite, même petite." },
+          { type: "h2", text: "Le critère est trop élevé" },
+          { type: "ol", items: ["Redécoupez l'exercice en étapes plus petites.", "Récompensez chaque petit progrès.", "Revenez au niveau précédent sans hésiter."] },
+        ],
+      })
+      .eq("id", p.resWhy),
+    "fiche en ligne",
+  );
+
+  // Demandes de contact du site (une nouvelle, une en cours)
+  must(
+    await db.from("contact_requests").insert([
+      {
+        full_name: "Claire Dumont",
+        email: `claire@${DEMO_DOMAIN}`,
+        phone: "06 22 33 44 55",
+        address: "Talant",
+        dog_name: "Mochi",
+        dog_breed: "Shiba inu",
+        dog_age: "1 an",
+        dog_sex: "female",
+        dog_neutered: false,
+        services: ["reeducation"],
+        message: "Mochi tire beaucoup en laisse et aboie sur les vélos. Nous aimerions être accompagnés pour retrouver des balades calmes.",
+        availability: [{ date: "Lundi", timeOfDay: "evening" }, { date: "Mercredi", timeOfDay: "afternoon" }, { date: "Samedi", timeOfDay: "morning" }],
+        consent_at: at(-1, "08:40"),
+        created_at: at(-1, "08:40"),
+        last_contact_at: at(-1, "08:40"),
+        email_status: "skipped",
+        is_demo: true,
+      },
+      {
+        full_name: "Marc Petit",
+        email: `marc@${DEMO_DOMAIN}`,
+        phone: "07 11 22 33 44",
+        address: "Chenôve",
+        dog_name: "Pilou",
+        dog_breed: "Croisé berger",
+        dog_age: "4 mois",
+        dog_sex: "male",
+        dog_neutered: false,
+        services: ["chiot"],
+        message: "Chiot adopté il y a trois semaines, nous voulons partir sur de bonnes bases.",
+        availability: [{ date: "Vendredi", timeOfDay: "morning" }],
+        status: "in_progress",
+        notes: "Appelé le 26/11, rappel prévu en début de semaine.",
+        consent_at: at(-4, "12:00"),
+        created_at: at(-4, "12:00"),
+        last_contact_at: at(-2, "10:00"),
+        email_status: "skipped",
+        is_demo: true,
+      },
+    ], { defaultToNull: false }),
+    "demandes de contact",
+  );
+
+  // ======================= Client C : Julien & Ulysse (tout neuf) =========================
+  const julienUser = await createUser(`julien@${DEMO_DOMAIN}`, "Julien");
+  const julien = must(
+    await db
+      .from("clients")
+      .insert({ first_name: "Julien", last_name: "Lefèvre", email: `julien@${DEMO_DOMAIN}`, phone: "07 98 76 54 32", address: "5 avenue Victor Hugo, 21000 Dijon", bilan_date: addDays(today, -3), invited_at: at(-1, "18:00"), is_demo: true })
+      .select()
+      .single(),
+    "client Julien",
+  );
+  must(await db.from("profiles").upsert({ id: julienUser.id, role: "client", client_id: julien.id, display_name: "Julien" }), "profil Julien");
+  const ulysse = must(await db.from("dogs").insert({ client_id: julien.id, name: "Ulysse", sex: "male", breed: "Golden retriever", age_text: "2 ans" }).select().single(), "Ulysse");
+  must(await db.from("duo_objectives").insert({ dog_id: ulysse.id }), "objectifs Ulysse");
+  must(
+    await db.from("appointments").insert({ dog_id: ulysse.id, starts_at: at(-3, "18:00"), duration_min: 90, type: "bilan", status: "done", place_kind: "client_home", place_label: "À votre domicile", price_cents: 5000, payment_status: "pending" }),
+    "bilan Ulysse",
+  );
+}
+
 async function seed() {
   await purge();
   console.log("Création des données de démo…");
@@ -515,6 +665,8 @@ async function seed() {
       rgpd_consent_at: at(-19, "20:31"),
       rgpd_consent_version: "2026-11",
       onboarded_at: at(-19, "20:32"),
+      tour_done_at: at(-19, "20:35"),
+      resources_seen_at: at(-3, "20:00"),
     }),
     "prefs Camille",
   );
@@ -820,15 +972,15 @@ async function seed() {
     "témoignage",
   );
 
-  // ======================= Client B : Julien & Oslo =========================
-  const julienUser = await createUser(`julien@${DEMO_DOMAIN}`, "Julien");
+  // ======================= Client B : Sophie & Oslo =========================
+  const julienUser = await createUser(`sophie@${DEMO_DOMAIN}`, "Sophie");
   const julien = must(
     await db
       .from("clients")
       .insert({
-        first_name: "Julien",
+        first_name: "Sophie",
         last_name: "Bernard",
-        email: `julien@${DEMO_DOMAIN}`,
+        email: `sophie@${DEMO_DOMAIN}`,
         phone: "07 98 76 54 32",
         address: "5 avenue Victor Hugo, 21000 Dijon",
         housing: "Appartement",
@@ -839,9 +991,13 @@ async function seed() {
       })
       .select()
       .single(),
-    "client Julien",
+    "client Sophie",
   );
-  must(await db.from("profiles").upsert({ id: julienUser.id, role: "client", client_id: julien.id, display_name: "Julien" }), "profil Julien");
+  must(await db.from("profiles").upsert({ id: julienUser.id, role: "client", client_id: julien.id, display_name: "Sophie" }), "profil Sophie");
+  must(
+    await db.from("client_preferences").insert({ client_id: julien.id, notify_email: true, rgpd_consent_at: at(-2, "19:00"), rgpd_consent_version: "2026-11", onboarded_at: at(-2, "19:01"), tour_done_at: at(-2, "19:03") }),
+    "prefs Sophie",
+  );
   const oslo = must(
     await db
       .from("dogs")
@@ -887,10 +1043,13 @@ async function seed() {
   );
   must(await db.from("exercise_logs").insert({ exercise_id: osloEx.id, dog_id: oslo.id, day: addDays(today, -2), slot: 1, feeling: "easy", note: "NOTE OSLO", created_by: julienUser.id }), "coche Oslo");
 
+  await seedRetouches({ camilleId: camille.id, nalaId: nala.id, camilleUserId: camilleUser.id, adminId: adminUser.id, sophieId: julien.id, osloId: oslo.id, pkgId: pkg.id, today, at, appts: apptRows, r2: r2.id, resWhy: resWhy.id, resLaisse: resLaisse.id, b1Id: b1.id });
+
   console.log("\nDonnées de démo créées.");
   console.log(`  Admin   : admin-demo@${DEMO_DOMAIN}`);
   console.log(`  Client A: camille@${DEMO_DOMAIN}  (Nala)`);
-  console.log(`  Client B: julien@${DEMO_DOMAIN}   (Oslo, première connexion à faire)`);
+  console.log(`  Client B: sophie@${DEMO_DOMAIN}   (Oslo, données des tests d'isolation)`);
+  console.log(`  Client C: julien@${DEMO_DOMAIN}   (Ulysse, client tout neuf : première connexion à faire)`);
   console.log(`  Mot de passe commun : ${DEMO_PASSWORD}`);
 }
 
