@@ -178,7 +178,21 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
       sessions_count: { schema: z.number().int().min(1).max(50), roles: A },
       amount_cents: { schema: z.number().int().min(0).max(10_000_000), roles: A },
       payment_method: { schema: enumOf(PAYMENT_METHODS), roles: A },
+      payment_status: { schema: z.enum(["pending", "paid"]), roles: A },
+      paid_at: { schema: date, roles: A },
       notes: { schema: long(2000), roles: A },
+    },
+  },
+  service_catalog: {
+    key: "id",
+    fields: {
+      title: { schema: z.string().trim().min(1).max(160), roles: A },
+      description: { schema: long(500), roles: A },
+      sessions_count: { schema: z.number().int().min(1).max(50), roles: A },
+      price_cents: { schema: z.number().int().min(0).max(10_000_000), roles: A },
+      discount_pct: { schema: z.number().int().min(0).max(90), roles: A },
+      highlighted: { schema: z.boolean(), roles: A },
+      active: { schema: z.boolean(), roles: A },
     },
   },
   appointments: {
@@ -186,6 +200,10 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
     fields: {
       type: { schema: z.enum(APPOINTMENT_TYPES.map((x) => x.value) as [string, ...string[]]), roles: A },
       status: { schema: z.enum(APPOINTMENT_STATUS.map((x) => x.value) as [string, ...string[]]), roles: A },
+      price_cents: { schema: z.number().int().min(0).max(10_000_000).nullable(), roles: A },
+      payment_status: { schema: z.enum(["pending", "paid"]).nullable().or(z.literal("").transform(() => null)), roles: A },
+      paid_at: { schema: date, roles: A },
+      payment_method: { schema: enumOf(PAYMENT_METHODS), roles: A },
       duration_min: { schema: z.number().int().min(15).max(480), roles: A },
       place_kind: { schema: enumOf(PLACE_KINDS), roles: A },
       place_label: { schema: text(200), roles: A },

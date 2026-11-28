@@ -7,16 +7,9 @@ import { addPackage, deleteRow } from "@/app/admin/actions";
 import { Button } from "@/components/private/ui";
 import { useToast } from "@/components/private/ui/Toast";
 
-/** Forfaits du site (Services & tarifs), en un clic. */
-const PRESETS = [
-  { title: "Forfait Découverte, 3 séances", sessions: 3, cents: 15000 },
-  { title: "Forfait Accompagnement, 5 séances", sessions: 5, cents: 23800 },
-  { title: "Forfait Sérénité, 8 séances", sessions: 8, cents: 36000 },
-  { title: "Forfait Approfondi, 10 séances", sessions: 10, cents: 42500 },
-  { title: "Forfait personnalisé", sessions: 1, cents: 0 },
-];
-
-export function AddPackage({ dogId }: { dogId: string }) {
+/** Forfaits du catalogue (Réglages > Catalogue des prestations), en un clic ; prix prérempli et modifiable. */
+export function AddPackage({ dogId, catalog }: { dogId: string; catalog: { id: string; title: string; sessions: number; cents: number }[] }) {
+  const PRESETS = [...catalog, { id: "", title: "Forfait personnalisé", sessions: 1, cents: 0 }];
   const [pending, start] = useTransition();
   const router = useRouter();
   const toast = useToast();
@@ -30,7 +23,7 @@ export function AddPackage({ dogId }: { dogId: string }) {
           disabled={pending}
           onClick={() =>
             start(async () => {
-              const r = await addPackage(dogId, p);
+              const r = await addPackage(dogId, { title: p.title, sessions: p.sessions, cents: p.cents, catalogId: p.id || null });
               toast(r.ok ? "Forfait ajouté." : r.error, r.ok ? "success" : "error");
               router.refresh();
             })

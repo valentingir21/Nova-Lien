@@ -10,7 +10,7 @@ describe("agenda", () => {
     expect(ics).toContain("DTSTART:20261202T090000Z");
     expect(ics).toContain("DTEND:20261202T100000Z");
     expect(ics).toContain("LOCATION:Parc\\, Dijon");
-    expect(ics).toContain("Prévoir friandises\; longe");
+    expect(ics).toContain("Prévoir friandises\\; longe");
     expect(ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75)).toBe(true);
   });
   it("produit un lien Google Agenda", () => {

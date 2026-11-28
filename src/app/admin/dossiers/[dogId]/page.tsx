@@ -79,6 +79,10 @@ const TABS = [
   { id: "historique", l: "Historique", i: History },
   { id: "donnees", l: "Données", i: ShieldCheck },
 ];
+const PAY_STATUS = [
+  { value: "pending", label: "À encaisser" },
+  { value: "paid", label: "Encaissé" },
+];
 const sectionIcons: Record<string, typeof Dog> = { informations: Dog, developpement: Sprout, regles: House, besoins: Activity, bases: ListChecks, proprietaire: UserRound, foyer: House };
 
 const OBS_FIELDS: [string, string][] = [
@@ -560,16 +564,17 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
 
   /* ------------------------------------------------------------------ */
   async function ForfaitsTab() {
-    const [{ data: packages }, { data: appts }, { data: settings }] = await Promise.all([
+    const [{ data: packages }, { data: appts }, { data: settings }, { data: catalog }] = await Promise.all([
       supabase.from("packages").select("*").eq("dog_id", dogId).order("purchase_date", { ascending: false }),
       supabase.from("appointments").select("id, package_id, starts_at, status").eq("dog_id", dogId),
       supabase.from("settings").select("vat_exempt, vat_mention").eq("id", 1).single(),
+      supabase.from("service_catalog").select("id, kind, title, sessions_count, price_cents").eq("active", true).eq("kind", "forfait").order("position"),
     ]);
     return (
       <div style={{ display: "grid", gap: 12 }}>
         <Card tone="cream">
-          <p style={{ fontWeight: 650, marginBottom: 10 }}>Ajouter un forfait</p>
-          <AddPackage dogId={dogId} />
+          <p style={{ fontWeight: 650, marginBottom: 10 }}>Ajouter un forfait (catalogue, prix modifiable ensuite)</p>
+          <AddPackage dogId={dogId} catalog={(catalog ?? []).map((c) => ({ id: c.id, title: c.kind === "forfait" ? `Forfait ${c.title}, ${c.sessions_count} séances` : c.title, sessions: c.sessions_count, cents: c.price_cents }))} />
         </Card>
         {(packages ?? []).length === 0 && <EmptyState icon={Wallet} title="Aucun forfait" text="Ajoutez le forfait choisi par le client : la progression s'affichera dans son espace." />}
         {(packages ?? []).map((p) => {
@@ -592,6 +597,8 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
                   <NumberField target={{ table: "packages", id: p.id, field: "sessions_count" }} label="Nombre de séances achetées" initial={p.sessions_count} min={1} max={50} />
                   <NumberField target={{ table: "packages", id: p.id, field: "amount_cents" }} label="Montant total (€)" initial={p.amount_cents} euros />
                   <SelectField target={{ table: "packages", id: p.id, field: "payment_method" }} label="Mode de paiement" initial={p.payment_method} options={PAYMENT_METHODS} />
+                  <SelectField target={{ table: "packages", id: p.id, field: "payment_status" }} label="Paiement" initial={p.payment_status} options={PAY_STATUS} allowEmpty={false} />
+                  <TextField target={{ table: "packages", id: p.id, field: "paid_at" }} label="Encaissé le" type="date" initial={p.paid_at} hint="Le client voit seulement « Réglé » ou « À régler »" />
                   <TextField target={{ table: "packages", id: p.id, field: "notes" }} label="Notes (visibles seulement par vous)" initial={p.notes} multiline rows={2} full />
                 </FieldGrid>
               </AutosaveScope>
@@ -660,6 +667,14 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
                       <SelectField target={{ table: "appointments", id: ap.id, field: "status" }} label="Statut" initial={ap.status} options={APPOINTMENT_STATUS} allowEmpty={false} />
                       <SelectField target={{ table: "appointments", id: ap.id, field: "type" }} label="Type" initial={ap.type} options={APPOINTMENT_TYPES} allowEmpty={false} />
                       <SelectField target={{ table: "appointments", id: ap.id, field: "package_id" }} label="Forfait" initial={ap.package_id} options={(packages ?? []).map((p) => ({ value: p.id, label: p.title }))} />
+                      {!ap.package_id && (
+                        <>
+                          <NumberField target={{ table: "appointments", id: ap.id, field: "price_cents" }} label="Prix hors forfait (€)" hint="Bilan ou séance à l'unité" initial={ap.price_cents} euros />
+                          <SelectField target={{ table: "appointments", id: ap.id, field: "payment_status" }} label="Paiement" initial={ap.payment_status} options={PAY_STATUS} />
+                          <TextField target={{ table: "appointments", id: ap.id, field: "paid_at" }} label="Encaissé le" type="date" initial={ap.paid_at} />
+                          <SelectField target={{ table: "appointments", id: ap.id, field: "payment_method" }} label="Mode de paiement" initial={ap.payment_method} options={PAYMENT_METHODS} />
+                        </>
+                      )}
                       <NumberField target={{ table: "appointments", id: ap.id, field: "duration_min" }} label="Durée (minutes)" initial={ap.duration_min} min={15} max={480} />
                       <TextField target={{ table: "appointments", id: ap.id, field: "place_label" }} label="Lieu" initial={ap.place_label} />
                       <TextField target={{ table: "appointments", id: ap.id, field: "place_address" }} label="Adresse" initial={ap.place_address} />
