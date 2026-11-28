@@ -4,11 +4,9 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
-  Check,
-  Clock,
   Dog,
-  FileText,
   FolderHeart,
+  Footprints,
   NotebookPen,
   PawPrint,
   Repeat,
@@ -18,11 +16,13 @@ import {
 } from "lucide-react";
 import { getEspaceContext } from "@/lib/auth";
 import { dogPhotoUrl, loadHome } from "@/lib/espace/data";
-import { addDays, fmtDayLabel, fmtHour, fmtLong, fmtShort } from "@/lib/domain/dates";
-import { streakMessage } from "@/lib/domain/progress";
-import { Badge, ButtonLink, Card, EmptyState, Gauge, IconBubble, Notice } from "@/components/private/ui";
-import { PawCheck } from "@/components/private/espace/PawCheck";
+import { loadExercises } from "@/lib/espace/exercises";
+import { addDays, fmtHour, fmtLong, fmtShort } from "@/lib/domain/dates";
+import { encouragementFor, summarySentence, summaryWeekStart, weekSummary } from "@/lib/domain/exercises";
+import { ButtonLink, Card, EmptyState, Gauge, IconBubble, Notice } from "@/components/private/ui";
 import { ConfirmButton } from "@/components/private/espace/ConfirmButton";
+import { TodayChecklist } from "@/components/private/exercises/Checklist";
+import { WeekCard } from "@/components/private/exercises/WeekCard";
 import s from "@/components/private/espace/espace.module.css";
 
 export const metadata = { title: "Accueil" };
@@ -30,10 +30,12 @@ export const metadata = { title: "Accueil" };
 export default async function EspaceHome({ searchParams }: { searchParams: Promise<{ bienvenue?: string }> }) {
   const [{ bienvenue }, ctx] = await Promise.all([searchParams, getEspaceContext()]);
   const { duo, client, readOnly } = ctx;
-  const [photo, home] = await Promise.all([dogPhotoUrl(duo.photo_path), loadHome(duo.id)]);
-  const checkedToday = new Set(home.checks.filter((c) => c.day === home.today).map((c) => c.homework_id));
-  const last7 = Array.from({ length: 7 }, (_, i) => addDays(home.today, i - 6));
+  const [photo, home, ex] = await Promise.all([dogPhotoUrl(duo.photo_path), loadHome(duo.id), loadExercises(duo.id, { light: true })]);
   const win = home.milestones[0];
+  const current = ex.exercises.filter((e) => e.status === "active");
+  const logsLite = ex.logs.filter((l) => l.day >= addDays(home.today, -7)).map((l) => ({ exercise_id: l.exercise_id, day: l.day, slot: l.slot, feeling: l.feeling }));
+  const weekStart = summaryWeekStart(home.today);
+  const summary = weekStart ? weekSummary(ex.logs, ex.milestones.filter((m) => m.kind === "level").map((m) => m.day), weekStart) : null;
 
   return (
     <>
@@ -69,9 +71,9 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
                 <Wallet size={14} strokeWidth={1.8} /> Forfait {home.progress.done}/{home.progress.total}
               </span>
             )}
-            {home.homework.length > 0 && (
+            {current.length > 0 && (
               <span className={s.chip}>
-                <Repeat size={14} strokeWidth={1.8} /> {home.homework.length} exercice{home.homework.length > 1 ? "s" : ""} en cours
+                <Repeat size={14} strokeWidth={1.8} /> {current.length} exercice{current.length > 1 ? "s" : ""} en cours
               </span>
             )}
           </div>
@@ -109,7 +111,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
                   ? `Séance ${home.lastReport.session_number}/${home.lastReport.session_total}`
                   : fmtShort(home.lastReport.session_date)}
               </p>
-              <p className={s.keyMeta}>{home.feedbackPending ? "Votre retour est attendu" : "Disponible à consulter"}</p>
+              <p className={s.keyMeta}>Disponible à consulter</p>
             </>
           ) : (
             <p className={s.keyMeta}>Il apparaîtra ici après votre première séance.</p>
@@ -133,87 +135,48 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
       {/* Exercices du moment */}
       <div className={s.blockHead}>
         <h2 className={s.blockTitle}>Mes exercices du moment</h2>
-        {home.lastReport && (
-          <Link href={`/espace/seances/${home.lastReport.id}#devoirs`} className={s.blockLink}>
+        {current.length > 0 && (
+          <Link href="/espace/exercices" className={s.blockLink}>
             Tout voir <ArrowRight size={15} strokeWidth={1.8} />
           </Link>
         )}
       </div>
       <div className={s.twoCols}>
         <div className={s.hwList}>
-          {home.homework.length === 0 ? (
+          {current.length === 0 ? (
             <EmptyState
               icon={PawPrint}
               title="Pas d'exercice en cours"
               text={`Après votre prochaine séance, vos exercices avec ${duo.name} apparaîtront ici, à cocher jour après jour.`}
             />
           ) : (
-            home.homework.map((h) => {
-              const done = new Set(home.checks.filter((c) => c.homework_id === h.id).map((c) => c.day));
-              const res = h.resources as unknown as { id: string; title: string } | null;
-              return (
-                <Card key={h.id} className={s.hw}>
-                  <div style={{ minWidth: 0 }}>
-                    <p className={s.hwTitle}>{h.title}</p>
-                    <div className={s.hwMeta}>
-                      {h.frequency && (
-                        <span>
-                          <Repeat size={13} strokeWidth={1.8} /> {h.frequency}
-                        </span>
-                      )}
-                      {h.duration && (
-                        <span>
-                          <Clock size={13} strokeWidth={1.8} /> {h.duration}
-                        </span>
-                      )}
-                      {h.level && <Badge tone="cream">{h.level}</Badge>}
-                    </div>
-                    <div className={s.hwDots} aria-label="Sept derniers jours">
-                      {last7.map((d) => (
-                        <span key={d} className={`${s.hwDot} ${done.has(d) ? s.hwDotOn : ""}`} title={d} />
-                      ))}
-                    </div>
-                    {res && (
-                      <Link href={`/espace/ressources?fiche=${res.id}`} className={s.hwLink}>
-                        <FileText size={14} strokeWidth={1.8} /> Fiche : {res.title}
-                      </Link>
-                    )}
-                  </div>
-                  <PawCheck
-                    homeworkId={h.id}
-                    dogId={duo.id}
-                    checked={checkedToday.has(h.id)}
-                    readOnly={readOnly}
-                    label={`${checkedToday.has(h.id) ? "Décocher" : "Cocher"} « ${h.title} » pour aujourd'hui`}
-                  />
-                </Card>
-              );
-            })
+            <TodayChecklist
+              dogId={duo.id}
+              dogName={duo.name}
+              today={home.today}
+              exercises={current}
+              logs={logsLite}
+              plans={ex.plans}
+              pauses={ex.pauses}
+              household={ex.household}
+              encouragement={encouragementFor(home.today, duo.name)}
+              compact
+            />
           )}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {/* Récapitulatif de la semaine */}
-          <Card tone="cream">
-            <p style={{ fontFamily: "var(--nl-font-display)", fontWeight: 600, fontSize: 16 }}>Ma semaine avec {duo.name}</p>
-            <p style={{ fontSize: 14, color: "var(--nl-body)", marginTop: 4 }}>{streakMessage(home.streak, duo.name)}</p>
-            <div className={s.week}>
-              {home.streak.week.map((d) => {
-                const l = fmtDayLabel(d.ymd);
-                return (
-                  <div key={d.ymd} className={s.day}>
-                    <span>{l.weekday}</span>
-                    <span
-                      className={`${s.dayDot} ${d.practiced ? s.dayOn : ""} ${d.isToday ? s.dayToday : ""} ${d.isFuture ? s.dayFuture : ""}`}
-                      aria-label={`${l.weekday} ${l.day} : ${d.practiced ? "entraînement fait" : "pas d'entraînement"}`}
-                    >
-                      {d.practiced && <Check size={16} strokeWidth={2.4} />}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
+          <WeekCard dogId={duo.id} dogName={duo.name} today={home.today} practicedDays={home.practiced} pausedDays={home.pausedDays} />
+
+          {summary && summary.moments > 0 && (
+            <Card tone="mist" href="/espace/exercices">
+              <p style={{ fontFamily: "var(--nl-font-display)", fontWeight: 600, fontSize: 16 }}>
+                {weekStart === addDays(home.today, -6) ? "Le bilan de votre semaine" : "Le bilan de la semaine passée"}
+              </p>
+              <p style={{ fontSize: 14, color: "var(--nl-body)", marginTop: 4 }}>{summarySentence(summary, duo.name)}. Bravo pour votre régularité.</p>
+            </Card>
+          )}
 
           {/* Progression du forfait */}
           {home.progress && home.current && (
@@ -276,6 +239,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
       </div>
       <nav className={s.spaceGrid} aria-label="Rubriques">
         {[
+          { href: "/espace/exercices", icon: Footprints, t: "Mes exercices", d: "Le programme du jour" },
           { href: "/espace/duo", icon: Dog, t: "Mon duo", d: "Notre histoire et notre profil" },
           { href: "/espace/rendez-vous", icon: CalendarDays, t: "Rendez-vous", d: "Dates et organisation" },
           { href: "/espace/seances", icon: NotebookPen, t: "Mes séances", d: "Comptes rendus et retours" },

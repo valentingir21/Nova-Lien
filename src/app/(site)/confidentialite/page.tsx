@@ -97,7 +97,9 @@ export default function ConfidentialitePage() {
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
             <li style={liStyle}>Coordonnées et composition du foyer</li>
             <li style={liStyle}>Informations sur votre chien : identité, santé déclarée, habitudes, comportements</li>
-            <li style={liStyle}>Observations de séance, comptes rendus, exercices et leur suivi jour par jour</li>
+            <li style={liStyle}>Observations de séance, comptes rendus, exercices et leur suivi jour par jour (coches, ressentis, notes, membres du foyer qui s&apos;entraînent, périodes de pause)</li>
+            <li style={liStyle}>Vos échanges avec Amandine entre les séances (blocages signalés, vidéos envoyées, demandes de passage de niveau)</li>
+            <li style={liStyle}>Vos préférences de rappel et, si vous les activez, l&apos;identifiant technique de notification de votre appareil</li>
             <li style={liStyle}>Vos objectifs, vos retours de séance et vos éventuels avis</li>
             <li style={liStyle}>Photos et vidéos prises pendant les séances ou envoyées par vous</li>
             <li style={liStyle}>Forfaits, rendez-vous et modes de paiement (aucune donnée bancaire n&apos;est stockée)</li>
@@ -112,7 +114,7 @@ export default function ConfidentialitePage() {
             <li style={liStyle}>Répondre à votre demande de contact</li>
             <li style={liStyle}>Assurer le suivi de votre accompagnement : comptes rendus, exercices, progression</li>
             <li style={liStyle}>Organiser les rendez-vous (propositions, confirmations, rappels)</li>
-            <li style={liStyle}>Communiquer avec vous par e-mail selon vos préférences</li>
+            <li style={liStyle}>Communiquer avec vous par e-mail selon vos préférences, et vous envoyer les rappels d&apos;entraînement que vous avez choisis (e-mail ou notification sur votre téléphone)</li>
             <li style={liStyle}>Publier, avec votre accord et après relecture, l&apos;avis que vous choisissez de laisser</li>
           </ul>
           <p style={pStyle}>Aucune donnée n&apos;est exploitée à des fins publicitaires, ni revendue.</p>
@@ -136,6 +138,7 @@ export default function ConfidentialitePage() {
             <li style={liStyle}>Supabase (base de données, authentification, stockage des fichiers) : hébergement dans l&apos;Union européenne (Irlande)</li>
             <li style={liStyle}>Vercel (hébergement du site) : fonctions exécutées en Europe (Paris) lorsque c&apos;est possible</li>
             <li style={liStyle}>Resend (envoi des e-mails) : prestataire encadré par des clauses contractuelles types</li>
+            <li style={liStyle}>Services de notification de votre navigateur ou de votre téléphone (Apple, Google, Mozilla), uniquement si vous activez les rappels sur votre appareil : ils acheminent un court message chiffré (sans contenu de votre dossier), que vous pouvez couper à tout moment</li>
           </ul>
           <p style={pStyle}>Les photos et vidéos sont stockées dans des espaces privés et ne sont accessibles que par des liens temporaires.</p>
 

@@ -64,7 +64,7 @@
 }
 @media (max-width: 560px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
   .heroPhoto {
@@ -347,6 +347,6 @@
 }
 @media (max-width: 860px) {
   .twoCols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

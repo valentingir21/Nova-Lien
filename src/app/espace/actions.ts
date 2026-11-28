@@ -7,8 +7,6 @@ import { z } from "zod";
 import { assertClient, DUO_COOKIE, getViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { parisYmd, addDays } from "@/lib/domain/dates";
-import { autoMilestones } from "@/lib/domain/progress";
 import { adminInbox, sendNotification } from "@/lib/notifications/send";
 import { adminAppointmentConfirmedEmail, adminFeedbackEmail, adminTestimonialEmail } from "@/lib/notifications/templates";
 import { RGPD_VERSION } from "@/lib/schemas/options";
@@ -26,63 +24,6 @@ export async function selectDuo(dogId: string) {
   if (!data) return;
   (await cookies()).set(DUO_COOKIE, dogId, { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 365 });
   revalidatePath("/espace", "layout");
-}
-
-/** Coche / décoche un devoir pour un jour donné (aujourd'hui par défaut). */
-export async function toggleCheck(input: { homeworkId: string; dogId: string; day?: string; checked: boolean }): Promise<Result> {
-  let viewer;
-  try {
-    viewer = await assertClient();
-  } catch (e) {
-    return { ok: false, error: (e as Error).message };
-  }
-  const p = z
-    .object({ homeworkId: uuid, dogId: uuid, day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), checked: z.boolean() })
-    .safeParse(input);
-  if (!p.success) return { ok: false, error: "Requête invalide." };
-  const today = parisYmd();
-  const day = p.data.day ?? today;
-  if (day > today) return { ok: false, error: "On ne peut pas cocher un jour à venir." };
-  if (day < addDays(today, -30)) return { ok: false, error: "Ce jour est trop ancien pour être modifié." };
-
-  const supabase = await createClient();
-  if (p.data.checked) {
-    const { error } = await supabase
-      .from("homework_checks")
-      .upsert({ homework_id: p.data.homeworkId, dog_id: p.data.dogId, day, checked_by: viewer.userId }, { onConflict: "homework_id,day", ignoreDuplicates: true });
-    if (error) return { ok: false, error: "La coche n'a pas pu être enregistrée." };
-    await createAutoMilestones(p.data.dogId);
-  } else {
-    const { error } = await supabase.from("homework_checks").delete().eq("homework_id", p.data.homeworkId).eq("day", day);
-    if (error) return { ok: false, error: "La coche n'a pas pu être retirée." };
-  }
-  revalidatePath("/espace", "layout");
-  return { ok: true };
-}
-
-/** Jalons automatiques (premier exercice, première semaine, mi-parcours). */
-async function createAutoMilestones(dogId: string) {
-  // Écriture par le client secret APRÈS vérification de propriété via la RLS.
-  const supabase = await createClient();
-  const { data: owned } = await supabase.from("dogs").select("id").eq("id", dogId).maybeSingle();
-  if (!owned) return;
-  const db = createAdminClient();
-  const [{ data: checks }, { data: packages }, { data: appts }] = await Promise.all([
-    db.from("homework_checks").select("day").eq("dog_id", dogId),
-    db.from("packages").select("id, title, sessions_count").eq("dog_id", dogId),
-    db.from("appointments").select("id, package_id, starts_at, status").eq("dog_id", dogId),
-  ]);
-  const list = autoMilestones({
-    practicedDays: (checks ?? []).map((c) => c.day),
-    packages: packages ?? [],
-    appts: appts ?? [],
-    today: parisYmd(),
-  });
-  if (list.length === 0) return;
-  await db.from("milestones").upsert(
-    list.map((m) => ({ dog_id: dogId, day: m.day, title: m.title, description: m.description, kind: "auto", auto_key: m.key })),
-    { onConflict: "dog_id,auto_key", ignoreDuplicates: true },
-  );
 }
 
 /** Le client confirme un rendez-vous ; Amandine est prévenue. */

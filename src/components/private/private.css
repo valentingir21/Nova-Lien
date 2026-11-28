@@ -191,3 +191,17 @@
 .nl-private .nl-btn-inline:hover {
   background: var(--nl-sage-mist);
 }
+
+/* Espace privé : défilement immédiat (application), le site public garde son défilement doux. */
+html:has(.nl-private) {
+  scroll-behavior: auto;
+}
+
+/*
+ * Grilles déclarées en style inline (display: grid sans colonnes) : leurs enfants
+ * peuvent rétrécir, sinon un texte non sécable élargit toute la page sur mobile.
+ */
+.nl-private :where([style*="display: grid"]) > *,
+.nl-private :where([style*="display:grid"]) > * {
+  min-width: 0;
+}

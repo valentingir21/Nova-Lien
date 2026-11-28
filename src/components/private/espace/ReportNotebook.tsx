@@ -7,6 +7,7 @@ import {
   FileText,
   Flag,
   Footprints,
+  ListChecks,
   HelpCircle,
   Images,
   MapPin,
@@ -17,11 +18,10 @@ import {
   Users,
 } from "lucide-react";
 import type { ReportView } from "@/lib/espace/report";
-import { addDays, diffDays, fmtDayLabel, fmtHour, fmtLong, fmtLongYear, parisYmd } from "@/lib/domain/dates";
+import { fmtHour, fmtLong, fmtLongYear } from "@/lib/domain/dates";
 import { labelOf, STRESS_LEVELS, WORKED_THEMES } from "@/lib/schemas/options";
 import { Badge } from "@/components/private/ui";
 import { Gallery } from "@/components/private/media/Viewer";
-import { PawCheck } from "./PawCheck";
 import s from "./pages.module.css";
 
 function Section({ icon: Icon, title, children, id }: { icon: typeof Sun; title: string; children: React.ReactNode; id?: string }) {
@@ -42,16 +42,18 @@ function Section({ icon: Icon, title, children, id }: { icon: typeof Sun; title:
 export function ReportNotebook({
   view,
   dogName,
-  readOnly,
   resourceHref = (id: string) => `/espace/ressources?fiche=${id}`,
+  exerciseHref = (id: string) => `/espace/exercices/${id}`,
 }: {
   view: ReportView;
   dogName: string;
-  readOnly: boolean;
+  /** Conservé pour compatibilité : le compte rendu est désormais toujours en lecture seule. */
+  readOnly?: boolean;
   resourceHref?: (id: string) => string;
+  /** null : pas de lien vers « Mes exercices » (aperçu admin hors espace). */
+  exerciseHref?: ((id: string) => string) | null;
 }) {
   const r = view.report;
-  const today = parisYmd();
   const stress = r.stress_level ? labelOf(STRESS_LEVELS, r.stress_level) : null;
 
   return (
@@ -148,65 +150,44 @@ export function ReportNotebook({
       )}
 
       <Section icon={Repeat} title="La prochaine étape" id="devoirs">
-        {view.homework.length === 0 ? (
+        {view.exercises.length === 0 ? (
           <p className="nl-prose">Pas d&apos;exercice particulier cette fois-ci : profitez de votre duo !</p>
         ) : (
-          view.homework.map((h) => {
-            const done = new Set(view.checks.filter((c) => c.homework_id === h.id).map((c) => c.day));
-            const end = h.end_date ?? addDays(h.start_date, 13);
-            const total = Math.max(1, Math.min(31, diffDays(h.start_date, end) + 1));
-            const days = Array.from({ length: total }, (_, i) => addDays(h.start_date, i));
-            const res = h.resources as unknown as { id: string; title: string } | null;
-            return (
+          <>
+            {view.exercises.map((h) => (
               <div key={h.id} className={s.hwBlock}>
                 <p style={{ fontFamily: "var(--nl-font-display)", fontWeight: 600, fontSize: 17 }}>{h.title}</p>
-                {h.description && (
+                {h.instructions && (
                   <p className="nl-prose" style={{ fontSize: 15, marginTop: 4 }}>
-                    {h.description}
+                    {h.instructions}
                   </p>
                 )}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
                   {h.level && <Badge tone="cream">{h.level}</Badge>}
-                  {h.frequency && <Badge tone="neutral">{h.frequency}</Badge>}
+                  <Badge tone="neutral">{h.frequency}</Badge>
                   {h.duration && <Badge tone="neutral">{h.duration}</Badge>}
-                  <Badge tone="sage">
-                    {done.size} jour{done.size > 1 ? "s" : ""} pratiqué{done.size > 1 ? "s" : ""}
-                  </Badge>
+                  {h.status === "done" && <Badge tone="neutral">Terminé</Badge>}
                 </div>
-                {res && (
-                  <Link href={resourceHref(res.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 12, color: "var(--nl-sage-deep)", fontWeight: 600, fontSize: 14, textDecoration: "none" }}>
-                    <FileText size={15} strokeWidth={1.7} /> Fiche : {res.title}
-                  </Link>
-                )}
-                <div className={s.daysScroll} aria-label="Cases à cocher, jour par jour">
-                  {days.map((d) => {
-                    const l = fmtDayLabel(d);
-                    const future = d > today;
-                    const tooOld = d < addDays(today, -30);
-                    return (
-                      <div key={d} className={`${s.dayCol} ${d === today ? s.dayColToday : ""}`}>
-                        <span>{l.weekday}</span>
-                        <span>{l.day}</span>
-                        {future ? (
-                          <span style={{ width: 40, height: 40, borderRadius: 12, border: "1px dashed var(--nl-border)", opacity: 0.5 }} aria-hidden="true" />
-                        ) : (
-                          <PawCheck
-                            homeworkId={h.id}
-                            dogId={r.dog_id}
-                            day={d}
-                            checked={done.has(d)}
-                            readOnly={readOnly || tooOld}
-                            size="sm"
-                            label={`${h.title}, ${l.weekday} ${l.day} : ${done.has(d) ? "fait, décocher" : "cocher"}`}
-                          />
-                        )}
-                      </div>
-                    );
-                  })}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", marginTop: 12 }}>
+                  {exerciseHref && (
+                    <Link href={exerciseHref(h.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--nl-sage-deep)", fontWeight: 600, fontSize: 14, textDecoration: "none" }}>
+                      <ListChecks size={15} strokeWidth={1.7} /> Voir la fiche de l&apos;exercice
+                    </Link>
+                  )}
+                  {h.resource && (
+                    <Link href={resourceHref(h.resource.id)} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--nl-sage-deep)", fontWeight: 600, fontSize: 14, textDecoration: "none" }}>
+                      <FileText size={15} strokeWidth={1.7} /> Fiche : {h.resource.title}
+                    </Link>
+                  )}
                 </div>
               </div>
-            );
-          })
+            ))}
+            {exerciseHref && (
+              <Link href="/espace/exercices" className="nl-btn-inline" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 14, minHeight: 48, padding: "0 18px", borderRadius: 999, background: "var(--nl-sage-dark)", color: "#fbfaf4", fontWeight: 700, textDecoration: "none" }}>
+                <Footprints size={18} strokeWidth={1.7} /> Les faire dans Mes exercices
+              </Link>
+            )}
+          </>
         )}
         {r.equipment && (
           <p className="nl-prose" style={{ marginTop: 14, display: "flex", gap: 8 }}>

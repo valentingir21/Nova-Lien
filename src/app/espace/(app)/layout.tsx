@@ -1,12 +1,15 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { CalendarDays, CircleUserRound, Dog, FolderHeart, House, Lock, NotebookPen, Target, Wallet } from "lucide-react";
+import { CalendarDays, CircleUserRound, Dog, Footprints, FolderHeart, House, Lock, NotebookPen, Target, Wallet } from "lucide-react";
 import { getEspaceContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signedUrls } from "@/lib/storage";
 import { Brand } from "@/components/private/brand/Brand";
 import { BackToSite, SideNav, SignOutButton, TabBar, type NavItem } from "@/components/private/shell/Nav";
 import { DuoSwitcher } from "@/components/private/shell/DuoSwitcher";
+import { ExerciseSyncProvider, SyncIndicator } from "@/components/private/exercises/SyncProvider";
+import { loadToday } from "@/lib/espace/exercises";
+import { remainingToday } from "@/lib/domain/exercises";
 import s from "@/components/private/shell/shell.module.css";
 
 const ic = (I: typeof House) => <I size={20} strokeWidth={1.5} aria-hidden="true" />;
@@ -21,7 +24,7 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
     if (!prefs?.onboarded_at) redirect("/espace/bienvenue");
   }
 
-  const [photos, { count: toConfirm }] = await Promise.all([
+  const [photos, { count: toConfirm }, today] = await Promise.all([
     signedUrls(supabase, "dog-photos", ctx.duos.map((d) => d.photo_path)),
     supabase
       .from("appointments")
@@ -29,13 +32,15 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
       .eq("dog_id", ctx.duo.id)
       .eq("status", "to_confirm")
       .gte("starts_at", new Date().toISOString()),
+    loadToday(ctx.duo.id, supabase),
   ]);
 
   const items: NavItem[] = [
     { href: "/espace", label: "Accueil", icon: ic(House), tab: true, exact: true },
-    { href: "/espace/duo", label: "Mon duo", icon: ic(Dog), tab: true },
-    { href: "/espace/seances", label: "Mes séances", icon: ic(NotebookPen), tab: true },
-    { href: "/espace/rendez-vous", label: "Rendez-vous", icon: ic(CalendarDays), tab: true, count: toConfirm ?? 0 },
+    { href: "/espace/exercices", label: "Mes exercices", tabLabel: "Exercices", icon: ic(Footprints), tab: true, center: true, dot: remainingToday(today.plan) > 0 },
+    { href: "/espace/seances", label: "Mes séances", tabLabel: "Séances", icon: ic(NotebookPen), tab: true },
+    { href: "/espace/rendez-vous", label: "Rendez-vous", tabLabel: "Rendez-vous", icon: ic(CalendarDays), tab: true, count: toConfirm ?? 0 },
+    { href: "/espace/duo", label: "Mon duo", icon: ic(Dog) },
     { href: "/espace/objectifs", label: "Nos objectifs", icon: ic(Target) },
     { href: "/espace/forfait", label: "Mon forfait", icon: ic(Wallet) },
     { href: "/espace/ressources", label: "Mes ressources", icon: ic(FolderHeart) },
@@ -44,7 +49,7 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
   const duos = ctx.duos.map((d) => ({ id: d.id, name: d.name, photo: d.photo_path ? photos.get(d.photo_path) ?? null : null }));
 
   return (
-    <>
+    <ExerciseSyncProvider readOnly={ctx.readOnly}>
       {ctx.preview && (
         <div className={s.preview} role="status">
           <Lock size={16} strokeWidth={1.6} aria-hidden="true" />
@@ -85,6 +90,7 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
           </>
         }
       />
-    </>
+      <SyncIndicator />
+    </ExerciseSyncProvider>
   );
 }

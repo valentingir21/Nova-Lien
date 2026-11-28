@@ -15,6 +15,12 @@ export type NavItem = {
   /** Affiché dans la barre d'onglets mobile (sinon dans « Plus »). */
   tab?: boolean;
   count?: number;
+  /** Pastille discrète sans chiffre (ex. exercices restant à faire aujourd'hui). */
+  dot?: boolean;
+  /** Libellé court dans la barre d'onglets mobile. */
+  tabLabel?: string;
+  /** Onglet central mis en valeur dans la barre mobile. */
+  center?: boolean;
   group?: string;
   exact?: boolean;
 };
@@ -40,6 +46,7 @@ export function SideNav({ items }: { items: NavItem[] }) {
                 {it.icon}
                 {it.label}
                 {!!it.count && <span className={s.navCount}>{it.count}</span>}
+                {!it.count && it.dot && <span className={s.navDot} aria-label="À faire aujourd'hui" />}
               </Link>
             </li>
           );
@@ -53,10 +60,14 @@ export function SideNav({ items }: { items: NavItem[] }) {
 export function TabBar({ items, extra }: { items: NavItem[]; extra?: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const tabs = items.filter((i) => i.tab).slice(0, 4);
+  const picked = items.filter((i) => i.tab).slice(0, 4);
+  // L'onglet « central » prend la place du milieu (3e position sur 5).
+  const center = picked.find((i) => i.center);
+  const others = picked.filter((i) => i !== center);
+  const tabs = center ? [...others.slice(0, 2), center, ...others.slice(2)] : picked;
   const more = items.filter((i) => !tabs.includes(i));
   const moreActive = more.some((i) => isActive(pathname, i));
-  const moreCount = more.reduce((n, i) => n + (i.count ?? 0), 0);
+  const moreCount = more.reduce((n, i) => n + (i.count ?? 0) + (i.dot ? 1 : 0), 0);
 
   return (
     <>
@@ -64,10 +75,11 @@ export function TabBar({ items, extra }: { items: NavItem[]; extra?: React.React
         {tabs.map((it) => {
           const on = isActive(pathname, it);
           return (
-            <Link key={it.href} href={it.href} className={`${s.tab} ${on ? s.tabOn : ""}`} aria-current={on ? "page" : undefined}>
-              {it.icon}
-              {it.label}
+            <Link key={it.href} href={it.href} className={`${s.tab} ${on ? s.tabOn : ""} ${it.center ? s.tabCenter : ""}`} aria-current={on ? "page" : undefined}>
+              {it.center ? <span className={s.tabCenterIcon}>{it.icon}</span> : it.icon}
+              <span className={s.tabLabel}>{it.tabLabel ?? it.label}</span>
               {!!it.count && <span className={s.tabDot} aria-label={`${it.count} nouveau(x)`} />}
+              {!it.count && it.dot && <span className={s.tabDot} aria-label="À faire aujourd'hui" />}
             </Link>
           );
         })}
