@@ -22,6 +22,8 @@ export async function cleanupE2E(db: SupabaseClient<any>) {
     await db.from("clients").delete().in("id", clientIds);
   }
   await db.from("notification_log").delete().ilike("recipient", "e2e-%");
+  // Notifications de la cloche créées par les tests sur les comptes de démo (réponses « Test e2e : … »).
+  await db.from("client_notifications").delete().ilike("body", "Test e2e%");
   await db.from("contact_requests").delete().ilike("email", "e2e-%");
   let page = 1;
   for (;;) {
