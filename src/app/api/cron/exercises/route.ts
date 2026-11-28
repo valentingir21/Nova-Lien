@@ -120,9 +120,11 @@ export async function GET(request: NextRequest) {
     if (done) digest = "déjà envoyé";
     else {
       const since = addDays(today, -1);
-      const [{ data: logs }, inbox] = await Promise.all([
+      const [{ data: logs }, inbox, { count: requestsNew }, { count: contactsNew }] = await Promise.all([
         db.from("exercise_logs").select("dog_id, feeling, note, created_at, dogs(name, clients(first_name, last_name))").gte("created_at", new Date(now.getTime() - 24 * 3600 * 1000).toISOString()),
         exerciseInbox(db),
+        db.from("client_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+        db.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
       ]);
       const byDog = new Map<string, DigestLine & { e: number; m: number; h: number }>();
       for (const l of logs ?? []) {
@@ -136,7 +138,7 @@ export async function GET(request: NextRequest) {
         byDog.set(l.dog_id, cur);
       }
       const lines = [...byDog.values()].map((x) => ({ ...x, feelings: [x.e && `${x.e} facile`, x.m && `${x.m} mitigé`, x.h && `${x.h} difficile`].filter(Boolean).join(", ") }));
-      const nothing = lines.length === 0 && !inbox.blocked.length && !inbox.levelRequests.length && !inbox.videos.length;
+      const nothing = lines.length === 0 && !inbox.blocked.length && !inbox.levelRequests.length && !inbox.videos.length && !requestsNew && !contactsNew;
       if (nothing) digest = "rien à signaler";
       else {
         const res = await sendNotification("email", {
@@ -150,6 +152,8 @@ export async function GET(request: NextRequest) {
             levelRequests: inbox.levelRequests.length,
             videos: inbox.videos.filter((v) => v.at >= since).length,
             inactive: inbox.inactive.map((d) => `${d.name} (${d.client})`),
+            requests: requestsNew ?? 0,
+            contacts: contactsNew ?? 0,
             url: `${appUrl()}/admin`,
           }),
         });

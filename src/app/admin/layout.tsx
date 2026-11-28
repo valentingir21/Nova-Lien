@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { reportsToWrite } from "@/lib/admin/counters";
 import { Brand } from "@/components/private/brand/Brand";
 import { ToastProvider } from "@/components/private/ui/Toast";
+import { GlobalSearch } from "@/components/private/admin/GlobalSearch";
 import { BackToSite, SideNav, SignOutButton, TabBar, type NavItem } from "@/components/private/shell/Nav";
 import s from "@/components/private/shell/shell.module.css";
 
@@ -22,7 +23,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
   const discreet = (await cookies()).get("nl_discreet")?.value === "1";
   const supabase = await createClient();
-  const [{ count: contacts }, toWrite, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
+  const [{ count: requests }, { count: contacts }, toWrite, { count: feedback }, { count: testimonials }, { count: threads }] = await Promise.all([
+    supabase.from("client_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
     reportsToWrite(supabase),
     supabase.from("client_feedback").select("id", { count: "exact", head: true }).not("submitted_at", "is", null).is("read_by_admin_at", null),
@@ -30,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     supabase.from("exercise_threads").select("id", { count: "exact", head: true }).eq("status", "open").is("admin_read_at", null),
   ]);
   const items: NavItem[] = [
-    { href: "/admin", label: "Tableau de bord", tabLabel: "Accueil", icon: ic(LayoutDashboard), tab: true, exact: true, count: (feedback ?? 0) + (threads ?? 0) },
+    { href: "/admin", label: "Tableau de bord", tabLabel: "Accueil", icon: ic(LayoutDashboard), tab: true, exact: true, count: (feedback ?? 0) + (threads ?? 0) + (requests ?? 0) },
     { href: "/admin/dossiers", label: "Dossiers", icon: ic(Users), tab: true },
     { href: "/admin/demandes", label: "Demandes de contact", icon: ic(Inbox), count: contacts ?? 0 },
     { href: "/admin/ajout-rapide", label: "Ajout rapide", tabLabel: "Ajouter", icon: ic(Plus), tab: true },
@@ -62,6 +64,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <main className={`${s.content} ${s.contentWide}`}>{children}</main>
           </div>
         </div>
+        <GlobalSearch />
         <TabBar
           items={items}
           extra={

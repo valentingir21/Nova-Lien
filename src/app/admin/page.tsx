@@ -1,6 +1,9 @@
 import Link from "next/link";
-import { AlertTriangle, BellRing, CalendarClock, Dog, HeartHandshake, HelpCircle, MailQuestion, MessageSquareHeart, NotebookPen, Plus, TrendingUp, Video } from "lucide-react";
+import { AlertTriangle, Inbox, BellRing, CalendarClock, Dog, HeartHandshake, HelpCircle, MailQuestion, MessageSquareHeart, NotebookPen, Plus, TrendingUp, Video } from "lucide-react";
 import { reportsToWrite } from "@/lib/admin/counters";
+import { packageProgress } from "@/lib/domain/progress";
+import { GlobalSearch } from "@/components/private/admin/GlobalSearch";
+import { CancelFromRequest, MarkDone, RequestDone } from "@/components/private/admin/DashboardTools";
 import { exerciseInbox, type InboxDog, type InboxItem } from "@/lib/admin/exerciseInbox";
 import { createClient } from "@/lib/supabase/server";
 import { signedUrls } from "@/lib/storage";
@@ -19,6 +22,27 @@ export default async function AdminHome() {
   const today = parisYmd();
   const dayStart = parisToUtc(today).toISOString();
   const weekEnd = parisToUtc(addDays(today, 8)).toISOString();
+
+  const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString();
+  const [{ data: requests }, { count: newContacts }, { data: stale }, { data: lateInvites }, { data: activePkgs }, { data: bilans }] = await Promise.all([
+    supabase.from("client_requests").select("id, kind, body, availability, created_at, appointment_id, dog_id, dogs(id, name), clients(first_name, last_name), appointments(starts_at)").eq("status", "new").order("created_at"),
+    supabase.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("appointments").select("id, starts_at, type, dogs(id, name, clients(first_name))").in("status", ["confirmed", "to_confirm"]).lt("starts_at", parisToUtc(today).toISOString()).gte("starts_at", parisToUtc(addDays(today, -60)).toISOString()).order("starts_at"),
+    supabase.from("clients").select("id, first_name, last_name, invited_at, dogs(id, name)").is("activated_at", null).not("invited_at", "is", null).lt("invited_at", threeDaysAgo).is("archived_at", null),
+    supabase.from("packages").select("id, title, sessions_count, dog_id, dogs(id, name, archived_at, clients(first_name))"),
+    supabase.from("appointments").select("id, starts_at, dogs(id, name, breed, age_text, clients(first_name, housing, household), duo_problems(id))").eq("type", "bilan").eq("status", "done").gte("starts_at", parisToUtc(addDays(today, -90)).toISOString()),
+  ]);
+  const pkgIds = (activePkgs ?? []).map((p) => p.id);
+  const { data: pkgAppts } = pkgIds.length ? await supabase.from("appointments").select("id, package_id, starts_at, status").in("package_id", pkgIds) : { data: [] };
+  const ending = (activePkgs ?? []).filter((p) => {
+    const d = p.dogs as unknown as { archived_at: string | null } | null;
+    return d && !d.archived_at && packageProgress(p, pkgAppts ?? []).remaining === 1;
+  });
+  const emptyBilans = (bilans ?? []).filter((b) => {
+    const d = b.dogs as unknown as { breed: string | null; age_text: string | null; clients: { housing: string | null; household: string | null }; duo_problems: { id: string }[] } | null;
+    return d && !d.breed && !d.age_text && !d.clients?.household && !(d.duo_problems ?? []).length;
+  });
+  const REQ: Record<string, string> = { correction: "Signale une correction", cancellation: "Ne pourra pas venir", renewal: "« Et après ? »", checkin: "A réévalué sa charge mentale", contact_update: "A mis à jour ses coordonnées" };
 
   const [week, rtw, feedback, pendingInvites, skipped, inbox] = await Promise.all([
     supabase
@@ -113,6 +137,161 @@ export default async function AdminHome() {
           </Card>
         ))}
       </div>
+
+      <GlobalSearch inline />
+
+      {todayList.length > 0 && (
+        <Card style={{ marginBottom: 12 }}>
+          <div className={a.listTitle}>
+            <h2>La journée</h2>
+          </div>
+          <div className={a.dayline}>
+            {todayList.map((x) => {
+              const dog = x.dogs as unknown as DogJoin | null;
+              return (
+                <div key={x.id} className={a.daylineItem}>
+                  <span className={a.daylineTime}>{fmtHour(x.starts_at)}</span>
+                  <span style={{ minWidth: 0 }}>
+                    <strong>{who(dog)}</strong>
+                    <span style={{ display: "block", fontSize: 13.5, color: "var(--nl-muted)" }}>
+                      {labelOf(APPOINTMENT_TYPES, x.type)}
+                      {x.place_label ? ` · ${x.place_label}` : ""}
+                    </span>
+                  </span>
+                  <ButtonLink href={`/admin/rendez-vous/${x.id}/preparer`} size="sm">
+                    Préparer ma séance
+                  </ButtonLink>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
+      {((requests ?? []).length > 0 || (newContacts ?? 0) > 0) && (
+        <Card id="a-traiter" style={{ marginBottom: 12 }}>
+          <div className={a.listTitle}>
+            <h2>À traiter</h2>
+            {(requests ?? []).length > 0 && <Badge tone="sage">{(requests ?? []).length}</Badge>}
+          </div>
+          {(newContacts ?? 0) > 0 && (
+            <Link href="/admin/demandes" className={a.row}>
+              <span className={a.avatar}>
+                <Inbox size={20} strokeWidth={1.4} />
+              </span>
+              <span className={a.rowMain}>
+                <span className={a.rowTitle} style={{ display: "block" }}>
+                  {newContacts} nouvelle{(newContacts ?? 0) > 1 ? "s" : ""} demande{(newContacts ?? 0) > 1 ? "s" : ""} de contact
+                </span>
+                <span className={a.rowSub} style={{ display: "block" }}>
+                  Depuis le formulaire du site
+                </span>
+              </span>
+            </Link>
+          )}
+          {(requests ?? []).map((r) => {
+            const dog = r.dogs as unknown as { id: string; name: string } | null;
+            const cl = r.clients as unknown as { first_name: string; last_name: string } | null;
+            const ap = r.appointments as unknown as { starts_at: string } | null;
+            return (
+              <div key={r.id} className={a.row} style={{ flexWrap: "wrap" }}>
+                <span className={a.rowMain} style={{ flex: "1 1 220px" }}>
+                  <span className={a.rowTitle} style={{ display: "block" }}>
+                    {dog ? <Link href={`/admin/dossiers/${dog.id}`}>{dog.name}</Link> : null} {cl ? `· ${cl.first_name}` : ""} : {REQ[r.kind] ?? r.kind}
+                    {ap ? ` (${fmtLong(ap.starts_at)} à ${fmtHour(ap.starts_at)})` : ""}
+                  </span>
+                  <span className={a.rowSub} style={{ display: "block" }}>
+                    {fmtShort(r.created_at)}
+                    {r.body ? ` · « ${r.body.slice(0, 120)}${r.body.length > 120 ? "…" : ""} »` : ""}
+                    {r.availability ? ` · Disponibilités : ${r.availability}` : ""}
+                  </span>
+                </span>
+                <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {r.kind === "cancellation" && dog && (
+                    <>
+                      <ButtonLink href={`/admin/rendez-vous?vue=semaine&date=${ap ? parisYmd(ap.starts_at) : today}`} variant="secondary" size="sm">
+                        Reporter
+                      </ButtonLink>
+                      <CancelFromRequest id={r.id} />
+                    </>
+                  )}
+                  <RequestDone id={r.id} />
+                </span>
+              </div>
+            );
+          })}
+        </Card>
+      )}
+
+      {(stale ?? []).length + (lateInvites ?? []).length + ending.length + emptyBilans.length > 0 && (
+        <Card tone="cream" style={{ marginBottom: 12 }}>
+          <div className={a.listTitle}>
+            <h2>Petites relances</h2>
+          </div>
+          {(stale ?? []).map((x) => {
+            const dog = x.dogs as unknown as { id: string; name: string; clients: { first_name: string } };
+            return (
+              <div key={x.id} className={a.row} style={{ flexWrap: "wrap" }}>
+                <span className={a.rowMain} style={{ flex: "1 1 220px" }}>
+                  <span className={a.rowTitle} style={{ display: "block" }}>
+                    {dog.name} · {labelOf(APPOINTMENT_TYPES, x.type)} du {fmtShort(x.starts_at)}
+                  </span>
+                  <span className={a.rowSub} style={{ display: "block" }}>
+                    Rendez-vous passé, pas encore marqué comme réalisé.
+                  </span>
+                </span>
+                <MarkDone id={x.id} />
+              </div>
+            );
+          })}
+          {(lateInvites ?? []).map((c) => {
+            const dog = (c.dogs as unknown as { id: string; name: string }[])[0];
+            return (
+              <Link key={c.id} href={dog ? `/admin/dossiers/${dog.id}` : "/admin/dossiers"} className={a.row}>
+                <span className={a.rowMain}>
+                  <span className={a.rowTitle} style={{ display: "block" }}>
+                    {c.first_name} {c.last_name}
+                    {dog ? ` · ${dog.name}` : ""}
+                  </span>
+                  <span className={a.rowSub} style={{ display: "block" }}>
+                    Invitation envoyée le {fmtShort(c.invited_at!)}, pas encore activée. Renvoyer l&apos;invitation ?
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+          {ending.map((p) => {
+            const dog = p.dogs as unknown as { id: string; name: string; clients: { first_name: string } };
+            return (
+              <Link key={p.id} href={`/admin/dossiers/${dog.id}?onglet=forfaits`} className={a.row}>
+                <span className={a.rowMain}>
+                  <span className={a.rowTitle} style={{ display: "block" }}>
+                    {dog.name} · {dog.clients.first_name}
+                  </span>
+                  <span className={a.rowSub} style={{ display: "block" }}>
+                    Plus qu&apos;une séance dans « {p.title} ». Proposer un renouvellement ?
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+          {emptyBilans.map((b) => {
+            const dog = b.dogs as unknown as { id: string; name: string };
+            return (
+              <Link key={b.id} href={`/admin/dossiers/${dog.id}?onglet=fiche`} className={a.row}>
+                <span className={a.rowMain}>
+                  <span className={a.rowTitle} style={{ display: "block" }}>
+                    {dog.name} : bilan du {fmtShort(b.starts_at)}
+                  </span>
+                  <span className={a.rowSub} style={{ display: "block" }}>
+                    La fiche du duo est encore presque vide. La compléter ?
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </Card>
+      )}
 
       <h2 style={{ fontSize: 18, margin: "4px 0 10px" }}>Entre les séances</h2>
       <div className={a.cols} style={{ marginBottom: 12 }}>

@@ -1015,3 +1015,122 @@ a.row:hover .rowTitle {
 .legendPending {
   background: var(--nl-soft-yellow);
 }
+
+/* Recherche globale */
+.searchBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--nl-border);
+  background: var(--nl-surface);
+  color: var(--nl-muted);
+  font-size: 14.5px;
+  cursor: text;
+  margin-bottom: 14px;
+  text-align: left;
+}
+.searchBar kbd {
+  margin-left: auto;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--nl-cream);
+  color: var(--nl-body);
+}
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  min-height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--nl-border-strong);
+  background: var(--nl-surface);
+}
+.searchField input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 16px;
+  min-width: 0;
+}
+.searchList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+.searchList button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--nl-ink);
+}
+.searchList button span {
+  display: grid;
+  min-width: 0;
+}
+.searchList small {
+  color: var(--nl-muted);
+  font-size: 12.5px;
+}
+.searchList em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--nl-sage-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+.searchList .searchActive {
+  background: var(--nl-sage-mist);
+}
+.searchEmpty {
+  padding: 12px;
+  color: var(--nl-muted);
+}
+.dayline {
+  display: grid;
+  gap: 8px;
+}
+.daylineItem {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--nl-cream-soft);
+}
+@media (max-width: 560px) {
+  .daylineItem {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+  .daylineItem > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+.daylineTime {
+  font-family: var(--nl-font-display);
+  font-weight: 700;
+  font-size: 17px;
+}

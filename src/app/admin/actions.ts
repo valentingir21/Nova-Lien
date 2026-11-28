@@ -735,3 +735,68 @@ export async function refreshPublicPrices(): Promise<R> {
   revalidatePath("/services");
   return { ok: true };
 }
+
+/* =============================== Fil « À traiter » =============================== */
+
+/** Marque une demande du client comme traitée (avec une issue facultative). */
+export async function markRequestDone(id: string, outcome?: string): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  if (!uuid.safeParse(id).success) return fail("Requête invalide.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("client_requests").update({ status: "done", handled_at: new Date().toISOString(), outcome: outcome?.slice(0, 200) ?? null }).eq("id", id);
+  if (error) return fail("Action impossible.");
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+/** « Je ne pourrai pas venir » : Amandine annule le rendez-vous (le client est prévenu). */
+export async function cancelFromRequest(requestId: string): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  const supabase = await createClient();
+  const { data: req } = await supabase.from("client_requests").select("appointment_id").eq("id", requestId).single();
+  if (!req?.appointment_id) return fail("Rendez-vous introuvable.");
+  const r = await setAppointmentStatus(req.appointment_id, "cancelled");
+  if (!r.ok) return r;
+  return markRequestDone(requestId, "Rendez-vous annulé");
+}
+
+/** Relance : marquer comme réalisé un rendez-vous passé resté « confirmé ». */
+export async function markAppointmentDone(id: string): Promise<R> {
+  return setAppointmentStatus(id, "done");
+}
+
+/* =============================== Recherche globale =============================== */
+
+export type SearchHit = { href: string; title: string; sub: string; kind: "duo" | "compte rendu" | "demande" };
+
+/** Recherche globale (Cmd/Ctrl + K) : clients, chiens, téléphones, comptes rendus, demandes de contact. */
+export async function globalSearch(q: string): Promise<SearchHit[]> {
+  if (!(await guard())) return [];
+  const term = q.trim().slice(0, 80);
+  if (term.length < 2) return [];
+  const supabase = await createClient();
+  const like = `%${term.replace(/[%_,()]/g, " ")}%`;
+  const [{ data: duos }, { data: reports }, { data: contacts }] = await Promise.all([
+    supabase.rpc("search_duos", { q: term, filter: "all", lim: 8, off: 0 }),
+    supabase.from("session_reports").select("id, session_number, session_total, session_date, goal, dogs!inner(name)").or(`goal.ilike.${like},worked_details.ilike.${like}`).limit(5),
+    supabase.from("contact_requests").select("id, full_name, dog_name, created_at").or(`full_name.ilike.${like},dog_name.ilike.${like},phone.ilike.${like},email.ilike.${like}`).limit(4),
+  ]);
+  const { data: byDog } = await supabase.from("session_reports").select("id, session_number, session_total, session_date, goal, dogs!inner(name)").ilike("dogs.name", like).order("session_date", { ascending: false }).limit(4);
+  const seen = new Set<string>();
+  const reportHits = [...(byDog ?? []), ...(reports ?? [])].filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)));
+  return [
+    ...((duos ?? []) as { dog_id: string; dog_name: string; client_first_name: string; client_last_name: string; phone: string | null }[]).map((d) => ({
+      href: `/admin/dossiers/${d.dog_id}`,
+      title: `${d.dog_name} · ${d.client_first_name} ${d.client_last_name}`.trim(),
+      sub: d.phone ?? "Dossier",
+      kind: "duo" as const,
+    })),
+    ...reportHits.slice(0, 6).map((r) => ({
+      href: `/admin/comptes-rendus/${r.id}`,
+      title: `${(r.dogs as unknown as { name: string }).name} : séance ${r.session_number ?? ""}${r.session_total ? `/${r.session_total}` : ""}`.trim(),
+      sub: r.goal ? r.goal.slice(0, 80) : new Date(r.session_date).toLocaleDateString("fr-FR"),
+      kind: "compte rendu" as const,
+    })),
+    ...(contacts ?? []).map((c) => ({ href: `/admin/demandes/${c.id}`, title: `${c.full_name}${c.dog_name ? ` · ${c.dog_name}` : ""}`, sub: "Demande de contact", kind: "demande" as const })),
+  ];
+}

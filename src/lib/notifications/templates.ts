@@ -201,6 +201,9 @@ export function adminDigestEmail(p: {
   levelRequests: number;
   videos: number;
   inactive: string[];
+  /** Fil « À traiter » : demandes des clients (corrections, suites, réévaluations…) et demandes de contact du site. */
+  requests?: number;
+  contacts?: number;
   url: string;
 }): Email {
   const rows = p.lines
@@ -214,6 +217,8 @@ export function adminDigestEmail(p: {
     p.blocked ? `${p.blocked} blocage${p.blocked > 1 ? "s" : ""} signalé${p.blocked > 1 ? "s" : ""}` : null,
     p.levelRequests ? `${p.levelRequests} demande${p.levelRequests > 1 ? "s" : ""} de passage de niveau` : null,
     p.videos ? `${p.videos} nouvelle${p.videos > 1 ? "s" : ""} vidéo${p.videos > 1 ? "s" : ""}` : null,
+    p.requests ? `${p.requests} demande${p.requests > 1 ? "s" : ""} de clients à traiter` : null,
+    p.contacts ? `${p.contacts} nouvelle${p.contacts > 1 ? "s" : ""} demande${p.contacts > 1 ? "s" : ""} de contact` : null,
   ].filter(Boolean) as string[];
   const html = layout({
     preheader: `Les entraînements de vos duos ces dernières 24 heures.`,
