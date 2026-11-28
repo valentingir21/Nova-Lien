@@ -14,7 +14,7 @@ export async function buildClientExport(clientId: string, opts: { full: boolean 
   const { data: dogs } = await db.from("dogs").select("*").eq("client_id", clientId);
   const dogIds = (dogs ?? []).map((d) => d.id);
   const inDogs = <T,>(p: PromiseLike<{ data: T | null }>) => p;
-  const [prefs, problems, objectives, packages, appointments, reports, homework, checks, feedback, media, milestones, testimonials] = await Promise.all([
+  const [prefs, problems, objectives, packages, appointments, reports, exercises, logs, feedback, media, milestones, testimonials, threads, messages, pauses, plans, reminders] = await Promise.all([
     db.from("client_preferences").select("*").eq("client_id", clientId).maybeSingle(),
     inDogs(db.from("duo_problems").select("*").in("dog_id", dogIds)),
     inDogs(db.from("duo_objectives").select("*").in("dog_id", dogIds)),
@@ -25,12 +25,17 @@ export async function buildClientExport(clientId: string, opts: { full: boolean 
         ? db.from("session_reports").select("*").in("dog_id", dogIds)
         : db.from("session_reports").select("*").in("dog_id", dogIds).eq("status", "published"),
     ),
-    inDogs(db.from("homework").select("*").in("dog_id", dogIds)),
-    inDogs(db.from("homework_checks").select("homework_id, day, created_at").in("dog_id", dogIds)),
+    inDogs(db.from("duo_exercises").select("*").in("dog_id", dogIds)),
+    inDogs(db.from("exercise_logs").select("exercise_id, day, slot, source, feeling, note, done_by, media_path, media_kind, created_at").in("dog_id", dogIds)),
     inDogs(db.from("client_feedback").select("*").in("dog_id", dogIds)),
     inDogs(db.from("media").select("id, dog_id, report_id, feedback_id, kind, storage_path, external_url, caption, created_at").in("dog_id", dogIds)),
     inDogs(db.from("milestones").select("*").in("dog_id", dogIds)),
     db.from("testimonials").select("*").eq("client_id", clientId),
+    inDogs(db.from("exercise_threads").select("id, exercise_id, kind, status, decision, admin_read_at, created_at").in("dog_id", dogIds)),
+    inDogs(db.from("exercise_messages").select("thread_id, author_role, body, media_path, media_kind, created_at").in("dog_id", dogIds)),
+    inDogs(db.from("duo_pauses").select("dog_id, start_date, end_date, reason, created_at").in("dog_id", dogIds)),
+    inDogs(db.from("exercise_day_plans").select("exercise_id, weekdays").in("dog_id", dogIds)),
+    db.from("reminder_preferences").select("*").eq("client_id", clientId).maybeSingle(),
   ]);
   const publishedIds = new Set((reports.data ?? []).map((r) => r.id));
   const out: Record<string, unknown> = {
@@ -45,8 +50,13 @@ export async function buildClientExport(clientId: string, opts: { full: boolean 
     packages: packages.data,
     appointments: appointments.data,
     session_reports: reports.data,
-    homework: opts.full ? homework.data : (homework.data ?? []).filter((h) => publishedIds.has(h.report_id)),
-    homework_checks: checks.data,
+    exercises: opts.full ? exercises.data : (exercises.data ?? []).filter((h) => !h.report_id || publishedIds.has(h.report_id)),
+    exercise_logs: logs.data,
+    exercise_threads: threads.data,
+    exercise_messages: messages.data,
+    pauses: pauses.data,
+    exercise_day_plans: plans.data,
+    reminder_preferences: reminders.data,
     feedback: feedback.data,
     media: opts.full ? media.data : (media.data ?? []).filter((m) => !m.report_id || publishedIds.has(m.report_id)),
     milestones: milestones.data,

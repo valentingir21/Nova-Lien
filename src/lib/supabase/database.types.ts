@@ -352,6 +352,7 @@ export type Database = {
           development: Json
           dislikes: string | null
           health: string | null
+          household_members: string[]
           id: string
           life_rules: Json
           name: string
@@ -377,6 +378,7 @@ export type Database = {
           development?: Json
           dislikes?: string | null
           health?: string | null
+          household_members?: string[]
           id?: string
           life_rules?: Json
           name: string
@@ -402,6 +404,7 @@ export type Database = {
           development?: Json
           dislikes?: string | null
           health?: string | null
+          household_members?: string[]
           id?: string
           life_rules?: Json
           name?: string
@@ -421,6 +424,161 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duo_exercise_changes: {
+        Row: {
+          actor: string | null
+          created_at: string
+          dog_id: string
+          exercise_id: string
+          field: string
+          id: number
+          new_value: Json | null
+          old_value: Json | null
+        }
+        Insert: {
+          actor?: string | null
+          created_at?: string
+          dog_id: string
+          exercise_id: string
+          field: string
+          id?: never
+          new_value?: Json | null
+          old_value?: Json | null
+        }
+        Update: {
+          actor?: string | null
+          created_at?: string
+          dog_id?: string
+          exercise_id?: string
+          field?: string
+          id?: never
+          new_value?: Json | null
+          old_value?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duo_exercise_changes_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duo_exercise_changes_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "duo_exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duo_exercises: {
+        Row: {
+          category: string | null
+          closed_at: string | null
+          created_at: string
+          current_level: number | null
+          dog_id: string
+          duration_label: string | null
+          duration_minutes: number | null
+          end_date: string | null
+          frequency_label: string | null
+          frequency_target: number
+          frequency_type: string
+          id: string
+          instructions: string | null
+          level_label: string | null
+          position: number
+          report_id: string | null
+          resource_id: string | null
+          start_date: string
+          status: string
+          template_id: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          category?: string | null
+          closed_at?: string | null
+          created_at?: string
+          current_level?: number | null
+          dog_id: string
+          duration_label?: string | null
+          duration_minutes?: number | null
+          end_date?: string | null
+          frequency_label?: string | null
+          frequency_target?: number
+          frequency_type?: string
+          id?: string
+          instructions?: string | null
+          level_label?: string | null
+          position?: number
+          report_id?: string | null
+          resource_id?: string | null
+          start_date?: string
+          status?: string
+          template_id?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category?: string | null
+          closed_at?: string | null
+          created_at?: string
+          current_level?: number | null
+          dog_id?: string
+          duration_label?: string | null
+          duration_minutes?: number | null
+          end_date?: string | null
+          frequency_label?: string | null
+          frequency_target?: number
+          frequency_type?: string
+          id?: string
+          instructions?: string | null
+          level_label?: string | null
+          position?: number
+          report_id?: string | null
+          resource_id?: string | null
+          start_date?: string
+          status?: string
+          template_id?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duo_exercises_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duo_exercises_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "session_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duo_exercises_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duo_exercises_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -487,6 +645,44 @@ export type Database = {
           },
         ]
       }
+      duo_pauses: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          dog_id: string
+          end_date: string
+          id: string
+          reason: string | null
+          start_date: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          dog_id: string
+          end_date: string
+          id?: string
+          reason?: string | null
+          start_date: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          dog_id?: string
+          end_date?: string
+          id?: string
+          reason?: string | null
+          start_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duo_pauses_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       duo_problems: {
         Row: {
           actions_taken: string | null
@@ -540,75 +736,377 @@ export type Database = {
           },
         ]
       }
-      homework: {
+      exercise_day_plans: {
         Row: {
-          created_at: string
-          description: string | null
           dog_id: string
-          duration: string | null
-          end_date: string | null
-          frequency: string | null
-          id: string
-          level: string | null
-          position: number
-          report_id: string
-          resource_id: string | null
-          start_date: string
-          title: string
+          exercise_id: string
           updated_at: string
           updated_by: string | null
+          weekdays: number[]
         }
         Insert: {
-          created_at?: string
-          description?: string | null
           dog_id: string
-          duration?: string | null
-          end_date?: string | null
-          frequency?: string | null
-          id?: string
-          level?: string | null
-          position?: number
-          report_id: string
-          resource_id?: string | null
-          start_date?: string
-          title: string
+          exercise_id: string
           updated_at?: string
           updated_by?: string | null
+          weekdays?: number[]
         }
         Update: {
-          created_at?: string
-          description?: string | null
           dog_id?: string
-          duration?: string | null
-          end_date?: string | null
-          frequency?: string | null
-          id?: string
-          level?: string | null
-          position?: number
-          report_id?: string
-          resource_id?: string | null
-          start_date?: string
-          title?: string
+          exercise_id?: string
           updated_at?: string
           updated_by?: string | null
+          weekdays?: number[]
         }
         Relationships: [
           {
-            foreignKeyName: "homework_dog_id_fkey"
+            foreignKeyName: "exercise_day_plans_dog_id_fkey"
             columns: ["dog_id"]
             isOneToOne: false
             referencedRelation: "dogs"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "homework_report_id_fkey"
-            columns: ["report_id"]
+            foreignKeyName: "exercise_day_plans_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: true
+            referencedRelation: "duo_exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_logs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          day: string
+          dog_id: string
+          done_by: string | null
+          exercise_id: string
+          feeling: string | null
+          id: string
+          media_kind: string | null
+          media_path: string | null
+          note: string | null
+          op_id: string | null
+          slot: number
+          source: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          day: string
+          dog_id: string
+          done_by?: string | null
+          exercise_id: string
+          feeling?: string | null
+          id?: string
+          media_kind?: string | null
+          media_path?: string | null
+          note?: string | null
+          op_id?: string | null
+          slot?: number
+          source?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          day?: string
+          dog_id?: string
+          done_by?: string | null
+          exercise_id?: string
+          feeling?: string | null
+          id?: string
+          media_kind?: string | null
+          media_path?: string | null
+          note?: string | null
+          op_id?: string | null
+          slot?: number
+          source?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_logs_dog_id_fkey"
+            columns: ["dog_id"]
             isOneToOne: false
-            referencedRelation: "session_reports"
+            referencedRelation: "dogs"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "homework_resource_id_fkey"
+            foreignKeyName: "exercise_logs_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "duo_exercises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_messages: {
+        Row: {
+          author_id: string | null
+          author_role: string
+          body: string | null
+          created_at: string
+          dog_id: string
+          id: string
+          media_kind: string | null
+          media_path: string | null
+          thread_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          author_role?: string
+          body?: string | null
+          created_at?: string
+          dog_id: string
+          id?: string
+          media_kind?: string | null
+          media_path?: string | null
+          thread_id: string
+        }
+        Update: {
+          author_id?: string | null
+          author_role?: string
+          body?: string | null
+          created_at?: string
+          dog_id?: string
+          id?: string
+          media_kind?: string | null
+          media_path?: string | null
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_messages_dog_id_fkey"
+            columns: ["dog_id"]
+            isOneToOne: false
+            referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_template_levels: {
+        Row: {
+          advance_criteria: string | null
+          back_criteria: string | null
+          context: string | null
+          created_at: string
+          id: string
+          name: string
+          position: number
+          template_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          advance_criteria?: string | null
+          back_criteria?: string | null
+          context?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          template_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          advance_criteria?: string | null
+          back_criteria?: string | null
+          context?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          template_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_template_levels_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_template_media: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          resource_id: string
+          template_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          position?: number
+          resource_id: string
+          template_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          resource_id?: string
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_template_media_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exercise_template_media_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_template_steps: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          position: number
+          template_id: string
+          tip: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          position?: number
+          template_id: string
+          tip?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          position?: number
+          template_id?: string
+          tip?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_template_steps_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "exercise_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exercise_templates: {
+        Row: {
+          category: string | null
+          common_mistakes: string | null
+          created_at: string
+          duration_minutes: number | null
+          easier_variant: string | null
+          equipment: string[]
+          frequency_target: number
+          frequency_type: string
+          harder_variant: string | null
+          id: string
+          is_demo: boolean
+          is_example: boolean
+          objective: string | null
+          position: number
+          resource_id: string | null
+          setup: string | null
+          status: string
+          stop_if: string | null
+          stress_signals: string | null
+          success_criteria: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+          why: string | null
+        }
+        Insert: {
+          category?: string | null
+          common_mistakes?: string | null
+          created_at?: string
+          duration_minutes?: number | null
+          easier_variant?: string | null
+          equipment?: string[]
+          frequency_target?: number
+          frequency_type?: string
+          harder_variant?: string | null
+          id?: string
+          is_demo?: boolean
+          is_example?: boolean
+          objective?: string | null
+          position?: number
+          resource_id?: string | null
+          setup?: string | null
+          status?: string
+          stop_if?: string | null
+          stress_signals?: string | null
+          success_criteria?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          why?: string | null
+        }
+        Update: {
+          category?: string | null
+          common_mistakes?: string | null
+          created_at?: string
+          duration_minutes?: number | null
+          easier_variant?: string | null
+          equipment?: string[]
+          frequency_target?: number
+          frequency_type?: string
+          harder_variant?: string | null
+          id?: string
+          is_demo?: boolean
+          is_example?: boolean
+          objective?: string | null
+          position?: number
+          resource_id?: string | null
+          setup?: string | null
+          status?: string
+          stop_if?: string | null
+          stress_signals?: string | null
+          success_criteria?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          why?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exercise_templates_resource_id_fkey"
             columns: ["resource_id"]
             isOneToOne: false
             referencedRelation: "resources"
@@ -616,44 +1114,65 @@ export type Database = {
           },
         ]
       }
-      homework_checks: {
+      exercise_threads: {
         Row: {
-          checked_by: string | null
+          admin_read_at: string | null
+          client_read_at: string | null
           created_at: string
-          day: string
+          created_by: string | null
+          decision: string | null
           dog_id: string
-          homework_id: string
+          exercise_id: string
           id: string
+          kind: string
+          resolved_at: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
         }
         Insert: {
-          checked_by?: string | null
+          admin_read_at?: string | null
+          client_read_at?: string | null
           created_at?: string
-          day: string
+          created_by?: string | null
+          decision?: string | null
           dog_id: string
-          homework_id: string
+          exercise_id: string
           id?: string
+          kind: string
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Update: {
-          checked_by?: string | null
+          admin_read_at?: string | null
+          client_read_at?: string | null
           created_at?: string
-          day?: string
+          created_by?: string | null
+          decision?: string | null
           dog_id?: string
-          homework_id?: string
+          exercise_id?: string
           id?: string
+          kind?: string
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "homework_checks_dog_id_fkey"
+            foreignKeyName: "exercise_threads_dog_id_fkey"
             columns: ["dog_id"]
             isOneToOne: false
             referencedRelation: "dogs"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "homework_checks_homework_id_fkey"
-            columns: ["homework_id"]
+            foreignKeyName: "exercise_threads_exercise_id_fkey"
+            columns: ["exercise_id"]
             isOneToOne: false
-            referencedRelation: "homework"
+            referencedRelation: "duo_exercises"
             referencedColumns: ["id"]
           },
         ]
@@ -729,6 +1248,7 @@ export type Database = {
           day: string
           description: string | null
           dog_id: string
+          exercise_id: string | null
           id: string
           kind: string
           report_id: string | null
@@ -740,6 +1260,7 @@ export type Database = {
           day?: string
           description?: string | null
           dog_id: string
+          exercise_id?: string | null
           id?: string
           kind?: string
           report_id?: string | null
@@ -751,6 +1272,7 @@ export type Database = {
           day?: string
           description?: string | null
           dog_id?: string
+          exercise_id?: string | null
           id?: string
           kind?: string
           report_id?: string | null
@@ -762,6 +1284,13 @@ export type Database = {
             columns: ["dog_id"]
             isOneToOne: false
             referencedRelation: "dogs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "milestones_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "duo_exercises"
             referencedColumns: ["id"]
           },
           {
@@ -964,6 +1493,94 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: true
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          client_id: string
+          created_at: string
+          endpoint: string
+          failures: number
+          id: string
+          last_success_at: string | null
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          client_id: string
+          created_at?: string
+          endpoint: string
+          failures?: number
+          id?: string
+          last_success_at?: string | null
+          p256dh: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          client_id?: string
+          created_at?: string
+          endpoint?: string
+          failures?: number
+          id?: string
+          last_success_at?: string | null
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reminder_preferences: {
+        Row: {
+          at_time: string
+          client_id: string
+          enabled: boolean
+          updated_at: string
+          updated_by: string | null
+          via_email: boolean
+          via_push: boolean
+          weekdays: number[]
+        }
+        Insert: {
+          at_time?: string
+          client_id: string
+          enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          via_email?: boolean
+          via_push?: boolean
+          weekdays?: number[]
+        }
+        Update: {
+          at_time?: string
+          client_id?: string
+          enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          via_email?: boolean
+          via_push?: boolean
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_preferences_client_id_fkey"
             columns: ["client_id"]
             isOneToOne: true
             referencedRelation: "clients"
@@ -1199,12 +1816,16 @@ export type Database = {
       }
       settings: {
         Row: {
+          admin_block_email: boolean
+          admin_digest_enabled: boolean
+          admin_digest_hour: number
           admin_notify_email: string | null
           allow_self_signup: boolean
           cancellation_policy: string
           google_review_url: string | null
           id: number
           reminders_enabled: boolean
+          response_delay_text: string
           retention_years: number
           updated_at: string
           updated_by: string | null
@@ -1212,12 +1833,16 @@ export type Database = {
           vat_mention: string
         }
         Insert: {
+          admin_block_email?: boolean
+          admin_digest_enabled?: boolean
+          admin_digest_hour?: number
           admin_notify_email?: string | null
           allow_self_signup?: boolean
           cancellation_policy?: string
           google_review_url?: string | null
           id?: number
           reminders_enabled?: boolean
+          response_delay_text?: string
           retention_years?: number
           updated_at?: string
           updated_by?: string | null
@@ -1225,12 +1850,16 @@ export type Database = {
           vat_mention?: string
         }
         Update: {
+          admin_block_email?: boolean
+          admin_digest_enabled?: boolean
+          admin_digest_hour?: number
           admin_notify_email?: string | null
           allow_self_signup?: boolean
           cancellation_policy?: string
           google_review_url?: string | null
           id?: number
           reminders_enabled?: boolean
+          response_delay_text?: string
           retention_years?: number
           updated_at?: string
           updated_by?: string | null
@@ -1361,6 +1990,19 @@ export type Database = {
     }
     Functions: {
       confirm_appointment: { Args: { appointment: string }; Returns: undefined }
+      log_exercise: {
+        Args: {
+          p_day: string
+          p_done_by?: string
+          p_exercise: string
+          p_feeling?: string
+          p_note?: string
+          p_op: string
+          p_slot?: number
+          p_source?: string
+        }
+        Returns: string
+      }
       patch_json_field: {
         Args: { col: string; k: string; row_key: string; tbl: string; v: Json }
         Returns: string

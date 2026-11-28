@@ -12,6 +12,9 @@ export const TABLE_LABELS: Record<string, string> = {
   session_reports: "Compte rendu",
   report_private_notes: "Notes privées de séance",
   homework: "Devoir",
+  duo_exercises: "Exercice",
+  exercise_templates: "Modèle d'exercice",
+  duo_pauses: "Pause",
   client_feedback: "Retour du client",
   resources: "Ressource",
   testimonials: "Témoignage",
@@ -19,6 +22,16 @@ export const TABLE_LABELS: Record<string, string> = {
 };
 
 const extra: Record<string, string> = {
+  current_level: "Niveau",
+  level_label: "Niveau (libellé)",
+  frequency_type: "Type de fréquence",
+  frequency_target: "Fréquence",
+  duration_minutes: "Durée (min)",
+  instructions: "Consigne",
+  household_members: "Membres du foyer",
+  start_date: "Début",
+  end_date: "Fin",
+  closed_at: "Clôturé le",
   problem: "Problématique",
   since: "Depuis quand",
   situations: "Situations",

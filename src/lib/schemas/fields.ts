@@ -94,6 +94,14 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
       vet: { schema: text(300), roles: A },
       dislikes: { schema: long(2000), roles: A },
       vet_check_needed: { schema: bool, roles: A },
+      // Membres du foyer qui s'entraînent (« Fait par ») : saisis séparés par des virgules.
+      household_members: {
+        schema: z
+          .string()
+          .max(400)
+          .transform((v) => [...new Set(v.split(",").map((x) => x.trim()).filter(Boolean))].slice(0, 8).map((x) => x.slice(0, 40))),
+        roles: A,
+      },
     },
     json: {
       development: { keys: ["origin", "mother", "siblings"], schema: jsonValue, roles: A },
@@ -213,17 +221,56 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
     upsert: true,
     fields: { content: { schema: long(20000), roles: A } },
   },
-  homework: {
+  duo_exercises: {
     key: "id",
     fields: {
       title: { schema: z.string().trim().min(1).max(200), roles: A },
-      description: { schema: long(3000), roles: A },
+      instructions: { schema: long(3000), roles: A },
+      category: { schema: text(80), roles: A },
       resource_id: { schema: z.string().uuid().nullable().or(z.literal("").transform(() => null)), roles: A },
-      level: { schema: text(120), roles: A },
-      frequency: { schema: text(120), roles: A },
-      duration: { schema: text(120), roles: A },
+      level_label: { schema: text(120), roles: A },
+      frequency_type: { schema: z.enum(["daily", "weekly", "walk", "situation"]), roles: A },
+      frequency_target: { schema: z.number().int().min(1).max(14), roles: A },
+      duration_minutes: { schema: int(1, 180), roles: A },
       start_date: { schema: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), roles: A },
       end_date: { schema: date, roles: A },
+    },
+  },
+  exercise_templates: {
+    key: "id",
+    fields: {
+      title: { schema: z.string().trim().min(1).max(200), roles: A },
+      category: { schema: text(80), roles: A },
+      objective: { schema: long(2000), roles: A },
+      why: { schema: long(3000), roles: A },
+      equipment: { schema: tags(EQUIPMENT), roles: A },
+      setup: { schema: long(2000), roles: A },
+      success_criteria: { schema: long(2000), roles: A },
+      common_mistakes: { schema: long(2000), roles: A },
+      stress_signals: { schema: long(2000), roles: A },
+      stop_if: { schema: long(2000), roles: A },
+      easier_variant: { schema: long(2000), roles: A },
+      harder_variant: { schema: long(2000), roles: A },
+      frequency_type: { schema: z.enum(["daily", "weekly", "walk", "situation"]), roles: A },
+      frequency_target: { schema: z.number().int().min(1).max(14), roles: A },
+      duration_minutes: { schema: int(1, 180), roles: A },
+      resource_id: { schema: z.string().uuid().nullable().or(z.literal("").transform(() => null)), roles: A },
+    },
+  },
+  exercise_template_levels: {
+    key: "id",
+    fields: {
+      name: { schema: z.string().trim().min(1).max(120), roles: A },
+      context: { schema: long(1000), roles: A },
+      advance_criteria: { schema: long(1000), roles: A },
+      back_criteria: { schema: long(1000), roles: A },
+    },
+  },
+  exercise_template_steps: {
+    key: "id",
+    fields: {
+      body: { schema: z.string().max(1500), roles: A },
+      tip: { schema: long(600), roles: A },
     },
   },
   client_feedback: {
@@ -252,10 +299,6 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
       title: { schema: z.string().trim().min(1).max(200), roles: A },
       body: { schema: long(5000), roles: A },
       section: { schema: text(40), roles: A },
-      level: { schema: text(120), roles: A },
-      frequency: { schema: text(120), roles: A },
-      duration: { schema: text(120), roles: A },
-      resource_id: { schema: z.string().uuid().nullable().or(z.literal("").transform(() => null)), roles: A },
     },
   },
   resources: {
@@ -281,6 +324,10 @@ export const FIELD_REGISTRY: Record<string, TableSpec> = {
       retention_years: { schema: z.number().int().min(1).max(10), roles: A },
       reminders_enabled: { schema: z.boolean(), roles: A },
       admin_notify_email: { schema: z.string().email().nullable().or(z.literal("").transform(() => null)), roles: A },
+      response_delay_text: { schema: z.string().trim().min(5).max(300), roles: A },
+      admin_digest_enabled: { schema: z.boolean(), roles: A },
+      admin_digest_hour: { schema: z.number().int().min(0).max(23), roles: A },
+      admin_block_email: { schema: z.boolean(), roles: A },
     },
   },
 };

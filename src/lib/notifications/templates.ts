@@ -174,3 +174,85 @@ export function adminTestimonialEmail(p: { clientName: string; url: string }): E
     text: text([`${p.clientName} a laissé un avis. ${p.url}`]),
   };
 }
+
+/* ======================= Mes exercices ======================= */
+
+export function adminBlockedEmail(p: { clientName: string; dogName: string; exercise: string; body: string | null; url: string }): Email {
+  return {
+    subject: `Ça bloque : ${p.dogName}, ${p.exercise}`,
+    html: layout({
+      preheader: `${p.clientName} signale une difficulté sur « ${p.exercise} ».`,
+      title: `${p.dogName} : un exercice bloque`,
+      paragraphs: [
+        `${esc(p.clientName)} signale une difficulté sur l'exercice <strong>${esc(p.exercise)}</strong>.`,
+        p.body ? `« ${esc(p.body).slice(0, 600)} »` : "Pas de description, mais peut-être une photo ou une vidéo.",
+      ],
+      cta: { label: "Lire et répondre", url: p.url },
+    }),
+    text: text([`${p.clientName} signale une difficulté sur « ${p.exercise} » (${p.dogName}).`, p.body ?? "", p.url]),
+  };
+}
+
+export type DigestLine = { dogName: string; clientName: string; moments: number; feelings: string; notes: number; url: string };
+export function adminDigestEmail(p: {
+  date: string;
+  lines: DigestLine[];
+  blocked: number;
+  levelRequests: number;
+  videos: number;
+  inactive: string[];
+  url: string;
+}): Email {
+  const rows = p.lines
+    .map(
+      (l) =>
+        `<tr><td style="padding:8px 0;border-bottom:1px solid #e8e4d4;font-size:15px;color:#1c2018;"><a href="${esc(l.url)}" style="color:#1c2018;font-weight:700;text-decoration:none;">${esc(l.dogName)}</a> <span style="color:#7a7f6b;">(${esc(l.clientName)})</span></td>
+         <td style="padding:8px 0;border-bottom:1px solid #e8e4d4;font-size:14px;color:#4a4f3f;text-align:right;">${l.moments} moment${l.moments > 1 ? "s" : ""}${l.feelings ? ` · ${esc(l.feelings)}` : ""}${l.notes ? ` · ${l.notes} note${l.notes > 1 ? "s" : ""}` : ""}</td></tr>`,
+    )
+    .join("");
+  const todo = [
+    p.blocked ? `${p.blocked} blocage${p.blocked > 1 ? "s" : ""} signalé${p.blocked > 1 ? "s" : ""}` : null,
+    p.levelRequests ? `${p.levelRequests} demande${p.levelRequests > 1 ? "s" : ""} de passage de niveau` : null,
+    p.videos ? `${p.videos} nouvelle${p.videos > 1 ? "s" : ""} vidéo${p.videos > 1 ? "s" : ""}` : null,
+  ].filter(Boolean) as string[];
+  const html = layout({
+    preheader: `Les entraînements de vos duos ces dernières 24 heures.`,
+    title: `Le récapitulatif du ${fmtLong(p.date + "T12:00:00Z")}`,
+    paragraphs: [
+      p.lines.length ? `Vos duos se sont entraînés ces dernières 24 heures :` : `Pas d'entraînement noté ces dernières 24 heures.`,
+      p.lines.length ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rows}</table>` : "",
+      todo.length ? `À regarder : ${todo.join(", ")}.` : "Rien d'urgent à traiter.",
+      p.inactive.length ? `Sans entraînement depuis 7 jours (hors pause) : ${p.inactive.map(esc).join(", ")}. Peut-être un petit message ?` : "",
+    ].filter(Boolean),
+    cta: { label: "Ouvrir le tableau de bord", url: p.url },
+    footnote: "Ce récapitulatif quotidien se règle dans Réglages > Mes exercices.",
+  });
+  return {
+    subject: `Récapitulatif NOVA LIEN : ${p.lines.length} duo${p.lines.length > 1 ? "s" : ""} actif${p.lines.length > 1 ? "s" : ""}`,
+    html,
+    text: text([
+      ...p.lines.map((l) => `${l.dogName} (${l.clientName}) : ${l.moments} moment(s)`),
+      todo.join(", "),
+      p.inactive.length ? `Sans entraînement depuis 7 jours : ${p.inactive.join(", ")}` : "",
+      p.url,
+    ]),
+  };
+}
+
+export function trainingReminderEmail(p: { firstName: string; dogName: string; remaining: string[]; url: string }): Email {
+  return {
+    subject: `Un petit moment avec ${p.dogName} ?`,
+    html: layout({
+      preheader: `Vos exercices du jour avec ${p.dogName}.`,
+      title: `Votre programme avec ${p.dogName}`,
+      paragraphs: [
+        `Bonjour ${esc(p.firstName)},`,
+        `Quelques minutes suffisent. Au programme aujourd'hui : ${p.remaining.map((r) => `<strong>${esc(r)}</strong>`).join(", ")}.`,
+        `Et si ce n'est pas le bon jour, ce n'est pas grave : on reprend quand vous voulez.`,
+      ],
+      cta: { label: "Ouvrir Mes exercices", url: p.url },
+      footnote: "Vous avez choisi ce rappel dans « Mon compte ». Vous pouvez le modifier ou le couper à tout moment.",
+    }),
+    text: text([`Bonjour ${p.firstName},`, `Au programme avec ${p.dogName} : ${p.remaining.join(", ")}.`, p.url]),
+  };
+}

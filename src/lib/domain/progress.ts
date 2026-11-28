@@ -68,20 +68,24 @@ export type Streak = {
   current: number;
   best: number;
   /** Lundi → dimanche de la semaine en cours. */
-  week: { ymd: string; practiced: boolean; isToday: boolean; isFuture: boolean }[];
+  week: { ymd: string; practiced: boolean; paused: boolean; isToday: boolean; isFuture: boolean }[];
   practicedThisWeek: number;
 };
 
 /**
  * Série de jours pratiqués. Un jour non encore coché aujourd'hui ne casse
  * pas la série : on la compte jusqu'à hier (pas de culpabilisation).
+ * Les jours en pause sont neutres : ils ne cassent pas la série et ne la
+ * rallongent pas.
  */
-export function computeStreak(practicedDays: Iterable<string>, today: string): Streak {
+export function computeStreak(practicedDays: Iterable<string>, today: string, pausedDays: Iterable<string> = []): Streak {
   const days = new Set(practicedDays);
-  let cursor = days.has(today) ? today : addDays(today, -1);
+  const paused = new Set(pausedDays);
+  const neutral = (d: string) => paused.has(d) && !days.has(d);
+  let cursor = days.has(today) || neutral(today) ? today : addDays(today, -1);
   let current = 0;
-  while (days.has(cursor)) {
-    current++;
+  while (days.has(cursor) || neutral(cursor)) {
+    if (days.has(cursor)) current++;
     cursor = addDays(cursor, -1);
   }
 
@@ -90,7 +94,17 @@ export function computeStreak(practicedDays: Iterable<string>, today: string): S
   let run = 0;
   let prev: string | null = null;
   for (const d of sorted) {
-    run = prev && diffDays(prev, d) === 1 ? run + 1 : 1;
+    let contiguous = false;
+    if (prev) {
+      contiguous = true;
+      for (let x = addDays(prev, 1); x < d; x = addDays(x, 1)) {
+        if (!paused.has(x)) {
+          contiguous = false;
+          break;
+        }
+      }
+    }
+    run = contiguous ? run + 1 : 1;
     best = Math.max(best, run);
     prev = d;
   }
@@ -98,7 +112,7 @@ export function computeStreak(practicedDays: Iterable<string>, today: string): S
   const monday = startOfWeek(today);
   const week = Array.from({ length: 7 }, (_, i) => {
     const ymd = addDays(monday, i);
-    return { ymd, practiced: days.has(ymd), isToday: ymd === today, isFuture: ymd > today };
+    return { ymd, practiced: days.has(ymd), paused: paused.has(ymd), isToday: ymd === today, isFuture: ymd > today };
   });
   return { current, best, week, practicedThisWeek: week.filter((d) => d.practiced).length };
 }

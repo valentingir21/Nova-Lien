@@ -104,23 +104,19 @@ export async function reportPdf(view: ReportView, dogName: string, privateNote?:
         ) : null}
         <View style={s.section}>
           <Text style={s.sectionTitle}>La prochaine étape</Text>
-          {view.homework.length === 0 && <Text style={s.p}>Pas d&apos;exercice particulier cette fois-ci.</Text>}
-          {view.homework.map((h) => {
-            const res = h.resources as unknown as { title: string } | null;
-            const done = view.checks.filter((x) => x.homework_id === h.id).length;
-            return (
-              <View key={h.id} style={s.hw} wrap={false}>
-                <Text style={s.hwTitle}>{h.title}</Text>
-                {h.description ? <Text style={s.p}>{h.description}</Text> : null}
-                <Text style={s.label}>
-                  {[h.level, h.frequency, h.duration].filter(Boolean).join(" · ")}
-                  {h.end_date ? ` · jusqu'au ${fmtNumeric(h.end_date + "T12:00:00Z")}` : ""}
-                  {` · ${done} jour${done > 1 ? "s" : ""} pratiqué${done > 1 ? "s" : ""}`}
-                </Text>
-                {res ? <Text style={s.label}>Fiche : {res.title}</Text> : null}
-              </View>
-            );
-          })}
+          {view.exercises.length === 0 && <Text style={s.p}>Pas d&apos;exercice particulier cette fois-ci.</Text>}
+          {view.exercises.map((h) => (
+            <View key={h.id} style={s.hw} wrap={false}>
+              <Text style={s.hwTitle}>{h.title}</Text>
+              {h.instructions ? <Text style={s.p}>{h.instructions}</Text> : null}
+              <Text style={s.label}>
+                {[h.level, h.frequency, h.duration].filter(Boolean).join(" · ")}
+                {` · ${h.daysPracticed} jour${h.daysPracticed > 1 ? "s" : ""} pratiqué${h.daysPracticed > 1 ? "s" : ""}`}
+              </Text>
+              {h.resource ? <Text style={s.label}>Fiche : {h.resource.title}</Text> : null}
+            </View>
+          ))}
+          {view.exercises.length > 0 ? <Text style={s.label}>À cocher au quotidien dans « Mes exercices », depuis votre espace.</Text> : null}
           {r.equipment ? <Text style={[s.p, { marginTop: 6 }]}>Matériel : {r.equipment}</Text> : null}
           {view.troubleshooting ? <Text style={s.p}>Et si ça bloque : fiche « {view.troubleshooting.title} »</Text> : null}
           {view.next ? (

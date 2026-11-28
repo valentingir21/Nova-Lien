@@ -32,6 +32,13 @@ export const env = {
   get cronSecret() {
     return process.env.CRON_SECRET ?? "";
   },
+  /** Clés VAPID des notifications push web (null si non configurées). */
+  get vapid(): { publicKey: string; privateKey: string; subject: string } | null {
+    const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
+    const privateKey = process.env.VAPID_PRIVATE_KEY ?? "";
+    if (!publicKey || !privateKey) return null;
+    return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || "mailto:contact@novalien.fr" };
+  },
   get videoMaxMb() {
     return Number(process.env.VIDEO_MAX_MB ?? 50) || 50;
   },

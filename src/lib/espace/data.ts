@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient, type ServerSupabase } from "@/lib/supabase/server";
 import { addDays, parisYmd } from "@/lib/domain/dates";
 import { computeStreak, packageProgress, type ApptLite } from "@/lib/domain/progress";
+import { pausedDaysBetween } from "@/lib/domain/exercises";
 import { signedUrl, signedUrls } from "@/lib/storage";
 
 /*
@@ -27,33 +28,12 @@ export async function publishedReports(supabase: ServerSupabase, dogId: string) 
   return data ?? [];
 }
 
-/** Devoirs visibles (comptes rendus publiés) avec leurs coches. */
-export async function homeworkWithChecks(supabase: ServerSupabase, dogId: string, opts: { onlyCurrent?: boolean } = {}) {
-  const reports = await publishedReports(supabase, dogId);
-  const ids = reports.map((r) => r.id);
-  if (ids.length === 0) return { items: [], checks: [] as { homework_id: string; day: string }[], reports };
-  const today = parisYmd();
-  let q = supabase
-    .from("homework")
-    .select("id, report_id, title, description, level, frequency, duration, start_date, end_date, resource_id, position, resources(id, title, kind)")
-    .in("report_id", ids)
-    .order("start_date", { ascending: false })
-    .order("position");
-  if (opts.onlyCurrent) q = q.or(`end_date.is.null,end_date.gte.${today}`).lte("start_date", today);
-  const { data: items } = await q;
-  const hwIds = (items ?? []).map((h) => h.id);
-  const { data: checks } = hwIds.length
-    ? await supabase.from("homework_checks").select("homework_id, day").in("homework_id", hwIds)
-    : { data: [] };
-  return { items: items ?? [], checks: checks ?? [], reports };
-}
-
 export async function loadHome(dogId: string) {
   const supabase = await createClient();
   const today = parisYmd();
   const nowIso = new Date().toISOString();
 
-  const [apptsRes, pkgsRes, milestonesRes, allChecksRes, hw] = await Promise.all([
+  const [apptsRes, pkgsRes, milestonesRes, reports, allLogsRes, pausesRes] = await Promise.all([
     supabase
       .from("appointments")
       .select("id, package_id, starts_at, status, type, place_label, place_address, gps_url")
@@ -61,8 +41,9 @@ export async function loadHome(dogId: string) {
       .order("starts_at"),
     supabase.from("packages").select("id, title, sessions_count, purchase_date").eq("dog_id", dogId).order("purchase_date", { ascending: false }),
     supabase.from("milestones").select("id, day, title, description, kind").eq("dog_id", dogId).order("day", { ascending: false }).limit(3),
-    supabase.from("homework_checks").select("day").eq("dog_id", dogId).gte("day", addDays(today, -120)),
-    homeworkWithChecks(supabase, dogId, { onlyCurrent: true }),
+    publishedReports(supabase, dogId),
+    supabase.from("exercise_logs").select("day").eq("dog_id", dogId).gte("day", addDays(today, -120)),
+    supabase.from("duo_pauses").select("start_date, end_date").eq("dog_id", dogId),
   ]);
 
   const appts = (apptsRes.data ?? []) as (ApptLite & { type: string; place_label: string | null; place_address: string | null; gps_url: string | null })[];
@@ -70,7 +51,7 @@ export async function loadHome(dogId: string) {
   const packages = pkgsRes.data ?? [];
   const current = packages[0] ?? null;
   const progress = current ? packageProgress(current, appts) : null;
-  const lastReport = hw.reports[0] ?? null;
+  const lastReport = reports[0] ?? null;
 
   let feedbackPending = false;
   if (lastReport) {
@@ -78,8 +59,9 @@ export async function loadHome(dogId: string) {
     feedbackPending = !fb?.submitted_at;
   }
 
-  const practiced = new Set((allChecksRes.data ?? []).map((c) => c.day));
-  const streak = computeStreak(practiced, today);
+  const practiced = [...new Set((allLogsRes.data ?? []).map((c) => c.day))];
+  const pausedDays = pausedDaysBetween(pausesRes.data ?? [], addDays(today, -120), addDays(today, 7));
+  const streak = computeStreak(practiced, today, pausedDays);
 
   return {
     today,
@@ -88,9 +70,9 @@ export async function loadHome(dogId: string) {
     lastReport,
     current,
     progress,
-    homework: hw.items,
-    checks: hw.checks,
     streak,
+    practiced,
+    pausedDays,
     milestones: milestonesRes.data ?? [],
     feedbackPending,
   };
@@ -109,14 +91,27 @@ function sessionNumberLabel(appt: ApptLite, appts: ApptLite[], packages: { id: s
 
 /** Ressources visibles par le client (reproduit la RLS, utile en aperçu admin). */
 export async function visibleResources(supabase: ServerSupabase, dogId: string) {
-  const [{ data: all }, { data: assigned }, hw, { data: troubleshoot }] = await Promise.all([
+  const [{ data: all }, { data: assigned }, { data: exercises }, { data: published }, { data: troubleshoot }] = await Promise.all([
     supabase.from("resources").select("id, title, description, category, kind, storage_path, external_url, visibility, is_troubleshooting, created_at").eq("published", true).order("created_at", { ascending: false }),
     supabase.from("resource_assignments").select("resource_id").eq("dog_id", dogId),
-    homeworkWithChecks(supabase, dogId),
+    supabase.from("duo_exercises").select("resource_id, template_id, report_id").eq("dog_id", dogId),
+    supabase.from("session_reports").select("id").eq("dog_id", dogId).eq("status", "published"),
     supabase.from("session_reports").select("troubleshooting_resource_id").eq("dog_id", dogId).eq("status", "published"),
   ]);
+  const pub = new Set((published ?? []).map((r) => r.id));
+  const visibleEx = (exercises ?? []).filter((e) => !e.report_id || pub.has(e.report_id));
+  const tplIds = [...new Set(visibleEx.map((e) => e.template_id).filter(Boolean) as string[])];
+  const [{ data: tpls }, { data: tmedia }] = tplIds.length
+    ? await Promise.all([
+        supabase.from("exercise_templates").select("id, resource_id").in("id", tplIds).eq("status", "published"),
+        supabase.from("exercise_template_media").select("template_id, resource_id").in("template_id", tplIds),
+      ])
+    : [{ data: [] as { id: string; resource_id: string | null }[] }, { data: [] as { template_id: string; resource_id: string }[] }];
+  const pubTpl = new Set((tpls ?? []).map((t) => t.id));
   const assignedIds = new Set((assigned ?? []).map((a) => a.resource_id));
-  const linkedIds = new Set(hw.items.map((h) => h.resource_id).filter(Boolean) as string[]);
+  const linkedIds = new Set(visibleEx.map((h) => h.resource_id).filter(Boolean) as string[]);
+  for (const t of tpls ?? []) if (t.resource_id) linkedIds.add(t.resource_id);
+  for (const m of tmedia ?? []) if (pubTpl.has(m.template_id)) linkedIds.add(m.resource_id);
   for (const t of troubleshoot ?? []) if (t.troubleshooting_resource_id) linkedIds.add(t.troubleshooting_resource_id);
   const list = (all ?? []).filter((r) => r.visibility === "all" || assignedIds.has(r.id) || linkedIds.has(r.id));
   return { list, linkedIds, assignedIds };

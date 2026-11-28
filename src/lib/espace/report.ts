@@ -1,6 +1,7 @@
 import "server-only";
 import type { ServerSupabase } from "@/lib/supabase/server";
 import { signedUrls, videoEmbed } from "@/lib/storage";
+import { durationLabel, frequencyLabel } from "@/lib/domain/exercises";
 import type { ViewItem } from "@/components/private/media/Viewer";
 
 /**
@@ -19,10 +20,12 @@ export async function loadReportView(supabase: ServerSupabase, reportId: string,
   const { data: report } = await q.maybeSingle();
   if (!report) return null;
 
-  const [{ data: homework }, { data: media }, { data: feedback }, troubleshooting, next] = await Promise.all([
+  const [{ data: exRows }, { data: media }, { data: feedback }, troubleshooting, next] = await Promise.all([
     supabase
-      .from("homework")
-      .select("id, title, description, level, frequency, duration, start_date, end_date, position, resource_id, resources(id, title, kind)")
+      .from("duo_exercises")
+      .select(
+        "id, title, instructions, frequency_type, frequency_target, frequency_label, duration_minutes, duration_label, current_level, level_label, status, template_id, position, resources(id, title), exercise_templates(status, exercise_template_levels(position, name))",
+      )
       .eq("report_id", report.id)
       .order("position"),
     supabase
@@ -43,8 +46,24 @@ export async function loadReportView(supabase: ServerSupabase, reportId: string,
       : Promise.resolve({ data: null }),
   ]);
 
-  const hwIds = (homework ?? []).map((h) => h.id);
-  const { data: checks } = hwIds.length ? await supabase.from("homework_checks").select("homework_id, day").in("homework_id", hwIds) : { data: [] };
+  const exIds = (exRows ?? []).map((h) => h.id);
+  const { data: logs } = exIds.length ? await supabase.from("exercise_logs").select("exercise_id, day").in("exercise_id", exIds) : { data: [] };
+  const exercises = (exRows ?? []).map((x) => {
+    const tpl = x.exercise_templates as unknown as { status: string; exercise_template_levels: { position: number; name: string }[] } | null;
+    const levels = tpl && (!opts.forClient || tpl.status === "published") ? tpl.exercise_template_levels : [];
+    const lvl = x.current_level ? levels.find((l) => l.position === x.current_level) : null;
+    return {
+      id: x.id,
+      title: x.title,
+      instructions: x.instructions,
+      status: x.status,
+      level: lvl ? `Niveau ${lvl.position} : ${lvl.name}` : x.level_label,
+      frequency: x.frequency_type === "daily" && x.frequency_label && !x.template_id ? x.frequency_label : frequencyLabel(x.frequency_type, x.frequency_target),
+      duration: durationLabel(x.duration_minutes, x.duration_label),
+      resource: x.resources as unknown as { id: string; title: string } | null,
+      daysPracticed: new Set((logs ?? []).filter((l) => l.exercise_id === x.id).map((l) => l.day)).size,
+    };
+  });
 
   const visibleMedia = (media ?? []).filter((m) => !opts.forClient || m.visible_to_client);
   const { data: fbMedia } = feedback
@@ -61,8 +80,7 @@ export async function loadReportView(supabase: ServerSupabase, reportId: string,
 
   return {
     report,
-    homework: homework ?? [],
-    checks: checks ?? [],
+    exercises,
     media: visibleMedia.map(toView),
     feedback,
     feedbackMedia: (fbMedia ?? []).map(toView),
