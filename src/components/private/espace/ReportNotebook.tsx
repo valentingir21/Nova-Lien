@@ -79,7 +79,7 @@ export function ReportNotebook({
       </header>
 
       {(r.mood_energy || stress || r.context) && (
-        <Section icon={Sun} title={`L'état de ${dogName} ce jour-là`}>
+        <Section icon={Sun} title={`L'état de ${dogName} ce jour-là`} id="etat">
           <div className={s.stateGrid}>
             {r.mood_energy && (
               <div>
@@ -109,7 +109,7 @@ export function ReportNotebook({
       )}
 
       {r.goal && (
-        <Section icon={Flag} title="L'objectif de la séance">
+        <Section icon={Flag} title="L'objectif de la séance" id="objectif">
           <p className="nl-prose" style={{ fontFamily: "var(--nl-font-display)", fontSize: 18, color: "var(--nl-ink)", fontWeight: 500 }}>
             {r.goal}
           </p>
@@ -117,7 +117,7 @@ export function ReportNotebook({
       )}
 
       {(r.worked_themes.length > 0 || r.worked_details) && (
-        <Section icon={Footprints} title="Ce qu'on a travaillé">
+        <Section icon={Footprints} title="Ce qu'on a travaillé" id="travaille">
           {r.worked_themes.length > 0 && (
             <div className={s.tags}>
               {r.worked_themes.map((t) => (
@@ -132,19 +132,19 @@ export function ReportNotebook({
       )}
 
       {r.wins && (
-        <Section icon={PartyPopper} title="Ce qui a bien marché">
+        <Section icon={PartyPopper} title="Ce qui a bien marché" id="reussites">
           <p className="nl-prose">{r.wins}</p>
         </Section>
       )}
 
       {r.vigilance && (
-        <Section icon={TriangleAlert} title="Points de vigilance">
+        <Section icon={TriangleAlert} title="Points de vigilance" id="vigilance">
           <p className="nl-prose">{r.vigilance}</p>
         </Section>
       )}
 
       {r.observations && (
-        <Section icon={Eye} title="Observations d'Amandine">
+        <Section icon={Eye} title="Observations d'Amandine" id="observations">
           <p className="nl-prose">{r.observations}</p>
         </Section>
       )}
@@ -220,7 +220,7 @@ export function ReportNotebook({
       </Section>
 
       {view.media.length > 0 && (
-        <Section icon={Images} title="Photos et vidéos de la séance">
+        <Section icon={Images} title="Photos et vidéos de la séance" id="medias">
           <Gallery items={view.media} />
         </Section>
       )}
