@@ -10,11 +10,14 @@ import s from "./shell.module.css";
 
 export type Notif = { id: string; title: string; body: string | null; url: string | null; created_at: string; read_at: string | null };
 
+/** Jour civil à Paris (AAAA-MM-JJ), pour dire « aujourd'hui » ou « hier » selon le calendrier, pas par tranches de 24 h. */
+const parisDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
 const when = (iso: string) => {
   const d = new Date(iso);
-  const days = Math.floor((Date.now() - d.getTime()) / 86400000);
-  if (days <= 0) return `aujourd'hui à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}`;
-  if (days === 1) return "hier";
+  const today = new Date();
+  const yesterday = new Date(today.getTime() - 86400000);
+  if (parisDay(d) === parisDay(today)) return `aujourd'hui à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}`;
+  if (parisDay(d) === parisDay(yesterday)) return "hier";
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(d);
 };
 

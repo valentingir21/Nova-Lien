@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import s from "./exercises.module.css";
 
-/** Feuille qui monte du bas (mobile) ou boîte centrée (ordinateur). */
+const noop = () => () => {};
+
+/**
+ * Feuille qui monte du bas (mobile) ou boîte centrée (ordinateur).
+ * Rendue dans un portail : ouverte depuis la barre latérale ou un en-tête collant
+ * (qui créent leur propre contexte d'empilement), elle passait sous le contenu.
+ */
 export function Sheet({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: React.ReactNode }) {
   const reduce = useReducedMotion();
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -18,7 +26,8 @@ export function Sheet({ open, onClose, label, children }: { open: boolean; onClo
       document.body.style.overflow = prev;
     };
   }, [open, onClose]);
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -38,6 +47,7 @@ export function Sheet({ open, onClose, label, children }: { open: boolean; onClo
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.querySelector(".nl-private") ?? document.body,
   );
 }
