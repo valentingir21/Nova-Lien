@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  MessageCircleHeart,
   BookOpen,
   CalendarDays,
   Dog,
@@ -16,10 +17,13 @@ import {
 } from "lucide-react";
 import { getEspaceContext } from "@/lib/auth";
 import { dogPhotoUrl, loadHome } from "@/lib/espace/data";
+import { createClient } from "@/lib/supabase/server";
+import { todoItems } from "@/lib/domain/todo";
+import { GuidedTour } from "@/components/private/espace/GuidedTour";
 import { loadExercises } from "@/lib/espace/exercises";
 import { addDays, fmtHour, fmtLong, fmtShort } from "@/lib/domain/dates";
 import { encouragementFor, summarySentence, summaryWeekStart, weekSummary } from "@/lib/domain/exercises";
-import { ButtonLink, Card, EmptyState, Gauge, IconBubble, Notice } from "@/components/private/ui";
+import { ButtonLink, Card, EmptyState, Gauge, Notice } from "@/components/private/ui";
 import { ConfirmButton } from "@/components/private/espace/ConfirmButton";
 import { TodayChecklist } from "@/components/private/exercises/Checklist";
 import { WeekCard } from "@/components/private/exercises/WeekCard";
@@ -27,11 +31,27 @@ import s from "@/components/private/espace/espace.module.css";
 
 export const metadata = { title: "Accueil" };
 
-export default async function EspaceHome({ searchParams }: { searchParams: Promise<{ bienvenue?: string }> }) {
-  const [{ bienvenue }, ctx] = await Promise.all([searchParams, getEspaceContext()]);
+export default async function EspaceHome({ searchParams }: { searchParams: Promise<{ bienvenue?: string; visite?: string }> }) {
+  const [{ bienvenue, visite }, ctx] = await Promise.all([searchParams, getEspaceContext()]);
   const { duo, client, readOnly } = ctx;
   const [photo, home, ex] = await Promise.all([dogPhotoUrl(duo.photo_path), loadHome(duo.id), loadExercises(duo.id, { light: true })]);
   const win = home.milestones[0];
+  const supabase = await createClient();
+  const [{ data: replies }, { data: cancel }, { data: prefs }] = await Promise.all([
+    supabase.from("exercise_threads").select("exercise_id, duo_exercises(title)").eq("dog_id", duo.id).neq("status", "open").is("client_read_at", null),
+    home.next ? supabase.from("client_requests").select("id").eq("appointment_id", home.next.id).eq("kind", "cancellation").eq("status", "new") : Promise.resolve({ data: [] }),
+    supabase.from("client_preferences").select("tour_done_at").eq("client_id", client.id).maybeSingle(),
+  ]);
+  const showTour = !readOnly && (!!visite || !prefs?.tour_done_at);
+  const todo = todoItems({
+    appointmentToConfirm: home.next?.status === "to_confirm" ? { id: home.next.id, startsAt: home.next.starts_at } : null,
+    feedbackPending:
+      home.feedbackPending && home.lastReport
+        ? { reportId: home.lastReport.id, label: home.lastReport.session_number && home.lastReport.session_total ? `séance ${home.lastReport.session_number}/${home.lastReport.session_total}` : "dernière séance" }
+        : null,
+    unreadReplies: [...new Map((replies ?? []).map((r) => [r.exercise_id, { exerciseId: r.exercise_id, title: (r.duo_exercises as unknown as { title: string } | null)?.title ?? "exercice" }])).values()],
+    cancellationPending: (cancel ?? []).length > 0,
+  });
   const current = ex.exercises.filter((e) => e.status === "active");
   const logsLite = ex.logs.filter((l) => l.day >= addDays(home.today, -7)).map((l) => ({ exercise_id: l.exercise_id, day: l.day, slot: l.slot, feeling: l.feeling }));
   const weekStart = summaryWeekStart(home.today);
@@ -39,6 +59,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
 
   return (
     <>
+      {showTour && <GuidedTour dogName={duo.name} firstName={client.first_name} />}
       {bienvenue && (
         <div style={{ marginBottom: 18 }}>
           <Notice icon={Sparkles}>
@@ -57,7 +78,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
           )}
         </div>
         <div>
-          <p className={s.heroHello}>Bienvenue, {client.first_name} !</p>
+          <p className={s.heroHello}>Bonjour {client.first_name}</p>
           <h1 className={s.heroTitle}>L&apos;espace de {duo.name} 🐾</h1>
           <p className={s.heroLead}>Votre accompagnement en quelques clics.</p>
           <div className={s.heroChips}>
@@ -80,56 +101,37 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
         </div>
       </section>
 
-      {/* Deux cartes clés (maquette) */}
-      <div className={s.keyGrid}>
-        <Card tone="cream" className={s.keyCard} href={home.next ? "/espace/rendez-vous" : undefined}>
-          <span style={{ color: "var(--nl-sage-deep)" }}>
-            <CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" />
-          </span>
-          <p className={s.keyTitle}>Prochain rendez-vous</p>
-          {home.next ? (
-            <>
-              <p className={s.keyValue}>{fmtShort(home.next.starts_at)}</p>
-              <p className={s.keyMeta}>
-                {fmtHour(home.next.starts_at)} · {home.next.status === "to_confirm" ? "À confirmer" : "Confirmé"}
-                {home.nextLabel ? ` · Séance ${home.nextLabel}` : ""}
-              </p>
-            </>
-          ) : (
-            <p className={s.keyMeta}>Aucun rendez-vous prévu pour l&apos;instant.</p>
-          )}
-        </Card>
-        <Card tone="cream" className={s.keyCard} href={home.lastReport ? `/espace/seances/${home.lastReport.id}` : "/espace/seances"}>
-          <span style={{ color: "var(--nl-sage-deep)" }}>
-            <BookOpen size={22} strokeWidth={1.5} aria-hidden="true" />
-          </span>
-          <p className={s.keyTitle}>Dernier compte rendu</p>
-          {home.lastReport ? (
-            <>
-              <p className={s.keyValue}>
-                {home.lastReport.session_number && home.lastReport.session_total
-                  ? `Séance ${home.lastReport.session_number}/${home.lastReport.session_total}`
-                  : fmtShort(home.lastReport.session_date)}
-              </p>
-              <p className={s.keyMeta}>Disponible à consulter</p>
-            </>
-          ) : (
-            <p className={s.keyMeta}>Il apparaîtra ici après votre première séance.</p>
-          )}
-        </Card>
-      </div>
-
-      {home.next?.status === "to_confirm" && (
-        <Card style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
-          <div>
-            <p style={{ fontWeight: 650 }}>Pouvez-vous confirmer votre présence ?</p>
-            <p style={{ fontSize: 14, color: "var(--nl-muted)", marginTop: 2 }}>
-              {fmtLong(home.next.starts_at)} à {fmtHour(home.next.starts_at)}
-              {home.next.place_label ? `, ${home.next.place_label}` : ""}
-            </p>
-          </div>
-          <ConfirmButton appointmentId={home.next.id} readOnly={readOnly} />
-        </Card>
+      {todo.length > 0 && (
+        <section className={s.todo} aria-labelledby="a-faire">
+          <h2 id="a-faire" className={s.todoTitle}>
+            À faire de votre côté
+          </h2>
+          <ul className={s.todoList}>
+            {todo.map((t) => (
+              <li key={t.key} className={s.todoItem}>
+                <span className={s.todoIcon} aria-hidden="true">
+                  {t.kind === "confirm" ? <CalendarDays size={20} strokeWidth={1.6} /> : t.kind === "reply" ? <MessageCircleHeart size={20} strokeWidth={1.6} /> : <NotebookPen size={20} strokeWidth={1.6} />}
+                </span>
+                <span className={s.todoText}>
+                  <span style={{ fontWeight: 650 }}>{t.title}</span>
+                  {t.startsAt && (
+                    <span className={s.todoSub}>
+                      {fmtLong(t.startsAt)} à {fmtHour(t.startsAt)}
+                      {home.next?.place_label ? `, ${home.next.place_label}` : ""}
+                    </span>
+                  )}
+                </span>
+                {t.kind === "confirm" && t.appointmentId ? (
+                  <ConfirmButton appointmentId={t.appointmentId} readOnly={readOnly} />
+                ) : (
+                  <ButtonLink href={t.href} variant="secondary" size="sm">
+                    {t.kind === "feedback" ? "Remplir" : "Lire"}
+                  </ButtonLink>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* Exercices du moment */}
@@ -218,26 +220,50 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
         </div>
       </div>
 
-      {home.feedbackPending && home.lastReport && (
-        <Card tone="mist" style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-            <IconBubble icon={NotebookPen} tone="white" />
-            <div>
-              <p style={{ fontWeight: 650 }}>Comment s&apos;est passée la semaine ?</p>
-              <p style={{ fontSize: 14, color: "var(--nl-muted)" }}>Votre retour aide Amandine à préparer la prochaine séance.</p>
-            </div>
-          </div>
-          <ButtonLink href={`/espace/seances/${home.lastReport.id}#mon-retour`} variant="secondary" size="sm">
-            Remplir mon retour
-          </ButtonLink>
+      {/* Deux cartes clés (maquette) */}
+      <div className={s.keyGrid} style={{ marginTop: 12 }}>
+        <Card tone="cream" className={s.keyCard} href={home.next ? "/espace/rendez-vous" : undefined}>
+          <span style={{ color: "var(--nl-sage-deep)" }}>
+            <CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" />
+          </span>
+          <p className={s.keyTitle}>Prochain rendez-vous</p>
+          {home.next ? (
+            <>
+              <p className={s.keyValue}>{fmtShort(home.next.starts_at)}</p>
+              <p className={s.keyMeta}>
+                {fmtHour(home.next.starts_at)} · {home.next.status === "to_confirm" ? "À confirmer" : "Confirmé"}
+                {home.nextLabel ? ` · Séance ${home.nextLabel}` : ""}
+              </p>
+            </>
+          ) : (
+            <p className={s.keyMeta}>Aucun rendez-vous prévu pour l&apos;instant.</p>
+          )}
         </Card>
-      )}
+        <Card tone="cream" className={s.keyCard} href={home.lastReport ? `/espace/seances/${home.lastReport.id}` : "/espace/seances"}>
+          <span style={{ color: "var(--nl-sage-deep)" }}>
+            <BookOpen size={22} strokeWidth={1.5} aria-hidden="true" />
+          </span>
+          <p className={s.keyTitle}>Dernier compte rendu</p>
+          {home.lastReport ? (
+            <>
+              <p className={s.keyValue}>
+                {home.lastReport.session_number && home.lastReport.session_total
+                  ? `Séance ${home.lastReport.session_number}/${home.lastReport.session_total}`
+                  : fmtShort(home.lastReport.session_date)}
+              </p>
+              <p className={s.keyMeta}>{home.feedbackPending ? "Votre retour est attendu" : "Disponible à consulter"}</p>
+            </>
+          ) : (
+            <p className={s.keyMeta}>Il apparaîtra ici après votre première séance.</p>
+          )}
+        </Card>
+      </div>
 
-      {/* Votre espace (maquette) */}
-      <div className={s.blockHead}>
+      {/* Votre espace : ordinateur seulement (sur téléphone, la barre d'onglets suffit) */}
+      <div className={`${s.blockHead} nl-desktop-only`}>
         <h2 className={s.blockTitle}>Votre espace</h2>
       </div>
-      <nav className={s.spaceGrid} aria-label="Rubriques">
+      <nav className={`${s.spaceGrid} nl-desktop-only`} aria-label="Rubriques">
         {[
           { href: "/espace/exercices", icon: Footprints, t: "Mes exercices", d: "Le programme du jour" },
           { href: "/espace/duo", icon: Dog, t: "Mon duo", d: "Notre histoire et notre profil" },
