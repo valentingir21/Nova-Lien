@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { BellRing, CalendarX, Dumbbell, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { BellRing, CalendarSync, CalendarX, Dumbbell, Mail, ShieldCheck, Tags, Trash2 } from "lucide-react";
+import { CatalogActions, IcsUrl } from "@/components/private/admin/SettingsTools";
+import { appUrl } from "@/lib/url";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -27,6 +29,15 @@ export default async function SettingsPage() {
     .lt("archived_at", limit.toISOString())
     .order("archived_at");
   const t = (field: string) => ({ table: "settings", id: "1", field });
+  const contactYears = s?.contact_retention_years ?? 3;
+  const contactLimit = new Date();
+  contactLimit.setFullYear(contactLimit.getFullYear() - contactYears);
+  const [{ data: oldContacts }, { data: catalog }, { data: secret }] = await Promise.all([
+    supabase.from("contact_requests").select("id, full_name, last_contact_at, status").neq("status", "converted").lt("last_contact_at", contactLimit.toISOString()).order("last_contact_at"),
+    supabase.from("service_catalog").select("*").order("position"),
+    supabase.from("admin_secrets").select("value").eq("key", "ics_token").maybeSingle(),
+  ]);
+  const icsUrl = secret?.value ? `${appUrl()}/api/agenda/${secret.value}.ics` : null;
 
   return (
     <>
@@ -81,6 +92,14 @@ export default async function SettingsPage() {
                 hint="Désactivée : les comptes sont créés par vous, sur invitation. L'ouverture demande aussi d'activer les inscriptions dans Supabase (voir le rapport)."
               />
               <NumberField target={t("retention_years")} label="Durée de conservation après la fin de l'accompagnement (années)" initial={years} min={1} max={10} hint="Proposition par défaut : 3 ans, à valider." />
+              <NumberField
+                target={t("contact_retention_years")}
+                label="Conservation des demandes de contact sans suite (années)"
+                initial={contactYears}
+                min={1}
+                max={10}
+                hint="Après le dernier échange. Proposition : 3 ans, à valider."
+              />
             </FieldGrid>
           </AutosaveScope>
           <div style={{ marginTop: 18 }}>
@@ -106,6 +125,67 @@ export default async function SettingsPage() {
               })
             )}
           </div>
+          {(oldContacts ?? []).length > 0 && (
+            <div style={{ marginTop: 18 }}>
+              <p style={{ fontWeight: 650, marginBottom: 8 }}>Demandes de contact à purger ({(oldContacts ?? []).length})</p>
+              {(oldContacts ?? []).map((c) => (
+                <Link key={c.id} href={`/admin/demandes/${c.id}`} className={a.row}>
+                  <span className={a.rowMain}>
+                    <span className={a.rowTitle} style={{ display: "block" }}>
+                      {c.full_name}
+                    </span>
+                    <span className={a.rowSub} style={{ display: "block" }}>Dernier échange le {fmtShort(c.last_contact_at)}</span>
+                  </span>
+                  <Badge tone="warm">À supprimer</Badge>
+                </Link>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card pad="lg" id="catalogue">
+          <h2 style={{ fontSize: 18, marginBottom: 6, display: "flex", gap: 8, alignItems: "center" }}>
+            <Tags size={18} strokeWidth={1.6} /> Catalogue des prestations
+          </h2>
+          <p style={{ fontSize: 13.5, color: "var(--nl-muted)", marginBottom: 14 }}>
+            Une seule source pour les prix : les nouveaux forfaits se créent depuis ce catalogue (prix prérempli, modifiable), et la page Services &amp; tarifs du site le lit.
+          </p>
+          <div style={{ display: "grid", gap: 10 }}>
+            {(catalog ?? []).map((c) => (
+              <div key={c.id} className={a.childRow}>
+                <div className={a.childHead}>
+                  <span>{c.kind === "bilan" ? "Bilan" : c.kind === "seance" ? "Séance à l'unité" : "Forfait"}</span>
+                </div>
+                <AutosaveScope showStamp={false}>
+                  <FieldGrid>
+                    <TextField target={{ table: "service_catalog", id: c.id, field: "title" }} label="Intitulé" initial={c.title} />
+                    <NumberField target={{ table: "service_catalog", id: c.id, field: "price_cents" }} label="Prix (€)" initial={c.price_cents} euros />
+                    {c.kind === "forfait" && (
+                      <>
+                        <NumberField target={{ table: "service_catalog", id: c.id, field: "sessions_count" }} label="Séances" initial={c.sessions_count} min={1} max={50} />
+                        <NumberField target={{ table: "service_catalog", id: c.id, field: "discount_pct" }} label="Remise affichée (%)" initial={c.discount_pct} min={0} max={90} />
+                        <YesNoField target={{ table: "service_catalog", id: c.id, field: "highlighted" }} label="Mis en avant sur le site" initial={c.highlighted} />
+                      </>
+                    )}
+                    <YesNoField target={{ table: "service_catalog", id: c.id, field: "active" }} label="Proposé" initial={c.active} />
+                    <TextField target={{ table: "service_catalog", id: c.id, field: "description" }} label="Description (site)" initial={c.description} full />
+                  </FieldGrid>
+                </AutosaveScope>
+              </div>
+            ))}
+            <CatalogActions />
+          </div>
+        </Card>
+
+        <Card pad="lg" id="agenda">
+          <h2 style={{ fontSize: 18, marginBottom: 6, display: "flex", gap: 8, alignItems: "center" }}>
+            <CalendarSync size={18} strokeWidth={1.6} /> Mes rendez-vous dans l&apos;agenda de mon téléphone
+          </h2>
+          <p style={{ fontSize: 13.5, color: "var(--nl-muted)", marginBottom: 14 }}>
+            Adresse privée et secrète : ajoutez-la dans Google Agenda (« À partir de l&apos;URL ») ou Apple Calendrier (« Ajouter un abonnement »). Les événements ne
+            contiennent que le prénom du client, le nom du chien, le type de séance et le lieu. Mise à jour automatique toutes les heures environ.
+          </p>
+          {icsUrl ? <IcsUrl url={icsUrl} /> : <p>Adresse indisponible.</p>}
         </Card>
 
         <Card pad="lg" id="notifications">

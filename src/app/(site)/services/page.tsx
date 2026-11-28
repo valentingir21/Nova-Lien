@@ -5,6 +5,7 @@ import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
 import CheckIcon from "@/components/ui/CheckIcon";
 import PawPattern from "@/components/ui/PawPattern";
 import HowItWorks from "@/components/sections/home/HowItWorks";
+import { publicCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Services : les 4 prestations",
@@ -75,7 +76,12 @@ const services = [
   },
 ];
 
-export default function ServicesPage() {
+// Les tarifs viennent du catalogue (Admin > Réglages) ; page régénérée au plus toutes les heures,
+// et immédiatement quand Amandine modifie le catalogue.
+export const revalidate = 3600;
+
+export default async function ServicesPage() {
+  const { forfaits, sessionPrice } = await publicCatalog();
   return (
     <>
       <style>{`
@@ -454,12 +460,7 @@ export default function ServicesPage() {
             </h2>
           </div>
           <div className="sv-grid4" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 20, alignItems: "stretch" }}>
-            {[
-              { name: "Découverte", sessions: 3, price: 150, discount: 0, pop: false, desc: "Pour démarrer ou traiter une problématique ciblée." },
-              { name: "Accompagnement", sessions: 5, price: 238, discount: 5, pop: true, desc: "Le plus choisi, pour un travail de fond, structuré et progressif." },
-              { name: "Sérénité", sessions: 8, price: 360, discount: 10, pop: false, desc: "Pour un suivi complet et progressif dans la durée." },
-              { name: "Approfondi", sessions: 10, price: 425, discount: 15, pop: false, desc: "Pour les cas complexes ou un suivi long terme (chiot, rééducation)." },
-            ].map((f, i) => (
+            {forfaits.map((f, i) => (
               <div
                 key={i}
                 style={{
@@ -571,7 +572,7 @@ export default function ServicesPage() {
                           textDecoration: "line-through",
                         }}
                       >
-                        {f.sessions * 50}&nbsp;€
+                        {f.sessions * sessionPrice}&nbsp;€
                       </div>
                     )}
                   </div>

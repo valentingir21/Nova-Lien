@@ -216,12 +216,14 @@ export async function deleteRow(table: "duo_problems" | "packages" | "templates"
 
 /* =============================== Forfaits =============================== */
 
-export async function addPackage(dogId: string, preset: { title: string; sessions: number; cents: number }): Promise<R> {
+export async function addPackage(dogId: string, preset: { title: string; sessions: number; cents: number; catalogId?: string | null }): Promise<R> {
   if (!(await guard())) return fail("Accès refusé.");
-  const p = z.object({ title: z.string().min(1).max(160), sessions: z.number().int().min(1).max(50), cents: z.number().int().min(0) }).safeParse(preset);
+  const p = z.object({ title: z.string().min(1).max(160), sessions: z.number().int().min(1).max(50), cents: z.number().int().min(0), catalogId: uuid.nullable().optional() }).safeParse(preset);
   if (!p.success) return fail("Forfait invalide.");
   const supabase = await createClient();
-  const { error } = await supabase.from("packages").insert({ dog_id: dogId, title: p.data.title, sessions_count: p.data.sessions, amount_cents: p.data.cents, purchase_date: parisYmd() });
+  const { error } = await supabase
+    .from("packages")
+    .insert({ dog_id: dogId, title: p.data.title, sessions_count: p.data.sessions, amount_cents: p.data.cents, purchase_date: parisYmd(), catalog_id: p.data.catalogId ?? null, payment_status: "pending" });
   if (error) return fail("Forfait non créé.");
   revalidatePath(`/admin/dossiers/${dogId}`);
   return { ok: true };
@@ -712,4 +714,24 @@ export async function convertContactRequest(id: string) {
     supabase.from("contact_requests").update({ status: "converted", client_id: dog!.client_id, dog_id: created.dogId, last_contact_at: new Date().toISOString() }).eq("id", id),
   ]);
   redirect(`/admin/dossiers/${created.dogId}?onglet=fiche`);
+}
+
+/* =============================== Catalogue des prestations =============================== */
+
+export async function addCatalogItem(kind: "bilan" | "seance" | "forfait"): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  const supabase = await createClient();
+  const { count } = await supabase.from("service_catalog").select("id", { count: "exact", head: true });
+  const { error } = await supabase.from("service_catalog").insert({ kind, title: kind === "forfait" ? "Nouveau forfait" : "Nouvelle prestation", sessions_count: 1, price_cents: 0, position: (count ?? 0) + 1 });
+  if (error) return fail("Prestation non ajoutée.");
+  revalidatePath("/admin/reglages");
+  revalidatePath("/services");
+  return { ok: true };
+}
+
+/** Rafraîchit la page publique Services & tarifs après une modification du catalogue. */
+export async function refreshPublicPrices(): Promise<R> {
+  if (!(await guard())) return fail("Accès refusé.");
+  revalidatePath("/services");
+  return { ok: true };
 }
