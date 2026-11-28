@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertClient } from "@/lib/auth";
@@ -199,7 +200,8 @@ export async function createThread(input: z.input<typeof threadSchema>): Promise
     if (mErr) return { ok: false, error: "Votre message n'a pas pu être envoyé." };
   }
 
-  if (kind === "blocked") {
+  // E-mail à Amandine envoyé après la réponse : le client a son accusé tout de suite.
+  if (kind === "blocked") after(async () => {
     const db = createAdminClient();
     const [{ data: settings }, { data: ex }] = await Promise.all([
       db.from("settings").select("admin_block_email").eq("id", 1).maybeSingle(),
@@ -220,7 +222,7 @@ export async function createThread(input: z.input<typeof threadSchema>): Promise
         }),
       });
     }
-  }
+  });
   revalidatePath("/espace/exercices", "layout");
   return { ok: true, id: th.id };
 }

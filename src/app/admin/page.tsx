@@ -23,7 +23,7 @@ export default async function AdminHome() {
   const dayStart = parisToUtc(today).toISOString();
   const weekEnd = parisToUtc(addDays(today, 8)).toISOString();
 
-  const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString();
+  const threeDaysAgo = parisToUtc(addDays(today, -3)).toISOString();
   const [{ data: requests }, { count: newContacts }, { data: stale }, { data: lateInvites }, { data: activePkgs }, { data: bilans }] = await Promise.all([
     supabase.from("client_requests").select("id, kind, body, availability, created_at, appointment_id, dog_id, dogs(id, name), clients(first_name, last_name), appointments(starts_at)").eq("status", "new").order("created_at"),
     supabase.from("contact_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
