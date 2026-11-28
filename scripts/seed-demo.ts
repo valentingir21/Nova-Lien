@@ -20,6 +20,7 @@ import type { Database } from "../src/lib/supabase/database.types";
 import { addDays, parisToUtc, parisYmd } from "../src/lib/domain/dates";
 import { exerciseMilestones, isoWeekday } from "../src/lib/domain/exercises";
 import { EXAMPLE_IDS, seedExampleTemplates } from "./seed-exercises";
+import { cleanupE2E } from "./e2e-cleanup";
 
 export const DEMO_DOMAIN = "demo.novalien.fr";
 export const DEMO_PASSWORD = "NovaLien-demo-2026";
@@ -97,7 +98,9 @@ async function purge() {
     if (users.length < 200) break;
     page++;
   }
-  console.log(`Purge terminée (${clientIds.length} client(s), ${dogIds.length} duo(s)).`);
+  const e2e = await cleanupE2E(db);
+  must(await db.from("contact_requests").delete().eq("is_demo", true), "demandes de contact de démo");
+  console.log(`Purge terminée (${clientIds.length} client(s), ${dogIds.length} duo(s), ${e2e.clients} reste(s) de tests e2e).`);
 }
 
 // ---------------------------------------------------------------------------
@@ -532,6 +535,8 @@ async function seed() {
         health: "Rien à signaler. Légère allergie au poulet.",
         vet: "Clinique vétérinaire du Parc, Dijon",
         dislikes: "Les trottinettes, les manipulations des pattes.",
+        likes: "Les balles qui couinent, le fromage, les grattouilles derrière les oreilles et les siestes au soleil.",
+        vet_phone: "03 80 00 00 00",
         development: { origin: "refuge", mother: "Inconnu", siblings: "Inconnu" },
         life_rules: {
           meals_per_day: "2",
@@ -586,7 +591,7 @@ async function seed() {
   must(await db.storage.from("dog-photos").upload(nalaPhotoPath, nalaPhoto, { contentType: "image/jpeg", upsert: true }), "photo Nala");
   must(await db.from("dogs").update({ photo_path: nalaPhotoPath }).eq("id", nala.id), "photo_path Nala");
 
-  must(
+  const nalaProblems = must(
     await db.from("duo_problems").insert([
       {
         dog_id: nala.id,
@@ -594,7 +599,6 @@ async function seed() {
         since: "Depuis l'adoption",
         situations: "Surtout au début des balades et à l'approche du parc.",
         actions_taken: "Changement de harnais : peu de résultats.",
-        human_attitude: "Camille se crispe et raccourcit la laisse.",
         mental_load: 6,
         position: 1,
       },
@@ -604,12 +608,19 @@ async function seed() {
         since: "Environ un an",
         situations: "Chiens croisés en laisse, surtout de face.",
         actions_taken: "Changer de trottoir : fonctionne parfois.",
-        human_attitude: "Appréhension, évite certaines rues.",
         mental_load: 8,
         position: 2,
       },
-    ], { defaultToNull: false }),
+    ], { defaultToNull: false }).select("id, problem"),
     "problèmes Nala",
+  );
+  // « Attitude de l'humain » : notes d'Amandine, masquées au client par défaut.
+  must(
+    await db.from("duo_problem_private").insert([
+      { problem_id: nalaProblems.find((x) => x.problem === "Tire en laisse")!.id, dog_id: nala.id, human_attitude: "Camille se crispe et raccourcit la laisse.", visible_to_client: false },
+      { problem_id: nalaProblems.find((x) => x.problem === "Réactivité envers les chiens")!.id, dog_id: nala.id, human_attitude: "Appréhension, évite certaines rues.", visible_to_client: false },
+    ]),
+    "attitude de l'humain",
   );
   must(
     await db.from("duo_objectives").insert({

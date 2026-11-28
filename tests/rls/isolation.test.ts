@@ -7,18 +7,11 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
+import { loadTestEnv } from "../load-env";
 import type { Database } from "@/lib/supabase/database.types";
 
-// Charge .env.local sans dépendance.
-try {
-  for (const line of readFileSync(".env.local", "utf8").split("\n")) {
-    const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
-  }
-} catch {
-  /* variables déjà présentes */
-}
+// .env.local par défaut, ou NL_ENV_FILE (projet Supabase de test).
+loadTestEnv();
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const PUB = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
