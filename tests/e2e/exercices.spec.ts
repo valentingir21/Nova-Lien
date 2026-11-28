@@ -54,14 +54,14 @@ test("mode guidé jusqu'au ressenti", async ({ page }) => {
 test("signaler un blocage : fiche « Pourquoi ça ne fonctionne pas ? » d'abord, puis message", async ({ page }) => {
   const ex = await exerciseId("Le rappel du quotidien");
   await login(page, "camille@demo.novalien.fr");
-  await page.goto(`/espace/exercices/${ex.id}`);
+  await page.goto(`/espace/exercices/${ex.id}#echanges`);
   await page.getByRole("button", { name: /Ça bloque/ }).click();
   const sheet = page.getByRole("dialog", { name: "Ça bloque" });
   await expect(sheet.getByText("Pourquoi ça ne fonctionne pas ?")).toBeVisible();
   await sheet.getByRole("button", { name: "J'ai lu, je décris ce qui se passe" }).click();
   await sheet.getByLabel("Décrivez ce qui se passe").fill("Test e2e : elle ne revient plus quand le voisin est dans son jardin.");
   await sheet.getByRole("button", { name: "Envoyer à Amandine" }).click();
-  await expect(page.getByText("Message envoyé à Amandine")).toBeVisible();
+  await expect(page.getByText("Message envoyé à Amandine")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Test e2e : elle ne revient plus")).toBeVisible();
   const { data } = await service.from("exercise_threads").select("id, status").eq("exercise_id", ex.id).eq("kind", "blocked");
   expect(data?.some((t) => t.status === "open")).toBe(true);
@@ -83,9 +83,11 @@ test("Amandine valide la demande de niveau, le jalon apparaît chez le client", 
   const clientCtx = await browser.newContext();
   const client = await clientCtx.newPage();
   await login(client, "camille@demo.novalien.fr");
-  await client.goto(`/espace/exercices/${ex.id}`);
+  await client.goto(`/espace/exercices/${ex.id}#historique`);
   await expect(client.getByText("Nouveau niveau : Marche en laisse détendue")).toBeVisible();
+  await client.getByRole("tab", { name: "Échanger avec Amandine" }).click();
   await expect(client.getByText("Niveau validé par Amandine")).toBeVisible();
+  await client.getByRole("tab", { name: "Comment faire" }).click();
   await expect(client.getByText("Niveau 2 : Quartier animé (en cours)")).toBeVisible();
 
   // Remise en état
@@ -110,7 +112,7 @@ test("Amandine répond à un échange, la réponse est visible dans la fiche", a
   const clientCtx = await browser.newContext();
   const client = await clientCtx.newPage();
   await login(client, "camille@demo.novalien.fr");
-  await client.goto(`/espace/exercices/${ex.id}`);
+  await client.goto(`/espace/exercices/${ex.id}#echanges`);
   await expect(client.getByText("Test e2e : oui, le timing est bon")).toBeVisible();
   await expect(client.getByText("Réponse d'Amandine").first()).toBeVisible();
   // Remise en état

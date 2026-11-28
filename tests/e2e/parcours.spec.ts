@@ -58,7 +58,7 @@ test("retour de séance du client, visible par l'admin", async ({ page, browser 
   const admin = await ctx.newPage();
   await login(admin, "admin-demo@demo.novalien.fr");
   await admin.goto(`/admin/comptes-rendus/${r2.id}`);
-  await expect(admin.getByText("Test e2e : très bonne semaine avec Nala.")).toBeVisible();
+  await expect(admin.getByText("Test e2e : très bonne semaine avec Nala.").first()).toBeVisible();
   await ctx.close();
   await service.from("client_feedback").delete().eq("report_id", r2.id);
 });

@@ -39,7 +39,7 @@ let osloHomeworkOrReport: string;
 
 beforeAll(async () => {
   camille = await login("camille@demo.novalien.fr");
-  julien = await login("julien@demo.novalien.fr");
+  julien = await login("sophie@demo.novalien.fr"); // propriétaire d'Oslo (données « pièges »)
   admin = await login("admin-demo@demo.novalien.fr");
   const { data: dogs } = await service.from("dogs").select("id, name, photo_path").in("name", ["Nala", "Oslo"]);
   nalaId = dogs!.find((d) => d.name === "Nala")!.id;
@@ -258,6 +258,75 @@ describe("Mes exercices", () => {
     expect(ok.error).toBeNull();
     const up = await julien.storage.from("media").upload(`${nalaId}/exercises/intrus.jpg`, new Blob(["x"], { type: "image/jpeg" }));
     expect(up.error).not.toBeNull();
+  });
+});
+
+describe("retouches : notifications, demandes, contact, agenda, attitude", () => {
+  it("les notifications d'un client sont invisibles pour un autre, et ne se modifient pas (sauf « lu »)", async () => {
+    const { data: mine } = await camille.from("client_notifications").select("id, title");
+    expect((mine ?? []).length).toBeGreaterThan(0);
+    expect((await julien.from("client_notifications").select("id")).data).toEqual([]);
+    const target = mine![0];
+    await julien.from("client_notifications").update({ read_at: new Date().toISOString() }).eq("id", target.id);
+    await camille.from("client_notifications").update({ title: "Piraté", read_at: new Date().toISOString() }).eq("id", target.id);
+    const { data: after } = await service.from("client_notifications").select("title, read_at").eq("id", target.id).single();
+    expect(after!.title).toBe(target.title);
+    expect(after!.read_at).not.toBeNull();
+    await service.from("client_notifications").update({ read_at: null }).eq("id", target.id);
+    const ins = await camille.from("client_notifications").insert({ client_id: (await camille.from("clients").select("id").single()).data!.id, kind: "x", title: "Fausse notification" });
+    expect(ins.error).not.toBeNull();
+  });
+
+  it("demandes d'annulation et de correction : invisibles pour un autre client, statut réservé à Amandine", async () => {
+    const { data: sophieReq } = await service.from("client_requests").select("id").eq("dog_id", osloId).eq("kind", "cancellation").single();
+    expect((await camille.from("client_requests").select("id").eq("id", sophieReq!.id)).data).toEqual([]);
+    const { data: me } = await camille.from("clients").select("id").single();
+    const { data: created } = await camille
+      .from("client_requests")
+      .insert({ client_id: me!.id, dog_id: nalaId, kind: "correction", body: "Test RLS", status: "done", admin_note: "piratage" })
+      .select()
+      .single();
+    expect(created).toMatchObject({ status: "new", admin_note: null });
+    const foreign = await camille.from("client_requests").insert({ client_id: me!.id, dog_id: osloId, kind: "correction", body: "Intrus" });
+    expect(foreign.error).not.toBeNull();
+    const fake = await camille.from("client_requests").insert({ client_id: me!.id, kind: "contact_update", body: "Faux changement" });
+    expect(fake.error).not.toBeNull();
+    await camille.from("client_requests").update({ status: "done" }).eq("id", created!.id);
+    expect((await service.from("client_requests").select("status").eq("id", created!.id).single()).data!.status).toBe("new");
+    await service.from("client_requests").delete().eq("id", created!.id);
+  });
+
+  it("les demandes de contact du site sont invisibles pour tout client (et pour un visiteur)", async () => {
+    expect(((await service.from("contact_requests").select("id")).data ?? []).length).toBeGreaterThan(0);
+    for (const c of [camille, julien, anon()]) expect((await c.from("contact_requests").select("*")).data ?? []).toEqual([]);
+    const ins = await anon().from("contact_requests").insert({ full_name: "Spam" });
+    expect(ins.error).not.toBeNull();
+    expect(((await admin.from("contact_requests").select("id")).data ?? []).length).toBeGreaterThan(0);
+  });
+
+  it("« Attitude de l'humain » n'est jamais transmise au client quand elle est masquée", async () => {
+    const { data } = await camille.from("duo_problem_private").select("human_attitude");
+    expect(data).toEqual([]);
+    const { data: p } = await service.from("duo_problem_private").select("problem_id").eq("dog_id", nalaId).limit(1).single();
+    await service.from("duo_problem_private").update({ visible_to_client: true }).eq("problem_id", p!.problem_id);
+    expect(((await camille.from("duo_problem_private").select("human_attitude")).data ?? []).length).toBe(1);
+    await service.from("duo_problem_private").update({ visible_to_client: false }).eq("problem_id", p!.problem_id);
+    const { data: cols } = await camille.from("duo_problems").select("*").limit(1).single();
+    expect(cols).not.toHaveProperty("human_attitude");
+  });
+
+  it("réévaluation de la charge mentale : une par semaine, jamais sur le duo d'un autre", async () => {
+    const { data: prob } = await service.from("duo_problems").select("id").eq("dog_id", nalaId).eq("problem", "Tire en laisse").single();
+    const tooSoon = await camille.from("problem_checkins").insert({ problem_id: prob!.id, dog_id: nalaId, value: 3 });
+    expect(tooSoon.error).not.toBeNull();
+    const foreign = await julien.from("problem_checkins").insert({ problem_id: prob!.id, dog_id: nalaId, value: 3 });
+    expect(foreign.error).not.toBeNull();
+  });
+
+  it("secrets admin (jeton de l'agenda) illisibles par un client ; catalogue réservé à Amandine", async () => {
+    expect((await camille.from("admin_secrets").select("*")).data).toEqual([]);
+    expect((await camille.from("service_catalog").select("*")).data).toEqual([]);
+    expect(((await admin.from("admin_secrets").select("key")).data ?? []).length).toBe(1);
   });
 });
 
