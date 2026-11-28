@@ -10,7 +10,7 @@ export type CalEvent = {
 };
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const escapeIcs = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const escapeIcs = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 
 /** Replie les lignes à 75 octets (RFC 5545). */
 function fold(line: string): string {
@@ -79,4 +79,34 @@ export function outlookUrl(ev: Omit<CalEvent, "uid"> & { uid?: string }): string
   if (ev.location) p.set("location", ev.location);
   if (ev.description) p.set("body", ev.description);
   return `https://outlook.live.com/calendar/0/deeplink/compose?${p.toString()}`;
+}
+
+/** Flux d'abonnement (plusieurs événements) : agenda du téléphone d'Amandine. */
+export function buildIcsFeed(events: CalEvent[], name: string): string {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//NOVA LIEN//Agenda//FR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${escapeIcs(name)}`,
+    "X-WR-TIMEZONE:Europe/Paris",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
+    "X-PUBLISHED-TTL:PT1H",
+  ];
+  for (const ev of events) {
+    const end = new Date(ev.start.getTime() + ev.durationMin * 60000);
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${ev.uid}@novalien.fr`,
+      `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(ev.start)}`,
+      `DTEND:${stamp(end)}`,
+      `SUMMARY:${escapeIcs(ev.title)}`,
+      ...(ev.location ? [`LOCATION:${escapeIcs(ev.location)}`] : []),
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.map(fold).join("\r\n") + "\r\n";
 }

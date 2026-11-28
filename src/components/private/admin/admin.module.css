@@ -825,3 +825,143 @@ a.row:hover .rowTitle {
   border-color: var(--nl-sage-dark);
   color: #fbfaf4;
 }
+
+/* Agenda : grille horaire, mois, liste mobile */
+.hourGrid {
+  display: grid;
+  gap: 0 6px;
+}
+.hourAxis {
+  position: relative;
+  height: 840px;
+}
+.hourAxis span {
+  position: absolute;
+  right: 4px;
+  transform: translateY(-50%);
+  font-size: 11.5px;
+  color: var(--nl-muted);
+}
+.hourCol {
+  position: relative;
+  height: 840px;
+  border-radius: 14px;
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+}
+.hourLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--nl-border);
+  opacity: 0.6;
+}
+.hourEvent {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  overflow: hidden;
+  cursor: grab;
+  z-index: 1;
+}
+.hourEvent > div {
+  height: 100%;
+  overflow: hidden;
+}
+.weekHeadToday {
+  color: var(--nl-sage-dark) !important;
+}
+.eventWarn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #8a5a17;
+}
+.eventActions {
+  display: flex;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.eventActions a,
+.eventActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--nl-sage-deep);
+  text-decoration: none;
+  cursor: pointer;
+}
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.monthHead {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--nl-muted);
+  text-align: center;
+}
+.monthCell {
+  min-height: 110px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  font-size: 12px;
+}
+.monthNum {
+  font-weight: 700;
+  color: var(--nl-body);
+}
+.agendaDay {
+  font-size: 15px !important;
+  text-transform: capitalize;
+  margin-bottom: 8px !important;
+}
+.viewSwitch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--nl-cream);
+}
+.viewSwitch a {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--nl-body);
+  text-decoration: none;
+}
+.viewSwitch .viewOn {
+  background: #fff;
+  color: var(--nl-ink);
+  box-shadow: var(--nl-shadow-sm);
+}
+.warnList {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.prep {
+  max-width: 640px;
+  margin: 0 auto;
+}

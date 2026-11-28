@@ -39,7 +39,8 @@ async function demoIds() {
   const ex = (await service.from("duo_exercises").select("id").eq("dog_id", nala).eq("title", "Le rappel du quotidien").single()).data!.id;
   const tpl = (await service.from("exercise_templates").select("id").eq("is_example", true).order("position").limit(1).single()).data!.id;
   const contact = (await service.from("contact_requests").select("id").limit(1).maybeSingle()).data?.id ?? null;
-  return { nala, r2, ex, tpl, contact };
+  const appt = (await service.from("appointments").select("id").eq("dog_id", nala).order("starts_at", { ascending: false }).limit(1).single()).data?.id ?? null;
+  return { nala, r2, ex, tpl, contact, appt };
 }
 
 type Ids = Awaited<ReturnType<typeof demoIds>>;
@@ -54,7 +55,7 @@ const RESOLVERS: Record<string, (i: Ids) => string | null> = {
   "/admin/dossiers/[dogId]/bilan": (i) => `/admin/dossiers/${i.nala}/bilan`,
   "/admin/modeles/exercices/[id]": (i) => `/admin/modeles/exercices/${i.tpl}`,
   "/admin/demandes/[id]": (i) => (i.contact ? `/admin/demandes/${i.contact}` : null),
-  "/admin/rendez-vous/[id]/preparer": () => null,
+  "/admin/rendez-vous/[id]/preparer": (i) => (i.appt ? `/admin/rendez-vous/${i.appt}/preparer` : null),
 };
 const DOSSIER_TABS = ["vue", "fiche", "notes", "forfaits", "rendez-vous", "comptes-rendus", "exercices", "medias", "historique", "donnees"];
 
