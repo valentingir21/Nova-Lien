@@ -48,10 +48,9 @@ const inputStyle = {
   border: "1px solid #e8e4d4",
   borderRadius: 12,
   fontFamily: "var(--font-manrope), system-ui, sans-serif",
-  fontSize: 15,
+  fontSize: 16,
   color: "#1c2018",
   background: "#ffffff",
-  outline: "none",
   boxSizing: "border-box" as const,
 };
 
@@ -264,23 +263,23 @@ export default function ContactForm() {
               <p style={sectionTitleStyle}>Vos coordonnées</p>
               <div className="cf-grid2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
                 <div>
-                  <label style={labelStyle}>Nom et prénom *</label>
-                  <input {...register("fullName")} placeholder="Marie Dupont" style={inputStyle} />
+                  <label htmlFor="cf-fullName" style={labelStyle}>Nom et prénom *</label>
+                  <input id="cf-fullName" aria-invalid={errors.fullName ? true : undefined} {...register("fullName")} placeholder="Marie Dupont" style={inputStyle} />
                   {errors.fullName && <p style={errorStyle}>{errors.fullName.message}</p>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Téléphone *</label>
-                  <input {...register("phone")} placeholder="06 12 34 56 78" style={inputStyle} />
+                  <label htmlFor="cf-phone" style={labelStyle}>Téléphone *</label>
+                  <input id="cf-phone" aria-invalid={errors.phone ? true : undefined} {...register("phone")} placeholder="06 12 34 56 78" style={inputStyle} />
                   {errors.phone && <p style={errorStyle}>{errors.phone.message}</p>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Email *</label>
-                  <input {...register("email")} type="email" placeholder="marie@example.com" style={inputStyle} />
+                  <label htmlFor="cf-email" style={labelStyle}>Email *</label>
+                  <input id="cf-email" aria-invalid={errors.email ? true : undefined} {...register("email")} type="email" placeholder="marie@example.com" style={inputStyle} />
                   {errors.email && <p style={errorStyle}>{errors.email.message}</p>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Adresse *</label>
-                  <input {...register("address")} placeholder="12 rue des Lilas, 21000 Dijon" style={inputStyle} />
+                  <label htmlFor="cf-address" style={labelStyle}>Adresse *</label>
+                  <input id="cf-address" aria-invalid={errors.address ? true : undefined} {...register("address")} placeholder="12 rue des Lilas, 21000 Dijon" style={inputStyle} />
                   {errors.address && <p style={errorStyle}>{errors.address.message}</p>}
                 </div>
               </div>
@@ -291,23 +290,23 @@ export default function ContactForm() {
               <p style={sectionTitleStyle}>Votre chien</p>
               <div className="cf-grid2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
                 <div>
-                  <label style={labelStyle}>Nom du chien *</label>
-                  <input {...register("dogName")} placeholder="Rex" style={inputStyle} />
+                  <label htmlFor="cf-dogName" style={labelStyle}>Nom du chien *</label>
+                  <input id="cf-dogName" aria-invalid={errors.dogName ? true : undefined} {...register("dogName")} placeholder="Rex" style={inputStyle} />
                   {errors.dogName && <p style={errorStyle}>{errors.dogName.message}</p>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Race *</label>
-                  <input {...register("dogBreed")} placeholder="Berger Australien" style={inputStyle} />
+                  <label htmlFor="cf-dogBreed" style={labelStyle}>Race *</label>
+                  <input id="cf-dogBreed" aria-invalid={errors.dogBreed ? true : undefined} {...register("dogBreed")} placeholder="Berger Australien" style={inputStyle} />
                   {errors.dogBreed && <p style={errorStyle}>{errors.dogBreed.message}</p>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Âge *</label>
-                  <input {...register("dogAge")} placeholder="2 ans" style={inputStyle} />
+                  <label htmlFor="cf-dogAge" style={labelStyle}>Âge *</label>
+                  <input id="cf-dogAge" aria-invalid={errors.dogAge ? true : undefined} {...register("dogAge")} placeholder="2 ans" style={inputStyle} />
                   {errors.dogAge && <p style={errorStyle}>{errors.dogAge.message}</p>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Sexe *</label>
-                  <select {...register("dogSex")} defaultValue="" style={inputStyle}>
+                  <label htmlFor="cf-dogSex" style={labelStyle}>Sexe *</label>
+                  <select id="cf-dogSex" aria-invalid={errors.dogSex ? true : undefined} {...register("dogSex")} defaultValue="" style={inputStyle}>
                     <option value="" disabled>Sélectionner</option>
                     <option value="male">Mâle</option>
                     <option value="female">Femelle</option>
@@ -355,9 +354,8 @@ export default function ContactForm() {
               {errors.servicesInterest && <p style={errorStyle}>{errors.servicesInterest.message}</p>}
 
               <div>
-                <label style={labelStyle}>Décrivez votre situation *</label>
-                <textarea
-                  {...register("description")}
+                <label htmlFor="cf-description" style={labelStyle}>Décrivez votre situation *</label>
+                <textarea id="cf-description" aria-invalid={errors.description ? true : undefined} {...register("description")}
                   rows={6}
                   placeholder="Racontez votre situation ici…"
                   style={{ ...inputStyle, resize: "vertical", lineHeight: 1.6 }}
@@ -378,6 +376,7 @@ export default function ContactForm() {
                     <div>
                       {i === 0 && <label style={labelStyle}>Date souhaitée</label>}
                       <input
+                        aria-label={`Date souhaitée, créneau ${i + 1}`}
                         {...register(`availability.${i}.date`)}
                         type="date"
                         style={inputStyle}
@@ -388,7 +387,7 @@ export default function ContactForm() {
                     </div>
                     <div>
                       {i === 0 && <label style={labelStyle}>Moment</label>}
-                      <select {...register(`availability.${i}.timeOfDay`)} style={inputStyle}>
+                      <select aria-label={`Moment, créneau ${i + 1}`} {...register(`availability.${i}.timeOfDay`)} style={inputStyle}>
                         {timeOptions.map((t) => (
                           <option key={t.value} value={t.value}>{t.label}</option>
                         ))}
@@ -397,6 +396,7 @@ export default function ContactForm() {
                     <div>
                       {i === 0 && <label style={labelStyle}>Tranche horaire</label>}
                       <input
+                        aria-label={`Tranche horaire, créneau ${i + 1}`}
                         {...register(`availability.${i}.timeRange`)}
                         placeholder="ex. 9h-11h"
                         style={inputStyle}

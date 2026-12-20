@@ -54,7 +54,7 @@ export default function PawIcon({
         width={size}
         height={size}
         className={className}
-        style={{ width: size, height: size, transform: `rotate(${rotate}deg)`, display: "block", mixBlendMode: "multiply" }}
+        style={{ width: size, height: size, maxWidth: "none", transform: `rotate(${rotate}deg)`, display: "block", mixBlendMode: "multiply" }}
       />
     );
   }
@@ -88,6 +88,7 @@ export default function PawIcon({
       style={{
         width: size,
         height: size,
+        maxWidth: "none",
         transform: `rotate(${rotate}deg)`,
         filter,
         opacity: a,

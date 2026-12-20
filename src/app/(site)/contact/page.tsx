@@ -44,6 +44,10 @@ export default function ContactPage() {
     <>
       <JsonLd data={breadcrumb([{ name: "Contact", path: "/contact" }])} />
       <style>{`
+        @media (max-width: 1100px) {
+          .ct-coords { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+          .ct-coords > * { min-width: 0; }
+        }
         @media (max-width: 768px) {
           .ct-section { padding-left: 20px !important; padding-right: 20px !important; }
           .ct-hero { padding-top: 48px !important; padding-bottom: 40px !important; }
