@@ -24,6 +24,8 @@ const lora = Lora({
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
+  // Citations en italique, jamais en haut de page : pas de préchargement (LCP mobile plus rapide).
+  preload: false,
 });
 
 export const metadata: Metadata = {

@@ -11,6 +11,8 @@ const supabaseHost = (() => {
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@react-pdf/renderer"],
   images: {
+    // 60 : photos du haut de page (chargement rapide sur mobile) ; 75 : valeur par défaut.
+    qualities: [60, 75],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/sign/**" }]
       : [],

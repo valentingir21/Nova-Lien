@@ -21,6 +21,8 @@ const h2Style = {
   margin: "0 0 12px",
 };
 
+const linkStyle = { color: "#1c2018", textDecoration: "underline", textDecorationColor: "#8f9e63", textUnderlineOffset: 3 };
+
 const pStyle = {
   fontFamily: "var(--font-manrope), system-ui, sans-serif",
   fontSize: 15,
@@ -74,7 +76,7 @@ export default function MentionsLegalesPage() {
           <p style={pStyle}>{LEGAL.activity}. {LEGAL.editorStatus}.</p>
           <p style={pStyle}>Adresse&nbsp;: {LEGAL.address || LEGAL.city}</p>
           <p style={pStyle}>Téléphone&nbsp;: {LEGAL.phone}</p>
-          <p style={pStyle}>E-mail&nbsp;: <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a></p>
+          <p style={pStyle}>E-mail&nbsp;: <a href={`mailto:${CONTACT_EMAIL}`} style={linkStyle}>{CONTACT_EMAIL}</a></p>
           <p style={pStyle}>SIRET&nbsp;: {LEGAL.siret}</p>
           <p style={pStyle}>Immatriculée au Registre national des entreprises (SIREN {LEGAL.siren}){LEGAL.rcs ? `, ${LEGAL.rcs}` : ""}</p>
           <p style={pStyle}>{LEGAL.vat}</p>
@@ -87,11 +89,11 @@ export default function MentionsLegalesPage() {
           <p style={pStyle}>{LEGAL.host.address}</p>
           <p style={pStyle}>Téléphone&nbsp;: {LEGAL.host.phone}</p>
           <p style={pStyle}>
-            <a href={LEGAL.host.website} style={{ color: "#6b7a44" }}>vercel.com</a>
+            <a href={LEGAL.host.website} style={linkStyle}>vercel.com</a>
           </p>
           <p style={pStyle}>
             Base de données, comptes et fichiers de l&apos;espace client&nbsp;: Supabase (serveurs en Irlande, Union européenne). Envoi des e-mails&nbsp;: Resend (États-Unis). Le détail figure dans la{" "}
-            <a href="/confidentialite" style={{ color: "#6b7a44" }}>politique de confidentialité</a>.
+            <a href="/confidentialite" style={linkStyle}>politique de confidentialité</a>.
           </p>
         </div>
 
@@ -105,7 +107,7 @@ export default function MentionsLegalesPage() {
             {m.address && <p style={pStyle}>{m.address}</p>}
             {m.website && (
               <p style={pStyle}>
-                <a href={m.website} style={{ color: "#6b7a44" }}>{m.website.replace(/^https?:\/\//, "")}</a>
+                <a href={m.website} style={linkStyle}>{m.website.replace(/^https?:\/\//, "")}</a>
               </p>
             )}
           </div>
@@ -154,7 +156,7 @@ export default function MentionsLegalesPage() {
           <h2 style={h2Style}>Contact</h2>
           <p style={pStyle}>
             Pour toute question relative aux présentes mentions légales, vous pouvez écrire
-            à l&apos;adresse&nbsp;: <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>
+            à l&apos;adresse&nbsp;: <a href={`mailto:${CONTACT_EMAIL}`} style={linkStyle}>{CONTACT_EMAIL}</a>
           </p>
         </div>
       </div>

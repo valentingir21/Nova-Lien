@@ -15,6 +15,7 @@ const fmt = (n: number) => `${n.toLocaleString("fr-FR")}\u00a0€`;
 
 export default function HowItWorks({ bilanPrice, sessionPrice, headingLevel = "h2" }: Props) {
   const Heading = headingLevel;
+  const CardHeading = headingLevel === "h1" ? "h2" : "h3";
   return (
     <section
       className="hw-section"
@@ -84,6 +85,7 @@ export default function HowItWorks({ bilanPrice, sessionPrice, headingLevel = "h
               aspect="16 / 10"
               position="30% 35%"
               radius={20}
+              priority={headingLevel === "h1"}
               style={{ marginBottom: 24 }}
             />
             <div
@@ -124,7 +126,7 @@ export default function HowItWorks({ bilanPrice, sessionPrice, headingLevel = "h
                 Point de départ obligatoire
               </div>
             </div>
-            <h3
+            <CardHeading
               style={{
                 fontFamily: "var(--font-quicksand), system-ui, sans-serif",
                 fontWeight: 600,
@@ -135,7 +137,7 @@ export default function HowItWorks({ bilanPrice, sessionPrice, headingLevel = "h
               }}
             >
               Bilan comportemental
-            </h3>
+            </CardHeading>
             <p
               style={{
                 fontFamily: "var(--font-manrope), system-ui, sans-serif",
@@ -252,7 +254,7 @@ export default function HowItWorks({ bilanPrice, sessionPrice, headingLevel = "h
                 Suivi personnalisé
               </div>
             </div>
-            <h3
+            <CardHeading
               style={{
                 fontFamily: "var(--font-quicksand), system-ui, sans-serif",
                 fontWeight: 600,
@@ -264,7 +266,7 @@ export default function HowItWorks({ bilanPrice, sessionPrice, headingLevel = "h
               }}
             >
               Séance individuelle
-            </h3>
+            </CardHeading>
             <p
               style={{
                 fontFamily: "var(--font-manrope), system-ui, sans-serif",

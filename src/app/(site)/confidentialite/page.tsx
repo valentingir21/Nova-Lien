@@ -19,6 +19,8 @@ const h2Style = {
   margin: "0 0 12px",
 };
 
+const linkStyle = { color: "#1c2018", textDecoration: "underline", textDecorationColor: "#8f9e63", textUnderlineOffset: 3 };
+
 const pStyle = {
   fontFamily: "var(--font-manrope), system-ui, sans-serif",
   fontSize: 15,
@@ -72,7 +74,7 @@ export default function ConfidentialitePage() {
         >
           Politique de
           <br />
-          <span style={{ color: "#6b7a44" }}>
+          <span style={linkStyle}>
             confidentialité
           </span>
         </h1>
@@ -80,7 +82,7 @@ export default function ConfidentialitePage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Responsable du traitement</h2>
           <p style={pStyle}>{LEGAL.editor}, nom commercial {LEGAL.tradeName}, {LEGAL.address || LEGAL.city}.<br />
-            Contact : <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a></p>
+            Contact : <a href={`mailto:${CONTACT_EMAIL}`} style={linkStyle}>{CONTACT_EMAIL}</a></p>
 
         </div>
 
@@ -146,7 +148,7 @@ export default function ConfidentialitePage() {
             <li style={liStyle}>Resend (Plus Five Five, Inc., États-Unis) : envoi des e-mails. Les données nécessaires à l&apos;envoi (adresse e-mail, contenu du message) sont traitées aux États-Unis, dans le cadre du Data Privacy Framework, dont Resend se déclare certifiée, et des clauses contractuelles types</li>
             <li style={liStyle}>Services de notification de votre navigateur ou de votre téléphone (Apple, Google, Mozilla), uniquement si vous activez les rappels sur votre appareil : ils acheminent un court message chiffré (sans contenu de votre dossier), que vous pouvez couper à tout moment</li>
           </ul>
-          <p style={pStyle}>Vous pouvez obtenir une copie des garanties encadrant ces transferts en écrivant à <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>.</p>
+          <p style={pStyle}>Vous pouvez obtenir une copie des garanties encadrant ces transferts en écrivant à <a href={`mailto:${CONTACT_EMAIL}`} style={linkStyle}>{CONTACT_EMAIL}</a>.</p>
 
         </div>
 
@@ -189,8 +191,8 @@ export default function ConfidentialitePage() {
             <li style={liStyle}>Droit de retirer votre consentement à tout moment</li>
           </ul>
           <p style={{ ...pStyle, marginTop: 12 }}>
-            Pour exercer ces droits, utilisez « Mon compte » dans votre espace ou écrivez à <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>. Une réponse vous sera apportée dans un délai d&apos;un mois. Lorsque vous demandez l&apos;effacement de votre dossier, les pièces comptables (notes et factures) sont conservées 10 ans, car la loi l&apos;impose&nbsp;; elles ne sont utilisées à aucune autre fin. Vous pouvez également introduire une réclamation auprès de la{" "}
-            <a href="https://www.cnil.fr" style={{ color: "#6b7a44" }} target="_blank" rel="noopener noreferrer">
+            Pour exercer ces droits, utilisez « Mon compte » dans votre espace ou écrivez à <a href={`mailto:${CONTACT_EMAIL}`} style={linkStyle}>{CONTACT_EMAIL}</a>. Une réponse vous sera apportée dans un délai d&apos;un mois. Lorsque vous demandez l&apos;effacement de votre dossier, les pièces comptables (notes et factures) sont conservées 10 ans, car la loi l&apos;impose&nbsp;; elles ne sont utilisées à aucune autre fin. Vous pouvez également introduire une réclamation auprès de la{" "}
+            <a href="https://www.cnil.fr" style={linkStyle} target="_blank" rel="noopener noreferrer">
               CNIL
             </a>
             .

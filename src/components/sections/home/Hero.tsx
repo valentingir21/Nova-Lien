@@ -71,6 +71,8 @@ export default function Hero() {
                 alt="Amandine avec son chien"
                 fill
                 style={{ objectFit: "cover", objectPosition: "center 55%" }}
+                sizes="(max-width: 768px) 100vw, 600px"
+                quality={60}
                 priority
               />
             </div>
