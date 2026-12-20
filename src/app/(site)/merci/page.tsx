@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Merci",
   description: "Votre message a bien été reçu. Amandine vous répondra sous 48h.",
-  robots: { index: false },
+  robots: { index: false, follow: true },
 };
 
 export default function MerciPage() {

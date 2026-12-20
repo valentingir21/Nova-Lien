@@ -1,9 +1,15 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import Eyebrow from "@/components/ui/Eyebrow";
 import PawPattern from "@/components/ui/PawPattern";
-import { useState } from "react";
+import { JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
+
+export const metadata: Metadata = pageMeta({
+  title: "Questions fréquentes sur l'éducation canine",
+  description:
+    "Méthodes positives, âge pour éduquer un chien, durée d'un accompagnement, zone d'intervention autour de Dijon : les réponses d'Amandine Pinto, éducatrice canine comportementaliste.",
+  path: "/faq",
+});
 
 const sections = [
   {
@@ -223,34 +229,23 @@ function LanguageAnswer() {
   );
 }
 
+/** Question repliable : la réponse est toujours dans le HTML (lisible par les moteurs et sans JavaScript). */
 function FAQItem({ q, a, rich, language }: { q: string; a: string; rich?: boolean; language?: boolean }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div
-      style={{
-        background: "#ffffff",
-        border: "1px solid #e8e4d4",
-        borderRadius: 20,
-        padding: "22px 28px",
-        cursor: "pointer",
-      }}
-      onClick={() => setOpen(!open)}
-    >
-      <div
+    <details className="faq-item" style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 20, padding: "22px 28px" }}>
+      <summary
         style={{
-          fontFamily: "var(--font-quicksand), system-ui, sans-serif",
-          fontWeight: 600,
-          fontSize: 20,
-          color: "#1c2018",
+          cursor: "pointer",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           gap: 16,
         }}
       >
-        <span>{q}</span>
+        <h3 style={{ fontFamily: "var(--font-quicksand), system-ui, sans-serif", fontWeight: 600, fontSize: 20, color: "#1c2018", margin: 0, lineHeight: 1.3 }}>{q}</h3>
         <span
+          aria-hidden="true"
+          className="faq-plus"
           style={{
             width: 30,
             height: 30,
@@ -264,32 +259,43 @@ function FAQItem({ q, a, rich, language }: { q: string; a: string; rich?: boolea
             fontSize: 16,
             flexShrink: 0,
             transition: "transform 0.2s",
-            transform: open ? "rotate(45deg)" : "none",
           }}
         >
           +
         </span>
+      </summary>
+      <div style={{ marginTop: 18 }}>
+        {rich ? (
+          <SeligmanAnswer />
+        ) : language ? (
+          <LanguageAnswer />
+        ) : (
+          <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.75, color: "#4a4f3f", margin: 0 }}>
+            {a}
+          </p>
+        )}
       </div>
-      {open && (
-        <div style={{ marginTop: 18 }}>
-          {rich ? (
-            <SeligmanAnswer />
-          ) : language ? (
-            <LanguageAnswer />
-          ) : (
-            <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.75, color: "#4a4f3f", margin: 0 }}>
-              {a}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+    </details>
   );
 }
+
+/** Données structurées : uniquement les réponses en texte simple affichées telles quelles. */
+const FAQ_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: sections.flatMap((sec) =>
+    sec.items
+      .filter((it) => it.a)
+      .map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } })),
+  ),
+};
 
 export default function FAQPage() {
   return (
     <>
+      <JsonLd data={FAQ_LD} />
+      <JsonLd data={breadcrumb([{ name: "FAQ", path: "/faq" }])} />
+      <style>{`.faq-item[open] .faq-plus { transform: rotate(45deg); } .faq-item summary:focus-visible { outline: 3px solid #6b7a44; outline-offset: 6px; border-radius: 8px; }`}</style>
       {/* HERO */}
       <section className="faq-hero" style={{ padding: "70px 56px 80px", background: "#fbfaf4" }}>
         <style>{`
@@ -361,7 +367,7 @@ export default function FAQPage() {
                   gap: 14,
                 }}
               >
-                <span>{sec.cat}</span>
+                <h2 style={{ font: "inherit", letterSpacing: "inherit", color: "inherit", margin: 0 }}>{sec.cat}</h2>
                 <span style={{ flex: 1, height: 1, background: "#e8e4d4" }} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>

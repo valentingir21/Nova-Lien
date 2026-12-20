@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
+import { LEGAL } from "@/lib/legal";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Mentions légales",
-  description: "Mentions légales du site Nova Lien, éducatrice canine comportementaliste à Dijon.",
-  robots: { index: false },
-};
+  description: "Mentions légales du site Nova Lien : éditrice, hébergement, propriété intellectuelle et médiation.",
+  path: "/mentions-legales",
+});
 
 const sectionStyle = {
   marginBottom: 40,
@@ -28,8 +30,11 @@ const pStyle = {
 };
 
 export default function MentionsLegalesPage() {
+  const m = LEGAL.mediator;
   return (
-    <section style={{ padding: "80px 56px 120px", background: "#fbfaf4" }}>
+    <section className="legal-section" style={{ padding: "80px 56px 120px", background: "#fbfaf4" }}>
+      <JsonLd data={breadcrumb([{ name: "Mentions légales", path: "/mentions-legales" }])} />
+      <style>{`@media (max-width: 768px) { .legal-section { padding: 48px 20px 72px !important; } }`}</style>
       <div style={{ maxWidth: 800, margin: "0 auto" }}>
         <div
           style={{
@@ -64,58 +69,92 @@ export default function MentionsLegalesPage() {
         </h1>
 
         <div style={sectionStyle}>
-          <h2 style={h2Style}>Éditeur du site</h2>
-          <p style={pStyle}><strong>Amandine Pinto</strong></p>
-          <p style={pStyle}>Éducatrice canine comportementaliste, Nova Lien</p>
-          <p style={pStyle}>Dijon (21000), Bourgogne-Franche-Comté, France</p>
-          <p style={pStyle}>Téléphone : 06 13 31 21 47</p>
-          <p style={pStyle}>Email : {CONTACT_EMAIL}</p>
-          <p style={pStyle}>Activité exercée en tant que micro-entrepreneur</p>
-          <p style={pStyle}>N° SIRET : en cours d&apos;immatriculation</p>
+          <h2 style={h2Style}>Éditrice du site</h2>
+          <p style={pStyle}><strong>{LEGAL.editor}</strong>, nom commercial {LEGAL.tradeName}</p>
+          <p style={pStyle}>{LEGAL.activity}. {LEGAL.editorStatus}.</p>
+          <p style={pStyle}>Adresse&nbsp;: {LEGAL.address || LEGAL.city}</p>
+          <p style={pStyle}>Téléphone&nbsp;: {LEGAL.phone}</p>
+          <p style={pStyle}>E-mail&nbsp;: <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a></p>
+          <p style={pStyle}>SIRET&nbsp;: {LEGAL.siret}</p>
+          <p style={pStyle}>Immatriculée au Registre national des entreprises (SIREN {LEGAL.siren}){LEGAL.rcs ? `, ${LEGAL.rcs}` : ""}</p>
+          <p style={pStyle}>{LEGAL.vat}</p>
+          <p style={pStyle}>Directrice de la publication&nbsp;: {LEGAL.publicationDirector}</p>
         </div>
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Hébergement</h2>
-          <p style={pStyle}>Ce site est hébergé par Vercel Inc.</p>
-          <p style={pStyle}>440 N Barranca Ave #4133, Covina, CA 91723, États-Unis</p>
+          <p style={pStyle}>Ce site est hébergé par {LEGAL.host.name}</p>
+          <p style={pStyle}>{LEGAL.host.address}</p>
+          <p style={pStyle}>Téléphone&nbsp;: {LEGAL.host.phone}</p>
           <p style={pStyle}>
-            <a href="https://vercel.com" style={{ color: "#6b7a44" }}>vercel.com</a>
+            <a href={LEGAL.host.website} style={{ color: "#6b7a44" }}>vercel.com</a>
+          </p>
+          <p style={pStyle}>
+            Base de données, comptes et fichiers de l&apos;espace client&nbsp;: Supabase (serveurs en Irlande, Union européenne). Envoi des e-mails&nbsp;: Resend (États-Unis). Le détail figure dans la{" "}
+            <a href="/confidentialite" style={{ color: "#6b7a44" }}>politique de confidentialité</a>.
           </p>
         </div>
+
+        {m.name && (
+          <div style={sectionStyle}>
+            <h2 style={h2Style}>Médiation de la consommation</h2>
+            <p style={pStyle}>
+              Conformément aux articles L612-1 et suivants du Code de la consommation, en cas de litige non résolu après une réclamation écrite adressée à {LEGAL.tradeName}, vous pouvez recourir gratuitement au médiateur de la consommation suivant&nbsp;:
+            </p>
+            <p style={pStyle}><strong>{m.name}</strong></p>
+            {m.address && <p style={pStyle}>{m.address}</p>}
+            {m.website && (
+              <p style={pStyle}>
+                <a href={m.website} style={{ color: "#6b7a44" }}>{m.website.replace(/^https?:\/\//, "")}</a>
+              </p>
+            )}
+          </div>
+        )}
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Propriété intellectuelle</h2>
           <p style={pStyle}>
             L&apos;ensemble du contenu de ce site (textes, images, logo, structure) est la propriété
-            exclusive d&apos;Amandine Pinto, Nova Lien, sauf mention contraire.
+            de {LEGAL.editor}, sauf mention contraire.
           </p>
           <p style={pStyle}>
             Toute reproduction, distribution ou utilisation sans autorisation préalable est interdite.
           </p>
+          {LEGAL.photoCredits.length > 0 && (
+            <>
+              <p style={pStyle}>Crédits photos&nbsp;:</p>
+              <ul style={{ ...pStyle, paddingLeft: 20 }}>
+                {LEGAL.photoCredits.map((c) => (
+                  <li key={c.photo}>{c.photo}&nbsp;: {c.credit}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Limitation de responsabilité</h2>
           <p style={pStyle}>
-            Les informations publiées sur ce site sont données à titre indicatif.
-            Nova Lien s&apos;efforce de maintenir ces informations à jour mais ne saurait garantir
-            leur exactitude ou exhaustivité.
+            Les informations publiées sur ce site sont données à titre indicatif et ne remplacent pas un
+            bilan comportemental ni l&apos;avis d&apos;un vétérinaire. {LEGAL.tradeName} s&apos;efforce de
+            les maintenir à jour sans pouvoir garantir leur exhaustivité.
           </p>
         </div>
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Droit applicable</h2>
           <p style={pStyle}>
-            Le présent site et ses mentions légales sont soumis au droit français.
-            En cas de litige, les tribunaux français seront seuls compétents.
+            Le présent site et ses mentions légales sont soumis au droit français. Si vous êtes un
+            consommateur, vous pouvez saisir la juridiction de votre domicile ou toute autre juridiction
+            compétente selon la loi.
           </p>
         </div>
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Contact</h2>
           <p style={pStyle}>
-            Pour toute question relative aux présentes mentions légales, vous pouvez nous contacter
-            à l&apos;adresse : <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>
+            Pour toute question relative aux présentes mentions légales, vous pouvez écrire
+            à l&apos;adresse&nbsp;: <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>
           </p>
         </div>
       </div>

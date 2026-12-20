@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import Eyebrow from "@/components/ui/Eyebrow";
 import Photo from "@/components/ui/Photo";
@@ -12,11 +14,12 @@ import PawPattern from "@/components/ui/PawPattern";
 import HowItWorks from "@/components/sections/home/HowItWorks";
 import { publicCatalog } from "@/lib/catalog";
 
-export const metadata: Metadata = {
-  title: "Services : les 4 prestations",
+export const metadata: Metadata = pageMeta({
+  title: "Prestations et tarifs : éducation chiot, rééducation, bilan",
   description:
-    "Éducation chiot, conseils pré-adoption, rééducation comportementale, renforcement du lien humain-chien. Tout commence par un bilan comportemental à 50€.",
-};
+    "Bilan comportemental à domicile, séances individuelles et forfaits à Dijon : éducation du chiot, conseils pré-adoption, rééducation comportementale, renforcement du lien humain-chien.",
+  path: "/services",
+});
 
 const services = [
   {
@@ -131,6 +134,27 @@ export default async function ServicesPage() {
           .sv-tall { padding-top: 64px !important; padding-bottom: 64px !important; }
         }
       `}</style>
+      <JsonLd data={breadcrumb([{ name: "Services & Tarifs", path: "/services" }])} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "Éducation et comportement canin",
+          serviceType: "Éducation canine et comportementaliste canin",
+          provider: { "@id": `${SITE_URL}/#nova-lien` },
+          areaServed: { "@type": "City", name: "Dijon" },
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "Prestations et forfaits",
+            itemListElement: [
+              ...services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.title, description: s.intro } })),
+              { "@type": "Offer", name: "Bilan comportemental", price: bilanPrice, priceCurrency: "EUR", itemOffered: { "@type": "Service", name: "Bilan comportemental à domicile" } },
+              { "@type": "Offer", name: "Séance individuelle", priceCurrency: "EUR", priceSpecification: { "@type": "UnitPriceSpecification", price: sessionPrice, priceCurrency: "EUR", unitCode: "HUR", unitText: "heure" }, itemOffered: { "@type": "Service", name: "Séance individuelle" } },
+              ...forfaits.map((f) => ({ "@type": "Offer", name: `Forfait ${f.name} (${f.sessions} séances)`, price: f.price, priceCurrency: "EUR", itemOffered: { "@type": "Service", name: `Forfait ${f.name}` } })),
+            ],
+          },
+        }}
+      />
       <HowItWorks bilanPrice={bilanPrice} sessionPrice={sessionPrice} headingLevel="h1" />
 
       {/* HERO */}
@@ -466,7 +490,7 @@ export default async function ServicesPage() {
       </section>
 
       {/* FORFAITS */}
-      <section className="sv-section sv-tall" style={{ padding: "80px 56px", background: "#fbfaf4" }}>
+      <section id="tarifs" className="sv-section sv-tall" style={{ padding: "80px 56px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 56 }}>
             <Eyebrow>Forfaits</Eyebrow>

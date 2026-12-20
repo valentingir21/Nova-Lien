@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
+import { LEGAL } from "@/lib/legal";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Politique de confidentialité",
-  description: "Politique de confidentialité et traitement des données personnelles, Nova Lien.",
-  robots: { index: false },
-};
+  description: "Comment Nova Lien collecte, utilise et protège vos données personnelles, et comment exercer vos droits.",
+  path: "/confidentialite",
+});
 
 const sectionStyle = { marginBottom: 40 };
 
@@ -35,7 +37,9 @@ const liStyle = {
 
 export default function ConfidentialitePage() {
   return (
-    <section style={{ padding: "80px 56px 120px", background: "#fbfaf4" }}>
+    <section className="legal-section" style={{ padding: "80px 56px 120px", background: "#fbfaf4" }}>
+      <JsonLd data={breadcrumb([{ name: "Politique de confidentialité", path: "/confidentialite" }])} />
+      <style>{`@media (max-width: 768px) { .legal-section { padding: 48px 20px 72px !important; } }`}</style>
       <div style={{ maxWidth: 800, margin: "0 auto" }}>
         <div
           style={{
@@ -75,7 +79,7 @@ export default function ConfidentialitePage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Responsable du traitement</h2>
-          <p style={pStyle}>Amandine Pinto, Nova Lien, Dijon (21000), France.<br />
+          <p style={pStyle}>{LEGAL.editor}, nom commercial {LEGAL.tradeName}, {LEGAL.address || LEGAL.city}.<br />
             Contact : <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a></p>
 
         </div>
@@ -90,7 +94,7 @@ export default function ConfidentialitePage() {
           <h2 style={h2Style}>Données collectées</h2>
           <p style={pStyle}>Formulaire de contact :</p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-            <li style={liStyle}>Nom, prénom, téléphone, adresse e-mail, commune</li>
+            <li style={liStyle}>Nom, prénom, téléphone, adresse e-mail, adresse postale (pour organiser la séance à domicile et vérifier la distance)</li>
             <li style={liStyle}>Informations sur votre chien (nom, race, âge, sexe, stérilisation)</li>
             <li style={liStyle}>Description de votre situation, disponibilités</li>
           </ul>
@@ -126,7 +130,8 @@ export default function ConfidentialitePage() {
           <h2 style={h2Style}>Bases légales</h2>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
             <li style={liStyle}>Exécution du contrat d&apos;accompagnement (article 6.1.b du RGPD) pour le suivi, les comptes rendus et les rendez-vous</li>
-            <li style={liStyle}>Consentement (article 6.1.a) pour le formulaire de contact, les notifications par e-mail et la publication d&apos;un avis. Ce consentement est recueilli lors de votre première connexion, horodaté, et peut être retiré à tout moment</li>
+            <li style={liStyle}>Mesures précontractuelles prises à votre demande (article 6.1.b) pour répondre à votre demande de contact et vous proposer un bilan</li>
+            <li style={liStyle}>Consentement (article 6.1.a) pour les notifications par e-mail et la publication d&apos;un avis. Ce consentement est recueilli lors de votre première connexion, horodaté, et peut être retiré à tout moment</li>
             <li style={liStyle}>Intérêt légitime (article 6.1.f) pour la sécurité du service et la prévention des abus</li>
           </ul>
 
@@ -134,15 +139,30 @@ export default function ConfidentialitePage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Destinataires et sous-traitants</h2>
-          <p style={pStyle}>Vos données sont accessibles uniquement à Amandine Pinto. Vous seul(e) accédez à votre dossier, protégé par un mot de passe personnel. Les prestataires techniques suivants interviennent, dans le respect du RGPD :</p>
+          <p style={pStyle}>Vos données sont accessibles uniquement à Amandine Pinto. Vous seul(e) accédez à votre dossier, protégé par un mot de passe personnel. Les prestataires techniques suivants interviennent pour son compte, liés par un contrat de sous-traitance conforme à l&apos;article 28 du RGPD :</p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-            <li style={liStyle}>Supabase (base de données, authentification, stockage des fichiers) : hébergement dans l&apos;Union européenne (Irlande)</li>
-            <li style={liStyle}>Vercel (hébergement du site) : fonctions exécutées en Europe (Paris) lorsque c&apos;est possible</li>
-            <li style={liStyle}>Resend (envoi des e-mails) : prestataire encadré par des clauses contractuelles types</li>
+            <li style={liStyle}>Supabase (Supabase Pte. Ltd.) : base de données, authentification et stockage des fichiers. Vos données sont hébergées dans l&apos;Union européenne (Irlande). Certaines données techniques (journaux, assistance) peuvent être traitées hors de l&apos;Union européenne ; ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne</li>
+            <li style={liStyle}>Vercel (Vercel Inc., États-Unis) : hébergement du site. Les fonctions du site s&apos;exécutent à Paris, mais Vercel est une société américaine : les transferts éventuels vers les États-Unis sont encadrés par le cadre de protection des données UE-États-Unis (Data Privacy Framework), dont Vercel est certifiée, et par les clauses contractuelles types</li>
+            <li style={liStyle}>Resend (Plus Five Five, Inc., États-Unis) : envoi des e-mails. Les données nécessaires à l&apos;envoi (adresse e-mail, contenu du message) sont traitées aux États-Unis, dans le cadre du Data Privacy Framework, dont Resend se déclare certifiée, et des clauses contractuelles types</li>
             <li style={liStyle}>Services de notification de votre navigateur ou de votre téléphone (Apple, Google, Mozilla), uniquement si vous activez les rappels sur votre appareil : ils acheminent un court message chiffré (sans contenu de votre dossier), que vous pouvez couper à tout moment</li>
           </ul>
-          <p style={pStyle}>Les photos et vidéos sont stockées dans des espaces privés et ne sont accessibles que par des liens temporaires.</p>
+          <p style={pStyle}>Vous pouvez obtenir une copie des garanties encadrant ces transferts en écrivant à <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>.</p>
 
+        </div>
+
+        <div style={sectionStyle}>
+          <h2 style={h2Style}>Enfants et autres membres du foyer</h2>
+          <p style={pStyle}>Votre dossier peut mentionner les membres de votre foyer, dont des enfants (prénom, tranche d&apos;âge), lorsque c&apos;est utile au travail avec votre chien. Merci de les informer de ce traitement. L&apos;espace client est ouvert au nom d&apos;un adulte uniquement. Aucune photo ou vidéo d&apos;un enfant n&apos;est diffusée hors de votre espace privé sans l&apos;accord écrit de ses parents.</p>
+        </div>
+
+        <div style={sectionStyle}>
+          <h2 style={h2Style}>Photos et vidéos</h2>
+          <p style={pStyle}>Les photos et vidéos prises pendant les séances ou envoyées par vous servent uniquement au suivi de votre accompagnement. Elles sont stockées dans un espace privé, accessibles par des liens temporaires, et leurs données de localisation sont supprimées avant l&apos;envoi. Elles ne sont jamais publiées (site, réseaux sociaux) sans votre autorisation écrite, distincte et révocable à tout moment, et celle de chaque personne reconnaissable.</p>
+        </div>
+
+        <div style={sectionStyle}>
+          <h2 style={h2Style}>Observations rédigées par Amandine</h2>
+          <p style={pStyle}>Amandine rédige des observations de séance et des notes de travail sur votre duo. Elles restent factuelles et limitées à ce qui est utile à l&apos;accompagnement. Vous pouvez en obtenir communication à tout moment, comme pour toutes vos données.</p>
         </div>
 
         <div style={sectionStyle}>
@@ -152,6 +172,7 @@ export default function ConfidentialitePage() {
             <li style={liStyle}>Dossier d&apos;accompagnement : pendant l&apos;accompagnement, puis 3 ans après sa fin, avant suppression ou anonymisation</li>
             <li style={liStyle}>Données de facturation : durée légale applicable (10 ans pour les pièces comptables)</li>
             <li style={liStyle}>Journal technique des e-mails envoyés : 3 ans</li>
+            <li style={liStyle}>Sauvegardes techniques : les données supprimées disparaissent des sauvegardes au terme de leur cycle de rotation</li>
           </ul>
 
         </div>
@@ -168,7 +189,7 @@ export default function ConfidentialitePage() {
             <li style={liStyle}>Droit de retirer votre consentement à tout moment</li>
           </ul>
           <p style={{ ...pStyle, marginTop: 12 }}>
-            Pour exercer ces droits, utilisez « Mon compte » dans votre espace ou écrivez à <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>. Une réponse vous sera apportée dans un délai d&apos;un mois. Vous pouvez également introduire une réclamation auprès de la{" "}
+            Pour exercer ces droits, utilisez « Mon compte » dans votre espace ou écrivez à <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>. Une réponse vous sera apportée dans un délai d&apos;un mois. Lorsque vous demandez l&apos;effacement de votre dossier, les pièces comptables (notes et factures) sont conservées 10 ans, car la loi l&apos;impose&nbsp;; elles ne sont utilisées à aucune autre fin. Vous pouvez également introduire une réclamation auprès de la{" "}
             <a href="https://www.cnil.fr" style={{ color: "#6b7a44" }} target="_blank" rel="noopener noreferrer">
               CNIL
             </a>
@@ -179,7 +200,8 @@ export default function ConfidentialitePage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Cookies</h2>
-          <p style={pStyle}>Ce site n&apos;utilise aucun cookie de traçage ou publicitaire. Seuls des cookies techniques strictement nécessaires sont déposés, notamment pour maintenir votre connexion à l&apos;espace privé.</p>
+          <p style={pStyle}>Ce site n&apos;utilise aucun cookie publicitaire ni outil de mesure d&apos;audience, et les polices de caractères sont servies directement par le site. Il ne dépose donc pas de traceur soumis à votre consentement, ce qui explique l&apos;absence de bandeau cookies.</p>
+          <p style={pStyle}>Seuls des traceurs strictement nécessaires sont utilisés, exemptés de consentement (article 82 de la loi Informatique et Libertés)&nbsp;: les cookies d&apos;authentification qui maintiennent votre connexion à l&apos;espace privé, et le stockage local de votre navigateur qui permet d&apos;utiliser l&apos;espace privé hors connexion.</p>
 
         </div>
 
@@ -193,7 +215,7 @@ export default function ConfidentialitePage() {
             paddingTop: 20,
           }}
         >
-          Dernière mise à jour : novembre 2026
+          Dernière mise à jour : décembre 2026
         </p>
       </div>
     </section>

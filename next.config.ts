@@ -22,12 +22,32 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
+    // En-têtes de sécurité communs à toutes les pages.
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Permissions-Policy", value: "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+    ];
     const privateHeaders = [
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
       { key: "Referrer-Policy", value: "same-origin" },
       { key: "X-Frame-Options", value: "DENY" },
     ];
-    return ["/espace/:path*", "/admin/:path*", "/connexion/:path*"].map((source) => ({ source, headers: privateHeaders }));
+    return [
+      { source: "/:path*", headers: security },
+      ...["/espace/:path*", "/admin/:path*", "/connexion/:path*", "/auth/:path*"].map((source) => ({ source, headers: privateHeaders })),
+      { source: "/merci", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
+    ];
+  },
+  async redirects() {
+    return [
+      // Ancienne adresse de production : redirection permanente vers le domaine (les previews ne sont pas concernées).
+      { source: "/:path*", has: [{ type: "host", value: "novalien.vercel.app" }], destination: "https://novalien.fr/:path*", statusCode: 301 },
+      // Anciennes adresses du site
+      { source: "/tarifs", destination: "/services#tarifs", statusCode: 301 },
+    ];
   },
 };
 

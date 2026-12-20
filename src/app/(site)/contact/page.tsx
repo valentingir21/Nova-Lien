@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
 import ContactForm from "./ContactForm";
 import Eyebrow from "@/components/ui/Eyebrow";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Contact : premier contact",
+export const metadata: Metadata = pageMeta({
+  title: "Contacter une comportementaliste canine à Dijon",
   description:
-    "Prenez contact avec Amandine Pinto, éducatrice canine comportementaliste Nova Lien à Dijon. Réponse sous 48h. Sans engagement.",
-};
+    "Demande de premier contact avec Amandine Pinto, éducatrice et comportementaliste canine à Dijon et en Côte-d'Or. Réponse sous 48 h, sans engagement.",
+  path: "/contact",
+});
 
 const coords = [
   { l: "Téléphone", v: "06 13 31 21 47", sub: "Du lundi au samedi", href: "tel:+33613312147" },
@@ -40,6 +42,7 @@ function breakEmail(v: string) {
 export default function ContactPage() {
   return (
     <>
+      <JsonLd data={breadcrumb([{ name: "Contact", path: "/contact" }])} />
       <style>{`
         @media (max-width: 768px) {
           .ct-section { padding-left: 20px !important; padding-right: 20px !important; }

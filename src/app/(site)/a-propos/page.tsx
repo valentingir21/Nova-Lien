@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { JsonLd, PERSON, breadcrumb, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import Eyebrow from "@/components/ui/Eyebrow";
@@ -15,11 +16,12 @@ import PawPattern from "@/components/ui/PawPattern";
 import Meaning from "@/components/sections/home/Meaning";
 import ParcoursSticky from "@/components/sections/about/ParcoursSticky";
 
-export const metadata: Metadata = {
-  title: "À propos : Amandine Pinto",
+export const metadata: Metadata = pageMeta({
+  title: "Amandine Pinto, éducatrice canine à Dijon",
   description:
-    "Découvrez le parcours d'Amandine Pinto, éducatrice canine comportementaliste à Dijon. ACACED, diplôme Qualiopi, méthodes positives.",
-};
+    "Le parcours d'Amandine Pinto, éducatrice canine comportementaliste à Dijon : formation Nature de Chien, ACACED, méthodes positives et respect du chien comme de l'humain.",
+  path: "/a-propos",
+});
 
 type Story = {
   name: string;
@@ -221,6 +223,8 @@ function OriginCard({ s, i }: { s: Story; i: number }) {
 export default function AProposPage() {
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", ...PERSON }} />
+      <JsonLd data={breadcrumb([{ name: "À propos", path: "/a-propos" }])} />
       <style>{`
         .ap-cta-eyebrow { white-space: nowrap; }
         @media (max-width: 1024px) {

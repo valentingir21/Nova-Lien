@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Quicksand, Manrope, Lora } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import { OG_IMAGE } from "@/lib/seo";
 
 const quicksand = Quicksand({
   subsets: ["latin"],
@@ -28,29 +29,15 @@ const lora = Lora({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Nova Lien, éducatrice canine comportementaliste à Dijon",
+    default: "Éducatrice canine comportementaliste à Dijon | Nova Lien",
     template: "%s | Nova Lien",
   },
   description:
-    "Amandine Pinto, éducatrice canine comportementaliste à Dijon. Méthodes positives, accompagnement personnalisé. Éducation chiot, rééducation comportementale, renforcement du lien humain-chien. Zone Dijon 30 km.",
-  keywords: [
-    "éducateur canin Dijon",
-    "comportementaliste canin Dijon",
-    "éducation chiot Dijon",
-    "rééducation comportementale chien Dijon",
-    "méthodes positives chien",
-    "Nova Lien",
-    "Amandine Pinto",
-  ],
+    "Amandine Pinto, éducatrice canine comportementaliste à Dijon et jusqu'à 30 km en Côte-d'Or. Méthodes positives, accompagnement personnalisé.",
+  applicationName: "Nova Lien",
   authors: [{ name: "Amandine Pinto" }],
-  openGraph: {
-    type: "website",
-    locale: "fr_FR",
-    siteName: "Nova Lien",
-    title: "Nova Lien, éducatrice canine comportementaliste à Dijon",
-    description:
-      "Comprendre votre chien, renforcer votre lien. Amandine Pinto, éducatrice canine comportementaliste à Dijon. Méthodes positives, sans coercition.",
-  },
+  openGraph: { type: "website", locale: "fr_FR", siteName: "Nova Lien", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
   robots: { index: true, follow: true },
 };
 
