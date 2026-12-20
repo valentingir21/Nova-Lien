@@ -14,6 +14,7 @@ import s from "@/components/private/shell/shell.module.css";
 export const metadata: Metadata = {
   title: { default: "Administration", template: "%s · Admin NOVA LIEN" },
   robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
 };
 export const viewport: Viewport = { themeColor: "#8f9e63" };
 

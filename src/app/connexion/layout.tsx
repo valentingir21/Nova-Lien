@@ -9,6 +9,8 @@ import s from "./connexion.module.css";
 export const metadata: Metadata = {
   title: "Connexion à votre espace",
   robots: { index: false, follow: false },
+  // Manifeste PWA déclaré seulement sur les pages privées (jamais sur le site public).
+  manifest: "/manifest.webmanifest",
 };
 
 export default function ConnexionLayout({ children }: { children: React.ReactNode }) {

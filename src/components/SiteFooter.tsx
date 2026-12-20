@@ -90,7 +90,6 @@ export default function SiteFooter() {
             <FooterLink href="/services">Services & Tarifs</FooterLink>
             <FooterLink href="/faq">FAQ</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>
-            <FooterLink href="/espace">Espace client</FooterLink>
           </FooterCol>
 
           {/* Contact */}

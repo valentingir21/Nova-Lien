@@ -59,7 +59,6 @@ button {
   .sitenav { padding: 14px 20px !important; }
   .sitenav-links { display: none !important; }
   .sitenav-cta { display: none !important; }
-  .sitenav-espace { display: none !important; }
   .sitenav-tagline { display: none !important; }
   .sitenav-hamburger { display: flex !important; }
 
@@ -121,5 +120,3 @@ button {
   .footer-slogan { font-size: 28px !important; }
 }
 
-.sitenav-espace { transition: background 0.2s, border-color 0.2s; }
-.sitenav-espace:hover { background: #f1ecdc !important; border-color: #dde2ce !important; }
