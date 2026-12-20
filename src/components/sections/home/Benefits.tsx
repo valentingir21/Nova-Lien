@@ -57,7 +57,7 @@ export default function Benefits() {
                 maxWidth: 440,
               }}
             >
-              Pas un chien « parfaitement obéissant ». Un chien serein, un humain confiant, et le
+              Pas un chien « parfaitement obéissant ». Un chien serein, un humain confiant, et le
               plaisir retrouvé d&apos;être ensemble.
             </p>
           </div>

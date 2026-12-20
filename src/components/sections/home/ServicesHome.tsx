@@ -4,7 +4,7 @@ import Eyebrow from "@/components/ui/Eyebrow";
 const services = [
   {
     t: "Éducation chiot",
-    d: "Vous venez d'accueillir un chiot ? Pose des bases solides : propreté, rappel, sociabilisation, morsures, premières règles de vie.",
+    d: "Vous venez d'accueillir un chiot ? Pose des bases solides : propreté, rappel, sociabilisation, morsures, premières règles de vie.",
     tag: "Période clé",
     icon: (
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6b7a44" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

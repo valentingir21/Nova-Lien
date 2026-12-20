@@ -1,22 +1,32 @@
 import Eyebrow from "@/components/ui/Eyebrow";
+import Photo from "@/components/ui/Photo";
+import bilanPhoto from "@/assets/photos/bilan.webp";
+import seancePhoto from "@/assets/photos/seance.webp";
 
-export default function HowItWorks() {
+type Props = {
+  /** Prix du catalogue (Admin > Réglages), en euros. */
+  bilanPrice: number;
+  sessionPrice: number;
+  /** Sur la page Services, ce titre est le titre principal de la page (h1). */
+  headingLevel?: "h1" | "h2";
+};
+
+const fmt = (n: number) => `${n.toLocaleString("fr-FR")}\u00a0€`;
+
+export default function HowItWorks({ bilanPrice, sessionPrice, headingLevel = "h2" }: Props) {
+  const Heading = headingLevel;
   return (
     <section
       className="hw-section"
       style={{
-        minHeight: "calc(100vh - 96px)",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        padding: "48px 56px",
+        padding: "72px 56px 80px",
         background: "#f1ecdc",
       }}
     >
       <div style={{ maxWidth: 1240, margin: "0 auto", width: "100%" }}>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
           <Eyebrow>Le déroulé</Eyebrow>
-          <h2
+          <Heading
             style={{
               fontFamily: "var(--font-quicksand), system-ui, sans-serif",
               fontWeight: 600,
@@ -29,11 +39,11 @@ export default function HowItWorks() {
             <span style={{ color: "#1c2018" }}>Comment se passe</span>
             <br />
             <span style={{ color: "#6b7a44" }}>un accompagnement&nbsp;?</span>
-          </h2>
+          </Heading>
           <style>{`
             @media (max-width: 768px) {
-              .hw-section { padding: 48px 20px !important; min-height: unset !important; }
-              .hw-section h2 { font-size: clamp(32px, 10vw, 44px) !important; overflow-wrap: break-word; }
+              .hw-section { padding: 48px 20px !important; }
+              .hw-section h1, .hw-section h2 { font-size: clamp(27px, 8.4vw, 44px) !important; }
               .hw-grid { grid-template-columns: minmax(0, 1fr) !important; }
               .hw-grid > * { padding: 24px 20px !important; min-width: 0; }
             }
@@ -60,13 +70,22 @@ export default function HowItWorks() {
               background: "#8f9e63",
               color: "#fbfaf4",
               borderRadius: 28,
-              padding: "34px 28px",
+              padding: "28px 28px 34px",
               position: "relative",
               overflow: "hidden",
               display: "flex",
               flexDirection: "column",
             }}
           >
+            <Photo
+              src={bilanPhoto}
+              alt="Amandine Pinto, souriante, prend des notes face à une cliente lors d'un bilan comportemental"
+              sizes="(max-width: 768px) 100vw, 560px"
+              aspect="16 / 10"
+              position="30% 35%"
+              radius={20}
+              style={{ marginBottom: 24 }}
+            />
             <div
               style={{
                 display: "flex",
@@ -159,7 +178,7 @@ export default function HowItWorks() {
                   fontSize: 28,
                 }}
               >
-                50&nbsp;€
+                {fmt(bilanPrice)}
               </span>
             </div>
             <div
@@ -180,11 +199,20 @@ export default function HowItWorks() {
               background: "#ffffff",
               border: "1px solid #e8e4d4",
               borderRadius: 28,
-              padding: "34px 28px",
+              padding: "28px 28px 34px",
               display: "flex",
               flexDirection: "column",
             }}
           >
+            <Photo
+              src={seancePhoto}
+              alt="Séance individuelle en extérieur : un homme et son rottweiler face à l'éducatrice, sur un terrain herbeux"
+              sizes="(max-width: 768px) 100vw, 560px"
+              aspect="16 / 10"
+              position="50% 68%"
+              radius={20}
+              style={{ marginBottom: 24 }}
+            />
             <div
               style={{
                 display: "flex",
@@ -278,7 +306,7 @@ export default function HowItWorks() {
                   color: "#1c2018",
                 }}
               >
-                50&nbsp;€{" "}
+                {fmt(sessionPrice)}{" "}
                 <span
                   style={{
                     fontSize: 14,

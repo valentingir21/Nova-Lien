@@ -1,57 +1,272 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import Eyebrow from "@/components/ui/Eyebrow";
-import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
+import Photo from "@/components/ui/Photo";
+import fondatrice from "@/assets/photos/fondatrice.webp";
+import accompagnement from "@/assets/photos/accompagnement.webp";
+import objectif from "@/assets/photos/objectif.webp";
+import tango from "@/assets/photos/tango.webp";
+import mila from "@/assets/photos/mila.webp";
+import hasko from "@/assets/photos/hasko.webp";
+import laska from "@/assets/photos/laska.webp";
+import type { StaticImageData } from "next/image";
 import PawPattern from "@/components/ui/PawPattern";
 import Meaning from "@/components/sections/home/Meaning";
 import ParcoursSticky from "@/components/sections/about/ParcoursSticky";
 
 export const metadata: Metadata = {
-  title: "À propos : Amandine Pinto",
+  title: "À propos : Amandine Pinto",
   description:
     "Découvrez le parcours d'Amandine Pinto, éducatrice canine comportementaliste à Dijon. ACACED, diplôme Qualiopi, méthodes positives.",
 };
+
+type Story = {
+  name: string;
+  yr: string;
+  breed: string;
+  tone: "sage" | "cream";
+  photo: StaticImageData;
+  alt: string;
+  /** Photo détourée (fond transparent) : posée sur la carte, sans cadre ni recadrage. */
+  cutout?: boolean;
+  summary: string;
+  body: string;
+  body2?: string;
+  callout?: string;
+  callout_label?: string;
+};
+
+const STORIES: Story[] = [
+    {
+      name: "Tango",
+      yr: "Enfance",
+      breed: "Labrador",
+      tone: "sage" as const,
+      photo: tango,
+      alt: "Amandine enfant, assise sur Tango, un labrador blond",
+      cutout: true,
+      summary: "Le compagnon des premières années.",
+      body: "Enfant, j'ai grandi avec Tango, un labrador adorable. Une présence douce, qui a planté quelque chose de discret mais durable : l'idée que la vie avec un chien, c'est précieux.",
+    },
+    {
+      name: "Hasko",
+      yr: "Collège",
+      breed: "Westie",
+      tone: "cream" as const,
+      photo: hasko,
+      alt: "Hasko, un westie blanc",
+      cutout: true,
+      summary: "Le premier déclic.",
+      body: "Adolescente, Hasko, un westie m'a fait réaliser quelque chose que beaucoup de familles vivent sans oser en parler : se sentir dépassé par son chien.",
+      body2: "Et puis, pour arrêter ces aboiements, l'éducateur avait conseillé à mes parents un collier électrique. « Ça ne fait rien, c'est pour lui rappeler d'arrêter », disait-il. Ils lui ont fait confiance. Comme on le ferait avec n'importe quel professionnel.",
+      callout: "Respecter la sensibilité du chien, lui offrir un apprentissage bienveillant : ce n'était pas juste un choix, c'est une nécessité. Apprendre sans violence physique et psychologique.",
+      callout_label: "Ma certitude",
+    },
+    {
+      name: "Laska",
+      yr: "À 21 ans",
+      breed: "Croisée labrador × border collie × husky",
+      tone: "sage" as const,
+      photo: laska,
+      alt: "Laska, chienne croisée labrador, border collie et husky",
+      cutout: true,
+      summary: "L'empathie pour celles et ceux qui vivent avec un chien",
+      body: "À l'âge de 21 ans, Laska entrait dans ma vie. Elle avait 6 ans, lumineuse, et exceptionnelle… Avec elle, j'ai vécu la réalité des problèmes du quotidien.",
+      body2: "Le rappel qui échoue, les interactions compliquées avec d'autres chiens, les moments où l'on veut sincèrement bien faire… sans savoir comment.",
+      callout: "Mon manque de connaissances sur le comportement canin a entraîné de la maladresse, et malgré ça, elle m'a aimée avec toutes mes imperfections. Elle m'a apporté autant qu'appris.",
+      callout_label: "La réalité",
+    },
+    {
+      name: "Mila",
+      yr: "Après la création de NOVA LIEN",
+      breed: "Croisée staffy de la SPA",
+      tone: "cream" as const,
+      photo: mila,
+      alt: "Amandine Pinto à genoux dans les feuilles rouges, avec Mila, croisée staffy marron et blanche",
+      summary: "Le choix qui a du sens.",
+      body: "Le hasard m'a menée devant son box, à la SPA. Puis, jour après jour à venir passer du temps avec elle, son comportement et sa personnalité ont fait sens en moi. L'envie de la chérir, avec enfin les bons outils en main.",
+      callout: "On avance ensemble, tout simplement. Chaque jour avec elle est un cadeau.",
+      callout_label: "L'aboutissement",
+    },
+];
+
+function OriginCard({ s, i }: { s: Story; i: number }) {
+  return (
+    <article
+      className="ap-origines-card"
+      style={{
+        background: s.tone === "sage" ? "#8f9e63" : "#f1ecdc",
+        color: s.tone === "sage" ? "#fbfaf4" : "#1c2018",
+        borderRadius: 32,
+        padding: "32px 40px",
+        display: "grid",
+        gridTemplateColumns: i % 2 === 1 ? "1.45fr 0.55fr" : "0.55fr 1.45fr",
+        gap: 40,
+        alignItems: "center",
+      }}
+    >
+      <div className="ap-origines-photo" style={{ order: i % 2 === 0 ? 0 : 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {s.cutout ? (
+          <div className="ap-origines-frame" style={{ width: "100%", maxWidth: 340, display: "flex", justifyContent: "center" }}>
+            <Image
+              src={s.photo}
+              alt={s.alt}
+              sizes="(max-width: 1024px) 340px, 340px"
+              style={{ width: "100%", height: "auto", maxHeight: 420, objectFit: "contain", display: "block", filter: "drop-shadow(0 18px 28px rgba(28,32,24,0.18))" }}
+            />
+          </div>
+        ) : (
+          <Photo
+            className="ap-origines-frame"
+            src={s.photo}
+            alt={s.alt}
+            sizes="(max-width: 1024px) 340px, 360px"
+            aspect="4 / 5"
+            position="50% 40%"
+            style={{ width: 360 }}
+          />
+        )}
+      </div>
+      <div>
+        <div
+          style={{
+            display: "inline-flex",
+            gap: 8,
+            alignItems: "center",
+            fontFamily: "var(--font-manrope), system-ui, sans-serif",
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: "0.16em",
+            textTransform: "uppercase",
+            opacity: 0.85,
+            marginBottom: 14,
+          }}
+        >
+          <span>{s.yr}</span>
+          <span style={{ opacity: 0.5 }}>·</span>
+          <span>{s.breed}</span>
+        </div>
+        <h3
+          style={{
+            fontFamily: "var(--font-quicksand), system-ui, sans-serif",
+            fontWeight: 700,
+            fontSize: "clamp(36px, 4vw, 60px)",
+            margin: 0,
+            lineHeight: 0.95,
+            letterSpacing: "-0.02em",
+          }}
+        >
+          {s.name}
+        </h3>
+        <p
+          style={{
+            fontFamily: "var(--font-lora), Georgia, serif",
+            fontStyle: "italic",
+            fontSize: 19,
+            lineHeight: 1.4,
+            fontWeight: 500,
+            margin: "8px 0 0",
+            color: s.tone === "sage" ? "#ebe2c8" : "#6b7a44",
+          }}
+        >
+          {s.summary}
+        </p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
+          <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.65, margin: 0, opacity: s.tone === "sage" ? 0.95 : 1 }}>{s.body}</p>
+          {s.body2 && <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.65, margin: 0, opacity: s.tone === "sage" ? 0.9 : 1 }}>{s.body2}</p>}
+        </div>
+        {s.callout && (
+          <div
+            style={{
+              marginTop: 16,
+              padding: "14px 18px",
+              background: s.tone === "sage" ? "rgba(255,255,255,0.12)" : "#ffffff",
+              border: s.tone === "sage" ? "1px solid rgba(255,255,255,0.2)" : "1px solid #e8e4d4",
+              borderRadius: 18,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-manrope), system-ui, sans-serif",
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                opacity: 0.8,
+                marginBottom: 10,
+                color: s.tone === "sage" ? "#ebe2c8" : "#6b7a44",
+              }}
+            >
+              {s.callout_label}
+            </div>
+            <div
+              style={{
+                fontFamily: "var(--font-lora), Georgia, serif",
+                fontStyle: "italic",
+                fontSize: 19,
+                lineHeight: 1.5,
+                fontWeight: 500,
+              }}
+            >
+              {s.callout}
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
 
 export default function AProposPage() {
   return (
     <>
       <style>{`
+        .ap-cta-eyebrow { white-space: nowrap; }
+        @media (max-width: 1024px) {
+          .ap-section { padding-left: 40px !important; padding-right: 40px !important; }
+          .ap-principes-grid { grid-template-columns: minmax(0, 1fr) !important; }
+          .ap-principes-photo { max-width: 560px; }
+          .ap-origines-card { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
+          .ap-origines-photo { order: 0 !important; }
+          .ap-origines-frame { width: 100% !important; max-width: 340px !important; }
+        }
         @media (max-width: 768px) {
-          .ap-section { padding-left: 24px !important; padding-right: 24px !important; }
-          .ap-section-tall { min-height: unset !important; }
+          .ap-section { padding-left: 20px !important; padding-right: 20px !important; padding-top: 56px !important; padding-bottom: 56px !important; }
+          .ap-hero { padding-top: 32px !important; }
 
-          /* Hero */
-          .ap-hero-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
-          .ap-hero-photo { display: none !important; }
+          /* Hero : la photo reste visible, sous le titre */
+          .ap-hero-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
+          .ap-hero-photo { max-width: 420px; width: 100%; }
 
           /* Principes */
-          .ap-principes-grid { grid-template-columns: 1fr !important; }
-          .ap-principes-photo { display: none !important; }
-          .ap-principes-cards { grid-template-columns: 1fr !important; }
+          .ap-principes-cards { grid-template-columns: minmax(0, 1fr) !important; }
 
           /* Vision */
-          .ap-vision-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+          .ap-vision-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
 
           /* Autonomie */
-          .ap-autonomie-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+          .ap-autonomie-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 32px !important; }
 
           /* Transparence */
-          .ap-transparence { padding-top: 80px !important; padding-bottom: 80px !important; }
-          .ap-transparence-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+          .ap-transparence-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
+          .ap-transparence p { font-size: 18px !important; }
 
           /* Origines */
-          .ap-origines-card { grid-template-columns: 1fr !important; }
-          .ap-origines-photo { display: none !important; }
+          .ap-origines-card { padding: 24px 20px !important; border-radius: 26px !important; }
+          .ap-origines-card > * { min-width: 0; }
+          .ap-origines-head { margin-bottom: 40px !important; }
 
-          /* CTA */
-          .ap-cta-card { grid-template-columns: 1fr !important; padding: 48px 28px !important; gap: 36px !important; }
+          /* CTA : la question tient sur une ligne */
+          .ap-cta-card { grid-template-columns: minmax(0, 1fr) !important; padding: 36px 20px !important; gap: 28px !important; border-radius: 28px !important; }
+          .ap-cta-eyebrow { font-size: clamp(10px, 3.05vw, 16px) !important; letter-spacing: 0.02em !important; }
         }
       `}</style>
 
       {/* HERO */}
-      <section className="ap-section" style={{ padding: "80px 56px 100px", background: "#fbfaf4", minHeight: "100vh", display: "flex", alignItems: "center" }}>
+      <section className="ap-section ap-hero" style={{ padding: "72px 56px 88px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-          <div className="ap-hero-grid" style={{ display: "grid", gridTemplateColumns: "1.2fr 0.7fr", gap: 80, alignItems: "center" }}>
+          <div className="ap-hero-grid" style={{ display: "grid", gridTemplateColumns: "1.15fr 0.85fr", gap: 72, alignItems: "center" }}>
             <div>
               <h1
                 style={{
@@ -78,19 +293,20 @@ export default function AProposPage() {
                   maxWidth: 520,
                 }}
               >
-                Éducatrice canin comportementaliste, secteur Dijon et ses alentours.
+                Éducatrice canine comportementaliste, secteur Dijon et ses alentours.
               </p>
             </div>
             <div className="ap-hero-photo" style={{ position: "relative" }}>
-              <div
-                style={{
-                  borderRadius: 28,
-                  overflow: "hidden",
-                  boxShadow: "0 30px 80px rgba(28,32,24,0.18)",
-                }}
-              >
-                <ImagePlaceholder tone="sage" aspect={1.15} label="Portrait Amandine avec Mila" />
-              </div>
+              <Photo
+                src={fondatrice}
+                alt="Amandine Pinto, souriante, en séance avec un chien dans un parc en automne"
+                sizes="(max-width: 768px) 100vw, 480px"
+                aspect="17 / 18"
+                position="40% 30%"
+                priority
+                radius={28}
+                style={{ boxShadow: "0 30px 80px rgba(28,32,24,0.18)" }}
+              />
             </div>
           </div>
         </div>
@@ -99,7 +315,7 @@ export default function AProposPage() {
       {/* PRINCIPES */}
       <section className="ap-section" style={{ padding: "64px 56px", background: "#f1ecdc" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto" }}>
-          <div className="ap-principes-grid" style={{ display: "grid", gridTemplateColumns: "1.6fr 0.75fr", gap: 48, alignItems: "center" }}>
+          <div className="ap-principes-grid" style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 48, alignItems: "center" }}>
 
             {/* Gauche : eyebrow + titre + 4 cartes */}
             <div>
@@ -185,40 +401,43 @@ export default function AProposPage() {
               </div>
             </div>
 
-            {/* Droite : photo */}
-            <div className="ap-principes-photo" style={{ borderRadius: 24, overflow: "hidden", boxShadow: "0 24px 64px rgba(28,32,24,0.15)", height: 440 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/main-chien.jpg"
-                alt="Main humaine et chien"
-                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center bottom", display: "block" }}
-              />
-            </div>
+            {/* Droite : photo (sous les cartes sur tablette et téléphone) */}
+            <Photo
+              className="ap-principes-photo"
+              src={accompagnement}
+              alt="Amandine Pinto et une cliente en séance avec un petit chien en harnais dans un parc"
+              sizes="(max-width: 1024px) 100vw, 480px"
+              aspect="1 / 1"
+              mobileAspect="11 / 10"
+              position="50% 55%"
+              shadow
+            />
           </div>
         </div>
       </section>
 
       {/* VISION ÉDUCATION */}
-      <section className="ap-section ap-section-tall" style={{ padding: "120px 56px", background: "#fbfaf4", minHeight: "100vh", display: "flex", alignItems: "center" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
+      <section className="ap-section" style={{ padding: "104px 56px", background: "#fbfaf4" }}>
+        <div className="ap-vision-grid" style={{ maxWidth: 1240, margin: "0 auto", width: "100%", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }}>
+          <div>
           <Eyebrow>Ma vision de l&apos;éducation</Eyebrow>
           <h2
             style={{
               fontFamily: "var(--font-quicksand), system-ui, sans-serif",
               fontWeight: 600,
-              fontSize: "clamp(44px, 5.5vw, 72px)",
+              fontSize: "clamp(38px, 4.6vw, 64px)",
               lineHeight: 1,
               color: "#1c2018",
               margin: 0,
               letterSpacing: "-0.02em",
-              maxWidth: 900,
             }}
           >
             Éduquer bien au-delà
             <br />
             <span style={{ color: "#6b7a44" }}>des ordres basiques.</span>
           </h2>
-          <div className="ap-vision-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 56, marginTop: 56, maxWidth: 760 }}>
+          </div>
+          <div>
             <div
               style={{
                 background: "#8f9e63",
@@ -227,10 +446,9 @@ export default function AProposPage() {
                 padding: "32px 36px",
                 fontFamily: "var(--font-lora), Georgia, serif",
                 fontStyle: "italic",
-                fontSize: 22,
+                fontSize: "clamp(19px, 1.9vw, 24px)",
                 lineHeight: 1.5,
                 fontWeight: 500,
-                alignSelf: "center",
               }}
             >
               « Supprimer un comportement sans en comprendre l&apos;origine, c&apos;est traiter le
@@ -245,7 +463,7 @@ export default function AProposPage() {
       </section>
 
       {/* AUTONOMIE */}
-      <section className="ap-section ap-section-tall" style={{ padding: "64px 56px", background: "#f1ecdc", minHeight: "100vh", display: "flex", alignItems: "center" }}>
+      <section className="ap-section" style={{ padding: "96px 56px", background: "#f1ecdc" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto", width: "100%" }}>
           <div className="ap-autonomie-grid" style={{ display: "grid", gridTemplateColumns: "0.85fr 1.15fr", gap: 56, alignItems: "center" }}>
             <div>
@@ -277,11 +495,18 @@ export default function AProposPage() {
                 L&apos;autonomie pour chacun. Un lien entre vous encore plus solide.
               </p>
             </div>
-            <div>
-              <div style={{ background: "#8f9e63", color: "#fbfaf4", borderRadius: 18, padding: "28px 30px" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <Photo
+                src={objectif}
+                alt="Amandine Pinto et une cliente travaillent avec un petit chien dans une prairie ensoleillée"
+                sizes="(max-width: 768px) 100vw, 640px"
+                aspect="3 / 2"
+                position="50% 60%"
+                shadow
+              />
+              <div style={{ background: "#8f9e63", color: "#fbfaf4", borderRadius: 18, padding: "24px 28px" }}>
                 <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 18, lineHeight: 1.6, fontStyle: "italic" }}>
-                  Quand votre chien va bien dans sa tête, vous allez bien tous les deux.{" "}
-                  <strong style={{ fontStyle: "normal", fontWeight: 700 }}>C&apos;est ça, le vrai changement.</strong>
+                  Parce que votre bien-être et celui de votre chien sont liés, avançons ensemble vers une relation plus sereine.
                 </div>
               </div>
             </div>
@@ -366,177 +591,15 @@ export default function AProposPage() {
             </p>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-            {[
-              {
-                name: "Tango",
-                yr: "Enfance",
-                breed: "Labrador",
-                tone: "sage" as const,
-                summary: "Le compagnon des premières années.",
-                body: "Enfant, j'ai grandi avec Tango, un labrador adorable. Une présence douce, qui a planté quelque chose de discret mais durable : l'idée que la vie avec un chien, c'est précieux.",
-              },
-              {
-                name: "Hasko",
-                yr: "Collège",
-                breed: "Westie",
-                tone: "cream" as const,
-                photo: "/hasko.png",
-                summary: "Le premier déclic.",
-                body: "Adolescente, Hasko, un westie m'a fait réaliser quelque chose que beaucoup de familles vivent sans oser en parler : se sentir dépassé par son chien.",
-                body2: "Et puis, pour arrêter ces aboiements, l'éducateur avait conseillé à mes parents un collier électrique. « Ça ne fait rien, c'est pour lui rappeler d'arrêter », disait-il. Ils lui ont fait confiance. Comme on le ferait avec n'importe quel professionnel.",
-                callout: "Respecter la sensibilité du chien, lui offrir un apprentissage bienveillant : ce n'était pas juste un choix, c'est une nécessité. Apprendre sans violences physiques et psychologiques.",
-                callout_label: "Le premier déclic",
-              },
-              {
-                name: "Laska",
-                yr: "À 21 ans",
-                breed: "Croisée labrador × border collie × husky",
-                tone: "sage" as const,
-                photo: "/laska.png",
-                summary: "L'empathie pour les personnes ayant un chien.",
-                body: "À l'âge de 21 ans, Laska entrait dans ma vie. Elle avait 6 ans, lumineuse, et exceptionnelle…. Avec elle, j'ai vécu la réalité des problèmes du quotidien.",
-                body2: "Le rappel qui échoue, les interactions compliquées avec d'autres chiens, les moments où l'on veut sincèrement bien faire… sans savoir comment.",
-                callout: "Mon manque de connaissances sur le comportement canin a entraîné de la maladresse, et malgré ça, elle m'a aimée avec toutes mes imperfections. Elle m'a apporté autant qu'appris.",
-                callout_label: "La réalité",
-              },
-              {
-                name: "Mila",
-                yr: "Après la création de NOVA LIEN",
-                breed: "Croisée staffy de la SPA",
-                tone: "cream" as const,
-                summary: "Le choix qui a du sens.",
-                body: "Le hasard m'a menée devant son box, à la SPA. Puis, jour après jour à venir passer du temps avec elle, son comportement et sa personnalité ont fait sens en moi. L'envie de la chérir, avec enfin les bons outils en main.",
-                callout: "On avance ensemble, tout simplement. Chaque jour avec elle est un cadeau.",
-                callout_label: "L'aboutissement",
-              },
-            ].map((s, i) => (
-              <article
-                key={i}
-                className="ap-origines-card"
-                style={{
-                  background: s.tone === "sage" ? "#8f9e63" : "#f1ecdc",
-                  color: s.tone === "sage" ? "#fbfaf4" : "#1c2018",
-                  borderRadius: 32,
-                  padding: "32px 40px",
-                  display: "grid",
-                  gridTemplateColumns: i % 2 === 1 ? "1.45fr 0.55fr" : "0.55fr 1.45fr",
-                  gap: 40,
-                  alignItems: "center",
-                }}
-              >
-                <div className="ap-origines-photo" style={{ order: i % 2 === 0 ? 0 : 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <div style={{ borderRadius: 24, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", width: i % 2 === 1 ? 340 : "100%" }}>
-                    {s.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={s.photo}
-                        alt={`Photo ${s.name}`}
-                        style={{ width: "100%", height: "auto", display: "block" }}
-                      />
-                    ) : (
-                      <ImagePlaceholder
-                        tone={s.tone === "sage" ? "cream" : "sage"}
-                        aspect={1.1}
-                        label={`Photo ${s.name}`}
-                      />
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <div
-                    style={{
-                      display: "inline-flex",
-                      gap: 8,
-                      alignItems: "center",
-                      fontFamily: "var(--font-manrope), system-ui, sans-serif",
-                      fontSize: 11,
-                      fontWeight: 700,
-                      letterSpacing: "0.16em",
-                      textTransform: "uppercase",
-                      opacity: 0.85,
-                      marginBottom: 14,
-                    }}
-                  >
-                    <span>{s.yr}</span>
-                    <span style={{ opacity: 0.5 }}>·</span>
-                    <span>{s.breed}</span>
-                  </div>
-                  <h3
-                    style={{
-                      fontFamily: "var(--font-quicksand), system-ui, sans-serif",
-                      fontWeight: 700,
-                      fontSize: "clamp(36px, 4vw, 60px)",
-                      margin: 0,
-                      lineHeight: 0.95,
-                      letterSpacing: "-0.02em",
-                    }}
-                  >
-                    {s.name}
-                  </h3>
-                  <p
-                    style={{
-                      fontFamily: "var(--font-lora), Georgia, serif",
-                      fontStyle: "italic",
-                      fontSize: 19,
-                      lineHeight: 1.4,
-                      fontWeight: 500,
-                      margin: "8px 0 0",
-                      color: s.tone === "sage" ? "#ebe2c8" : "#6b7a44",
-                    }}
-                  >
-                    {s.summary}
-                  </p>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
-                    <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.65, margin: 0, opacity: s.tone === "sage" ? 0.95 : 1 }}>{s.body}</p>
-                    {s.body2 && <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.65, margin: 0, opacity: s.tone === "sage" ? 0.9 : 1 }}>{s.body2}</p>}
-                  </div>
-                  {s.callout && (
-                    <div
-                      style={{
-                        marginTop: 16,
-                        padding: "14px 18px",
-                        background: s.tone === "sage" ? "rgba(255,255,255,0.12)" : "#ffffff",
-                        border: s.tone === "sage" ? "1px solid rgba(255,255,255,0.2)" : "1px solid #e8e4d4",
-                        borderRadius: 18,
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontFamily: "var(--font-manrope), system-ui, sans-serif",
-                          fontSize: 10,
-                          fontWeight: 700,
-                          letterSpacing: "0.18em",
-                          textTransform: "uppercase",
-                          opacity: 0.8,
-                          marginBottom: 10,
-                          color: s.tone === "sage" ? "#ebe2c8" : "#6b7a44",
-                        }}
-                      >
-                        {s.callout_label}
-                      </div>
-                      <div
-                        style={{
-                          fontFamily: "var(--font-lora), Georgia, serif",
-                          fontStyle: "italic",
-                          fontSize: 19,
-                          lineHeight: 1.5,
-                          fontWeight: 500,
-                        }}
-                      >
-                        {s.callout}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </article>
+            {STORIES.slice(0, 3).map((s, i) => (
+              <OriginCard key={s.name} s={s} i={i} />
             ))}
-
           </div>
         </div>
       </section>
 
       {/* PIVOT */}
-      <section className="ap-section ap-section-tall" style={{ minHeight: "100vh", background: "#f1ecdc", display: "flex", alignItems: "center", padding: "120px 56px" }}>
+      <section className="ap-section" style={{ background: "#f1ecdc", padding: "104px 56px" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
           <Eyebrow>Le passage à l&apos;acte</Eyebrow>
           <h2
@@ -575,6 +638,14 @@ export default function AProposPage() {
         </div>
       </section>
 
+
+      {/* MILA : après le passage à l'acte, avant « Pourquoi Nova Lien ? » */}
+      <section className="ap-section" style={{ padding: "96px 56px", background: "#fbfaf4" }}>
+        <div style={{ maxWidth: 1240, margin: "0 auto" }}>
+          <OriginCard s={STORIES[3]} i={3} />
+        </div>
+      </section>
+
       {/* POURQUOI NOVA LIEN */}
       <Meaning />
 
@@ -598,7 +669,7 @@ export default function AProposPage() {
           }}
         >
           <div style={{ position: "relative" }}>
-            <Eyebrow>Vous vous reconnaissez dans tout ça ?</Eyebrow>
+            <Eyebrow className="ap-cta-eyebrow">Vous vous reconnaissez dans tout ça&nbsp;?</Eyebrow>
             <h2
               style={{
                 fontFamily: "var(--font-quicksand), system-ui, sans-serif",
@@ -609,7 +680,7 @@ export default function AProposPage() {
                 letterSpacing: "-0.02em",
               }}
             >
-              On en parle ?
+              On en parle ?
               <br />
               <span style={{ color: "#6b7a44" }}>
                 Sans engagement.

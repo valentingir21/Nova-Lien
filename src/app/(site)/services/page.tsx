@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Eyebrow from "@/components/ui/Eyebrow";
-import ImagePlaceholder from "@/components/ui/ImagePlaceholder";
+import Photo from "@/components/ui/Photo";
+import preAdoption from "@/assets/photos/pre-adoption.webp";
+import educationChiot from "@/assets/photos/education-chiot.webp";
+import reeducation from "@/assets/photos/reeducation.webp";
+import renforcement from "@/assets/photos/renforcement.webp";
+import valerie from "@/assets/photos/valerie.webp";
 import CheckIcon from "@/components/ui/CheckIcon";
 import PawPattern from "@/components/ui/PawPattern";
 import HowItWorks from "@/components/sections/home/HowItWorks";
 import { publicCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Services : les 4 prestations",
+  title: "Services : les 4 prestations",
   description:
     "Éducation chiot, conseils pré-adoption, rééducation comportementale, renforcement du lien humain-chien. Tout commence par un bilan comportemental à 50€.",
 };
@@ -18,7 +23,7 @@ const services = [
     n: "01",
     tag: "Avant l'adoption",
     title: "Conseils pré-adoption",
-    hook: "Vous envisagez d'adopter un chien ?",
+    hook: "Vous envisagez d'adopter un chiot ou un chien ?",
     intro: "Vouloir mettre toutes les chances de votre côté avant l'arrivée d'un chien, c'est la meilleure décision que vous puissiez prendre.",
     bullets: [
       "Choisir le profil de chien adapté à votre mode de vie",
@@ -28,27 +33,33 @@ const services = [
     ],
     how: "En amont du rendez-vous, vous remplissez un formulaire détaillé sur votre situation et votre projet. Nous échangeons ensuite lors d'une séance à votre domicile.",
     tone: "sage" as const,
+    photo: preAdoption,
+    alt: "Deux jeunes chiens, un berger allemand et un chiot noir, arrivent en trottinant dans une allée",
+    position: "50% 45%",
   },
   {
     n: "02",
     tag: "Période clé",
     title: "Éducation chiot",
-    hook: "Vous venez d'accueillir un chiot ? Félicitations.",
+    hook: "Vous venez d'accueillir un chiot ? Félicitations.",
     intro: "C'est une période clé, riche en apprentissages… et en questionnements. Plus tôt les bases sont posées, plus la vie ensemble sera sereine.",
     bullets: [
       "Comprendre le comportement et les besoins de votre chiot",
       "Poser des règles de vie claires et bienveillantes",
-      "Gérer les premières situations : morsures, propreté, sociabilisation, rappel, …",
+      "Gérer les premières situations : morsures, propreté, sociabilisation, rappel, …",
       "Construire une relation de confiance dès le départ",
     ],
     how: "Tout commence par un bilan comportemental à votre domicile, suivi de séances adaptées à l'âge et à l'évolution de votre chiot.",
     tone: "cream" as const,
+    photo: educationChiot,
+    alt: "Séance d'éducation avec un chiot",
+    position: "50% 18%",
   },
   {
     n: "03",
     tag: "Réeducation",
     title: "Rééducation comportementale",
-    hook: "Un comportement difficile à gérer au quotidien ?",
+    hook: "Un comportement difficile à gérer au quotidien ?",
     intro: "Réactivité, agressivité, peurs, destructions, aboiements, fugues, anxiété de séparation, protection de ressources…",
     bullets: [
       "Identifier l'origine du comportement",
@@ -58,13 +69,16 @@ const services = [
     ],
     how: "Le bilan comportemental est le point de départ incontournable. Il me permet d'observer, d'analyser et de construire un protocole adapté à votre chien et à votre situation.",
     tone: "sage" as const,
+    photo: reeducation,
+    alt: "Deux chiens roux jouent ensemble dans l'herbe",
+    position: "50% 50%",
   },
   {
     n: "04",
     tag: "Reconnexion",
     title: "Renforcement du lien humain-chien",
-    hook: "Vous aimez votre chien, mais vous ne vous comprenez plus vraiment ?",
-    intro: "Vous avez perdu confiance en lui ou en vous ? Vous sentez que quelque chose coince dans votre relation, sans savoir exactement quoi ?",
+    hook: "Vous aimez votre chien, mais vous ne vous comprenez plus vraiment ?",
+    intro: "Vous avez perdu confiance en lui ou en vous ? Vous sentez que quelque chose coince dans votre relation, sans savoir exactement quoi ?",
     bullets: [
       "Retrouver une communication claire et apaisée",
       "Reconstruire la confiance dans les deux sens",
@@ -73,6 +87,9 @@ const services = [
     ],
     how: "Par des protocoles adaptés à votre duo, toujours précédés d'un bilan comportemental pour comprendre ce qui se joue entre vous et votre chien.",
     tone: "cream" as const,
+    photo: renforcement,
+    alt: "Un chien beige pose doucement son museau dans une main tendue",
+    position: "50% 50%",
   },
 ];
 
@@ -81,10 +98,22 @@ const services = [
 export const revalidate = 3600;
 
 export default async function ServicesPage() {
-  const { forfaits, sessionPrice } = await publicCatalog();
+  const { forfaits, sessionPrice, bilanPrice } = await publicCatalog();
   return (
     <>
       <style>{`
+        @media (max-width: 1180px) {
+          .sv-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 28px 20px !important; }
+          .sv-grid4 > * { transform: none !important; }
+        }
+        @media (max-width: 1024px) {
+          .sv-section { padding-left: 40px !important; padding-right: 40px !important; }
+          .sv-article { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 36px !important; padding: 40px 36px !important; }
+          .sv-article h2 { font-size: 40px !important; }
+        }
+        @media (max-width: 640px) {
+          .sv-grid4 { grid-template-columns: minmax(0, 1fr) !important; }
+        }
         @media (max-width: 768px) {
           .sv-section { padding-left: 20px !important; padding-right: 20px !important; }
           .sv-hero { padding-top: 48px !important; padding-bottom: 48px !important; }
@@ -94,20 +123,21 @@ export default async function ServicesPage() {
           .sv-cta-link { gap: 12px; }
           .sv-grid3, .sv-grid4, .sv-grid2 { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
           .sv-grid3 > *, .sv-grid4 > *, .sv-grid2 > * { min-width: 0; }
-          .sv-grid4 > * { transform: none !important; }
+          .sv-collab { grid-template-columns: minmax(0, 1fr) !important; gap: 22px !important; padding: 18px !important; }
+          .sv-collab > :first-child { max-width: 360px; width: 100%; margin: 0 auto; }
           .sv-grid2 { gap: 32px !important; }
           .sv-final { grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; padding: 36px 22px !important; }
           .sv-final h2 { font-size: 32px !important; }
           .sv-tall { padding-top: 64px !important; padding-bottom: 64px !important; }
         }
       `}</style>
-      <HowItWorks />
+      <HowItWorks bilanPrice={bilanPrice} sessionPrice={sessionPrice} headingLevel="h1" />
 
       {/* HERO */}
       <section className="sv-section sv-hero" style={{ padding: "70px 56px 80px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto", textAlign: "center" }}>
           <Eyebrow>Mes prestations</Eyebrow>
-          <h1
+          <h2
             style={{
               fontFamily: "var(--font-quicksand), system-ui, sans-serif",
               fontWeight: 600,
@@ -122,7 +152,7 @@ export default async function ServicesPage() {
             Quatre façons
             <br />
             <span style={{ color: "#6b7a44" }}>de cheminer ensemble.</span>
-          </h1>
+          </h2>
         </div>
       </section>
 
@@ -269,25 +299,14 @@ export default async function ServicesPage() {
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                <div style={{ borderRadius: 24, overflow: "hidden", maxWidth: s.n === "01" ? 420 : s.n === "02" ? 320 : undefined, marginLeft: s.n === "01" || s.n === "02" ? "auto" : undefined, marginRight: s.n === "01" || s.n === "02" ? "auto" : undefined }}>
-                  {s.n === "01" ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src="/puppy-adoption.jpg"
-                      alt="Chiots dans un panier lors d'une séance de conseils pré-adoption"
-                      style={{ width: "100%", aspectRatio: "3 / 2", objectFit: "cover", objectPosition: "center", display: "block" }}
-                    />
-                  ) : s.n === "02" ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src="/puppy-training.jpg"
-                      alt="Séance d'éducation avec un chiot"
-                      style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", objectPosition: "center 18%", display: "block" }}
-                    />
-                  ) : (
-                    <ImagePlaceholder tone={s.tone === "sage" ? "sage" : "cream"} aspect={0.62} label={s.title} />
-                  )}
-                </div>
+                <Photo
+                  src={s.photo}
+                  alt={s.alt}
+                  sizes="(max-width: 768px) 90vw, 360px"
+                  aspect="4 / 5"
+                  position={s.position}
+                  style={{ width: "100%", maxWidth: 360, marginLeft: "auto", marginRight: "auto" }}
+                />
 
 
 
@@ -371,8 +390,8 @@ export default async function ServicesPage() {
           <div className="sv-grid3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20 }}>
             {[
               { n: "01", t: "À votre domicile", d: "Pour travailler directement dans l'environnement du quotidien de votre chien." },
-              { n: "02", t: "En extérieur", d: "Séance de suivi en extérieur : en nature, environnement urbain, apprendre la gestion de l'environnement avec ces différents stimuli." },
-              { n: "03", t: "Sur terrain clôturé privé", d: "Situé à Ahuy (40 Rue du Puits de Bois, 21121), sur le terrain professionnel de Valérie, éducatrice canine « De la main à la patte 21 », avec qui je travaille en collaboration." },
+              { n: "02", t: "En extérieur", d: "Séance de suivi en extérieur : en nature, environnement urbain, apprendre la gestion de l'environnement avec ces différents stimuli." },
+              { n: "03", t: "Sur terrain clôturé privé", d: "Situé à Ahuy (40 Rue du Puits de Bois, 21121), sur le terrain professionnel de Valérie, éducatrice canine « De la main à la patte 21 »." },
             ].map((x, i) => (
               <div
                 key={i}
@@ -430,10 +449,18 @@ export default async function ServicesPage() {
               </div>
             ))}
           </div>
-          <figure style={{ margin: "40px auto 0", maxWidth: 820 }}>
-            <div style={{ borderRadius: 28, overflow: "hidden", boxShadow: "0 24px 60px rgba(28,32,24,0.10)" }}>
-              <ImagePlaceholder tone="sage" aspect={0.5} label="Photo collaboration avec Valérie" />
-            </div>
+          <figure className="sv-collab" style={{ margin: "40px auto 0", maxWidth: 980, display: "grid", gridTemplateColumns: "minmax(0, 0.8fr) minmax(0, 1.2fr)", gap: 40, alignItems: "center", background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 28, padding: 28 }}>
+            <Photo
+              src={valerie}
+              alt="Valérie, de « De la Main à la Patte 21 », et Amandine Pinto côte à côte sur le terrain d'Ahuy"
+              sizes="(max-width: 768px) 90vw, 360px"
+              aspect="4 / 5"
+              position="50% 35%"
+              radius={20}
+            />
+            <figcaption style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 18, lineHeight: 1.7, color: "#4a4f3f", margin: 0 }}>
+              Nova Lien a le plaisir de collaborer avec Valérie, de «&nbsp;De la Main à la Patte 21&nbsp;», dans une démarche commune de bienveillance et de respect du chien et de l&apos;humain.
+            </figcaption>
           </figure>
         </div>
       </section>
@@ -459,7 +486,7 @@ export default async function ServicesPage() {
               <span style={{ color: "#6b7a44" }}>plus c&apos;est doux.</span>
             </h2>
           </div>
-          <div className="sv-grid4" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 20, alignItems: "stretch" }}>
+          <div className="sv-grid4" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 20, alignItems: "stretch" }}>
             {forfaits.map((f, i) => (
               <div
                 key={i}
@@ -632,6 +659,9 @@ export default async function ServicesPage() {
               </div>
             ))}
           </div>
+          <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 15, lineHeight: 1.6, color: "#4a4f3f", textAlign: "center", margin: "28px 0 0" }}>
+            * réduction en plus sur les forfaits pour les chiens venant de la SPA
+          </p>
         </div>
       </section>
 
@@ -660,7 +690,7 @@ export default async function ServicesPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {[
                 { t: "Paiement", d: "Les bilans sont à régler le jour du rendez-vous. Les forfaits sont réglés en une fois." },
-                { t: "Frais de déplacement", d: "Inclus dans le tarif pour Dijon et ses alentours (rayon de 30 km). Au-delà, un supplément peut s'appliquer, on en parle au moment du bilan." },
+                { t: "Frais de déplacement", d: "Inclus dans le tarif pour Dijon et ses alentours (rayon de 30 km). Au-delà, un supplément peut s'appliquer, on en parle au moment du bilan." },
                 { t: "Moyens de paiement", d: "Espèces, virement bancaire, paiement par carte. Reçu fourni sur demande." },
                 { t: "Annulation", d: "Possible jusqu'à 24h avant la séance, sans frais. Au-delà, la séance est due." },
               ].map((x, i) => (
@@ -723,7 +753,7 @@ export default async function ServicesPage() {
         >
           <PawPattern color="rgba(28,32,24,0.06)" density={0.6} />
           <div style={{ position: "relative" }}>
-            <Eyebrow>Pas sûr·e ?</Eyebrow>
+            <Eyebrow>Pas sûr·e ?</Eyebrow>
             <h2
               style={{
                 fontFamily: "var(--font-quicksand), system-ui, sans-serif",

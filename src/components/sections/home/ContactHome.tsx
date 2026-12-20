@@ -219,14 +219,14 @@ export default function ContactHome() {
             <svg
               viewBox="-42 -42 84 84"
               style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", borderRadius: 16, display: "block", border: "1px solid #e8e4d4", background: "#f7f2e3" }}
-              aria-label="Zone d'intervention : Dijon et 30 km alentours"
+              aria-label="Zone d'intervention : Dijon et 30 km alentours"
             >
               {/* Background */}
               <rect x="-42" y="-36" width="90" height="74" fill="#f7f2e3" />
 
               {/* 30km zone */}
               <circle cx="0" cy="0" r="30" fill="none" stroke="#8f9e63" strokeWidth="0.3" strokeDasharray="2 2" strokeOpacity="0.4" />
-              <text x="22" y="-22" fontSize="1.9" fill="#8f9e63" fontWeight="600" fontFamily="system-ui, sans-serif">rayon 30 km</text>
+              <text x="22" y="-22" fontSize="1.9" fill="#8f9e63" fontWeight="600" fontFamily="system-ui, sans-serif">rayon 30 km</text>
 
               {/* Dijon */}
               <circle cx="0" cy="0" r="3.5" fill="rgba(143,158,99,0.2)" />

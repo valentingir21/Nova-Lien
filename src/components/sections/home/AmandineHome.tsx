@@ -16,7 +16,7 @@ const parcours = [
   {
     y: "2025",
     t: "Stage pratique",
-    d: "Aux côtés de Valérie, « De la main à la patte » · Ahuy",
+    d: "Aux côtés de Valérie, « De la main à la patte » · Ahuy",
   },
 ];
 
@@ -99,7 +99,7 @@ export default function AmandineHome() {
                 letterSpacing: "-0.02em",
               }}
             >
-              Éducatrice canin comportementaliste à Dijon.
+              Éducatrice canine comportementaliste à Dijon.
             </h2>
             <p
               style={{

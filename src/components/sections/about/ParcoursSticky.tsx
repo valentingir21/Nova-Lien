@@ -4,20 +4,20 @@ const formations = [
   {
     y: "2025",
     t: "Stage pratique avec Valérie Mouilleseaux-Iches",
-    sub: "« De la main à la patte 21 » · Ahuy et alentours",
+    sub: "« De la main à la patte 21 » · Ahuy et alentours",
     d: "Une immersion terrain aux côtés d'une professionnelle expérimentée, dans la réalité du métier. Observation, accompagnement de duos, gestion de cas concrets.",
     ongoing: false,
   },
   {
     y: "2025",
-    t: "Diplôme Éducatrice Canin Comportementaliste",
+    t: "Diplôme Éducatrice Canine Comportementaliste",
     sub: "Nature de Chien · centre de formation de référence nationale · certifié Qualiopi",
     d: "Une formation complète alliant théorie approfondie, pratique avec de vrais chiens et rendez-vous clients réels.",
     ongoing: false,
   },
   {
     y: "2026",
-    t: "ACACED : attestation officielle",
+    t: "ACACED : attestation officielle",
     sub: "Nature de Chien · centre de formation de référence nationale · certifié Qualiopi",
     d: "Le document officiel délivré par l'État, qui autorise légalement à exercer auprès des animaux de compagnie.",
     ongoing: false,
@@ -26,7 +26,7 @@ const formations = [
     y: "En cours",
     t: "En formation continue",
     sub: null,
-    d: "Depuis juin 2026 : en formation mensuelle avec Chloé Fesch (éducatrice comportementaliste depuis 2009, formatrice et autrice). Le comportement canin est un domaine en perpétuelle évolution. Se former en continu est un engagement envers vous et votre chien.",
+    d: "Depuis juin 2026 : en formation mensuelle avec Chloé Fesch (éducatrice comportementaliste depuis 2009, formatrice et autrice). Le comportement canin est un domaine en perpétuelle évolution. Se former en continu est un engagement envers vous et votre chien.",
     ongoing: true,
   },
 ];

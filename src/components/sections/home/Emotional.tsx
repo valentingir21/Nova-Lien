@@ -5,7 +5,7 @@ import PawIcon from "@/components/ui/PawIcon";
 const situations = [
   { t: "Tire en laisse", d: "Toutes les balades virent au bras de fer." },
   { t: "Saute sur les gens", d: "L'accueil tourne au chaos systématique." },
-  { t: "Aboiements excessifs", d: "Voisins, livreurs, passants : tout déclenche." },
+  { t: "Aboiements excessifs", d: "Voisins, livreurs, passants : tout déclenche." },
   { t: "Malpropreté, destructions", d: "Dégâts au quotidien." },
   { t: "Rappel difficile ou inexistant", d: "En extérieur, vous devenez invisible aux yeux de votre chien." },
   { t: "Réagit face à certaines situations", d: "Objets, bruits, étrangers, vétérinaire…" },

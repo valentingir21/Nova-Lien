@@ -22,7 +22,7 @@ export default function Hero() {
           }}
         >
           <span style={{ width: 6, height: 6, borderRadius: 99, background: "#8f9e63", flexShrink: 0 }} />
-          Éducatrice canin comportementaliste, Dijon &amp; alentours
+          Éducatrice canine comportementaliste, Dijon &amp; alentours
         </div>
 
         {/* H1 */}
@@ -186,7 +186,7 @@ export default function Hero() {
                 { n: "ACACED", l: "Attestation officielle" },
                 { n: "Nature de chien", l: "Diplôme méthodes positives" },
                 { n: "Bilan 50€", l: "Point de départ obligatoire" },
-                { n: "Dijon · 30 km", l: "Domicile + extérieur + terrain" },
+                { n: "Dijon · 30 km", l: "Domicile + extérieur + terrain" },
               ].map((s, i) => (
                 <div
                   key={i}
