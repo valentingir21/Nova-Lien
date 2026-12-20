@@ -1590,3 +1590,14 @@
   color: var(--nl-sage-deep) !important;
   margin: 14px 0 -2px !important;
 }
+
+/* Pied de la page « Plus » (téléphone) : retour au site, déconnexion. */
+.plusFoot {
+  margin-top: 18px;
+  padding: 8px;
+  border: 1px solid var(--nl-border);
+  border-radius: 20px;
+  background: #fff;
+  display: grid;
+  gap: 2px;
+}

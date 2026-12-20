@@ -427,6 +427,21 @@ export async function addWinMilestone(reportId: string, title: string): Promise<
 }
 
 /** Publication / dépublication. À la publication : e-mail au client si activé. */
+/**
+ * Sections clés encore vides, relues en base au moment de publier (les champs sont
+ * enregistrés au fil de la saisie : la liste calculée à l'ouverture de la page peut être périmée).
+ */
+export async function reportMissing(reportId: string): Promise<string[]> {
+  if (!(await guard())) return [];
+  const supabase = await createClient();
+  const [{ data: r }, { count }] = await Promise.all([
+    supabase.from("session_reports").select("goal, worked_details, worked_themes").eq("id", reportId).maybeSingle(),
+    supabase.from("duo_exercises").select("id", { count: "exact", head: true }).eq("report_id", reportId),
+  ]);
+  if (!r) return [];
+  return [!r.goal?.trim() && "l'objectif de la séance", !(r.worked_details?.trim() || r.worked_themes?.length) && "ce qu'on a travaillé", !count && "la prochaine étape (aucun devoir)"].filter(Boolean) as string[];
+}
+
 export async function setReportStatus(reportId: string, status: "draft" | "published"): Promise<R<{ email?: string }>> {
   if (!(await guard())) return fail("Accès refusé.");
   const supabase = await createClient();

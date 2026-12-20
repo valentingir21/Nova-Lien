@@ -174,7 +174,8 @@ a.row:hover .rowTitle {
 }
 .dossierHead {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* Le titre garde au moins 340 px : les actions passent à la ligne au lieu de l'écraser. */
+  grid-template-columns: auto minmax(min(340px, 100%), 1fr) minmax(0, auto);
   gap: 18px;
   align-items: center;
   margin-bottom: 18px;

@@ -3,13 +3,14 @@ import { CircleUserRound, Dog, FolderHeart, Smartphone, Target, Wallet } from "l
 import { getEspaceContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/private/ui";
+import { BackToSite, SignOutButton } from "@/components/private/shell/Nav";
 import s from "@/components/private/espace/pages.module.css";
 
 export const metadata = { title: "Plus" };
 
 /** « Plus » sur mobile : de grandes cartes illustrées vers les rubriques secondaires. */
 export default async function PlusPage() {
-  const { duo, client } = await getEspaceContext();
+  const { duo, client, preview } = await getEspaceContext();
   const supabase = await createClient();
   const { data: notifs } = await supabase.from("client_notifications").select("section").eq("client_id", client.id).is("read_at", null);
   const news = new Set((notifs ?? []).map((n) => n.section));
@@ -38,6 +39,11 @@ export default async function PlusPage() {
           </Link>
         ))}
       </nav>
+      {/* Sur téléphone, « Plus » est une page : retour au site et déconnexion sont ici. */}
+      <div className={s.plusFoot}>
+        <BackToSite />
+        {!preview && <SignOutButton />}
+      </div>
     </>
   );
 }

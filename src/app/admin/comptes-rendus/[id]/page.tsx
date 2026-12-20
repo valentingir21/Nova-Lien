@@ -67,7 +67,6 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
     supabase.from("session_reports").select("id, session_number, session_total, session_date, goal, wins, vigilance").eq("dog_id", r.dog_id).neq("id", id).lt("session_date", r.session_date).order("session_date", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("client_feedback").select("rating, between_text, difficulties, questions, submitted_at").eq("dog_id", r.dog_id).not("submitted_at", "is", null).order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const missing = [!r.goal && "l'objectif de la séance", !(r.worked_details || r.worked_themes.length) && "ce qu'on a travaillé", (exercises ?? []).length === 0 && "la prochaine étape (aucun devoir)"].filter(Boolean) as string[];
   const tomorrow9 = `${addDays(parisYmd(), 1)}T09:00`;
   const { data: fbMedia } = feedback ? await supabase.from("media").select("id, kind, storage_path, external_url, caption").eq("feedback_id", feedback.id) : { data: [] };
   const urls = await signedUrls(supabase, "media", [...(media ?? []), ...(fbMedia ?? [])].map((m) => m.storage_path));
@@ -254,7 +253,7 @@ export default async function ReportEditor({ params }: { params: Promise<{ id: s
         <aside className={a.sticky}>
           <Card>
             <p style={{ fontWeight: 650, marginBottom: 10 }}>Publication</p>
-            <PublishButton reportId={id} status={r.status} missing={missing} />
+            <PublishButton reportId={id} status={r.status} />
             {r.status === "draft" && <SchedulePublish reportId={id} scheduledAt={r.scheduled_publish_at} defaultAt={tomorrow9} />}
             <p style={{ fontSize: 12.5, color: "var(--nl-muted)", marginTop: 10, lineHeight: 1.5 }}>
               Tout est enregistré automatiquement. À la publication, le client est prévenu par e-mail (s&apos;il l&apos;a accepté) et la séance rejoint sa frise.

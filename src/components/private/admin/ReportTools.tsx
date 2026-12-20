@@ -3,12 +3,12 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCheck, Clock, Copy, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
-import { addWinMilestone, copyFromPreviousReport, createBlankReport, openReportForAppointment, deleteDraftReport, markFeedbackRead, scheduleReport, setReportStatus } from "@/app/admin/actions";
+import { addWinMilestone, copyFromPreviousReport, createBlankReport, openReportForAppointment, deleteDraftReport, markFeedbackRead, reportMissing, scheduleReport, setReportStatus } from "@/app/admin/actions";
 import { Button } from "@/components/private/ui";
 import { useToast } from "@/components/private/ui/Toast";
 import f from "@/components/private/fields/fields.module.css";
 
-export function PublishButton({ reportId, status, missing = [] }: { reportId: string; status: string; /** Sections clés vides : rappelées avant publication, jamais bloquant. */ missing?: string[] }) {
+export function PublishButton({ reportId, status }: { reportId: string; status: string }) {
   const [pending, start] = useTransition();
   const toast = useToast();
   const router = useRouter();
@@ -19,12 +19,14 @@ export function PublishButton({ reportId, status, missing = [] }: { reportId: st
       block
       disabled={pending}
       onClick={() => {
-        if (!published) {
-          const warn = missing.length ? `Il manque : ${missing.join(", ")}.\n\nPublier quand même ? Le client pourra le lire immédiatement.` : "Publier ce compte rendu ? Le client pourra le lire immédiatement.";
-          if (!confirm(warn)) return;
-        }
-        if (published && !confirm("Repasser en brouillon ? Le compte rendu ne sera plus visible par le client.")) return;
         start(async () => {
+          // Sections clés vides : rappelées avant publication (jamais bloquant), relues au moment du clic.
+          if (!published) {
+            const missing = await reportMissing(reportId);
+            const warn = missing.length ? `Il manque : ${missing.join(", ")}.\n\nPublier quand même ? Le client pourra le lire immédiatement.` : "Publier ce compte rendu ? Le client pourra le lire immédiatement.";
+            if (!confirm(warn)) return;
+          }
+          if (published && !confirm("Repasser en brouillon ? Le compte rendu ne sera plus visible par le client.")) return;
           const r = await setReportStatus(reportId, published ? "draft" : "published");
           if (!r.ok) return toast(r.error, "error");
           toast(
