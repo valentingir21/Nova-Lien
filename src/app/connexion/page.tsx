@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 import { LoginForm } from "./LoginForm";
 import s from "./connexion.module.css";
 
@@ -12,7 +13,7 @@ const NOTICES: Record<string, string> = {
 export default async function ConnexionPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const viewer = await getViewer();
-  if (viewer && !sp.erreur) redirect(viewer.role === "admin" ? "/admin" : "/espace");
+  if (viewer && !sp.erreur) redirect(safeNext(sp.next) || (viewer.role === "admin" ? "/admin" : "/espace"));
   const notice = sp.erreur ? NOTICES[sp.erreur] : sp["au-revoir"] ? "Vous êtes bien déconnecté(e). À bientôt !" : undefined;
   return (
     <>

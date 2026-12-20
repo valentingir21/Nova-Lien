@@ -1,12 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/safe-next";
 
-/** N'autorise que des redirections internes (évite les redirections ouvertes). */
-function safeNext(next: string | null, fallback: string) {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return fallback;
-  return next;
-}
 
 /**
  * Point d'arrivée des liens envoyés par e-mail (invitation, lien de connexion,

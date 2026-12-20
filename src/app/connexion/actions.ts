@@ -5,15 +5,12 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requestOrigin } from "@/lib/url";
 import { getViewer } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 
 export type AuthState = { error?: string; info?: string } | undefined;
 
 const email = z.string().trim().toLowerCase().email("Adresse e-mail invalide.");
 
-function safeNext(next: FormDataEntryValue | null) {
-  const n = typeof next === "string" ? next : "";
-  return n.startsWith("/") && !n.startsWith("//") ? n : "";
-}
 
 export async function signInWithPassword(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = z.object({ email, password: z.string().min(1, "Saisissez votre mot de passe.") }).safeParse({

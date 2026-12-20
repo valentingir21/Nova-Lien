@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { getBrowserClient } from "@/lib/supabase/browser";
+import { safeNext } from "@/lib/safe-next";
 
 /**
  * Finalise une connexion arrivée par un lien au format implicite
@@ -11,8 +12,7 @@ export default function AuthCallback() {
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const params = new URLSearchParams(window.location.search);
-    const rawNext = params.get("next") ?? "/espace";
-    const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/espace";
+    const next = safeNext(params.get("next"), "/espace");
     const access_token = hash.get("access_token");
     const refresh_token = hash.get("refresh_token");
     if (hash.get("error")) {
