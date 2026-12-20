@@ -9,17 +9,18 @@ export const SITE_URL = "https://novalien.fr";
 /** Nom de domaine affiché. */
 export const SITE_DOMAIN = "novalien.fr";
 
-/** Adresse d'expédition de tous les e-mails (domaine à vérifier dans Resend). */
+/** Adresse d'expédition de tous les e-mails (domaine à vérifier dans Resend). Ne reçoit pas : jamais affichée. */
 export const EMAIL_FROM_ADDRESS = "contact@novalien.fr";
 
-/** Expéditeur générique. */
+/** Expéditeur de tous les e-mails. */
 export const EMAIL_FROM = `Nova Lien <${EMAIL_FROM_ADDRESS}>`;
 
-/** Expéditeur « personnel » d'Amandine (accusés de réception, comptes rendus). */
-export const EMAIL_FROM_AMANDINE = `Amandine · Nova Lien <${EMAIL_FROM_ADDRESS}>`;
-
-/** Boîte de réception d'Amandine (demandes de contact, notifications admin). */
-export const AMANDINE_INBOX = "amandine.novalien@gmail.com";
+/**
+ * Adresse de contact d'Amandine : réception des demandes, « Répondre à » des
+ * e-mails, et seule adresse affichée sur le site. Variable NEXT_PUBLIC_CONTACT_EMAIL
+ * (Vercel), avec repli sur la boîte actuelle.
+ */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "amandine.novalien@gmail.com";
 
 /** Téléphone affiché dans les e-mails. */
 export const PHONE_DISPLAY = "06 13 31 21 47";

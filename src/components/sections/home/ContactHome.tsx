@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 const coords = [
   {
@@ -13,8 +14,8 @@ const coords = [
   },
   {
     l: "Email",
-    v: "amandine.novalien@gmail.com",
-    href: "mailto:amandine.novalien@gmail.com",
+    v: CONTACT_EMAIL,
+    href: `mailto:${CONTACT_EMAIL}`,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect width="20" height="16" x="2" y="4" rx="2" />

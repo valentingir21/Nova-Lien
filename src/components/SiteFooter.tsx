@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export default function SiteFooter() {
   return (
@@ -95,7 +96,7 @@ export default function SiteFooter() {
           {/* Contact */}
           <FooterCol title="Contact">
             <FooterText>06 13 31 21 47</FooterText>
-            <FooterText>amandine.novalien@gmail.com</FooterText>
+            <FooterText>{CONTACT_EMAIL}</FooterText>
             <FooterText>Dijon · 30 km</FooterText>
           </FooterCol>
 

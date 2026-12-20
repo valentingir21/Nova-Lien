@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { AMANDINE_INBOX, EMAIL_FROM_AMANDINE } from "@/lib/site";
+import { CONTACT_EMAIL, EMAIL_FROM } from "@/lib/site";
 import type { Email } from "./templates";
 
 export type Channel = "email" | "sms";
@@ -63,8 +63,9 @@ export async function sendNotification(
   try {
     const resend = new Resend(key);
     const { error } = await resend.emails.send({
-      from: EMAIL_FROM_AMANDINE,
+      from: EMAIL_FROM,
       to: msg.to,
+      replyTo: CONTACT_EMAIL,
       subject: msg.email.subject,
       html: msg.email.html,
       text: msg.email.text,
@@ -86,5 +87,5 @@ export async function sendNotification(
 export async function adminInbox(): Promise<string> {
   const db = createAdminClient();
   const { data } = await db.from("settings").select("admin_notify_email").eq("id", 1).maybeSingle();
-  return data?.admin_notify_email || AMANDINE_INBOX;
+  return data?.admin_notify_email || CONTACT_EMAIL;
 }

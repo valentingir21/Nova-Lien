@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
@@ -75,7 +76,7 @@ export default function ConfidentialitePage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Responsable du traitement</h2>
           <p style={pStyle}>Amandine Pinto, Nova Lien, Dijon (21000), France.<br />
-            Contact : <a href="mailto:amandine.novalien@gmail.com" style={{ color: "#6b7a44" }}>amandine.novalien@gmail.com</a></p>
+            Contact : <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a></p>
 
         </div>
 
@@ -167,7 +168,7 @@ export default function ConfidentialitePage() {
             <li style={liStyle}>Droit de retirer votre consentement à tout moment</li>
           </ul>
           <p style={{ ...pStyle, marginTop: 12 }}>
-            Pour exercer ces droits, utilisez « Mon compte » dans votre espace ou écrivez à <a href="mailto:amandine.novalien@gmail.com" style={{ color: "#6b7a44" }}>amandine.novalien@gmail.com</a>. Une réponse vous sera apportée dans un délai d&apos;un mois. Vous pouvez également introduire une réclamation auprès de la{" "}
+            Pour exercer ces droits, utilisez « Mon compte » dans votre espace ou écrivez à <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>. Une réponse vous sera apportée dans un délai d&apos;un mois. Vous pouvez également introduire une réclamation auprès de la{" "}
             <a href="https://www.cnil.fr" style={{ color: "#6b7a44" }} target="_blank" rel="noopener noreferrer">
               CNIL
             </a>

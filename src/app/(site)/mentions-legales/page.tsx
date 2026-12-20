@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
@@ -68,7 +69,7 @@ export default function MentionsLegalesPage() {
           <p style={pStyle}>Éducatrice canin comportementaliste, Nova Lien</p>
           <p style={pStyle}>Dijon (21000), Bourgogne-Franche-Comté, France</p>
           <p style={pStyle}>Téléphone : 06 13 31 21 47</p>
-          <p style={pStyle}>Email : amandine.novalien@gmail.com</p>
+          <p style={pStyle}>Email : {CONTACT_EMAIL}</p>
           <p style={pStyle}>Activité exercée en tant que micro-entrepreneur</p>
           <p style={pStyle}>N° SIRET : en cours d&apos;immatriculation</p>
         </div>
@@ -114,7 +115,7 @@ export default function MentionsLegalesPage() {
           <h2 style={h2Style}>Contact</h2>
           <p style={pStyle}>
             Pour toute question relative aux présentes mentions légales, vous pouvez nous contacter
-            à l&apos;adresse : <a href="mailto:amandine.novalien@gmail.com" style={{ color: "#6b7a44" }}>amandine.novalien@gmail.com</a>
+            à l&apos;adresse : <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#6b7a44" }}>{CONTACT_EMAIL}</a>
           </p>
         </div>
       </div>

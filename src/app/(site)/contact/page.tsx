@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ContactForm from "./ContactForm";
 import Eyebrow from "@/components/ui/Eyebrow";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact : premier contact",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 const coords = [
   { l: "Téléphone", v: "06 13 31 21 47", sub: "Du lundi au samedi", href: "tel:+33613312147" },
-  { l: "Email", v: "amandine.novalien@gmail.com", sub: "Réponse sous 48h", href: "mailto:amandine.novalien@gmail.com" },
+  { l: "Email", v: CONTACT_EMAIL, sub: "Réponse sous 48h", href: `mailto:${CONTACT_EMAIL}` },
   { l: "Instagram", v: "@nova.lien_", sub: "", href: "https://www.instagram.com/nova.lien_/" },
   { l: "Facebook", v: "Nova Lien", sub: "", href: "https://www.facebook.com/profile.php?id=61574337772678" },
 ];
