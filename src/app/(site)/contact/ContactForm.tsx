@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -82,6 +82,12 @@ const sectionTitleStyle = {
 
 export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  // Anti-spam : champ piège invisible et heure d'ouverture du formulaire (voir lib/contact/antispam).
+  const honeypot = useRef<HTMLInputElement>(null);
+  const startedAt = useRef(0);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
 
   const {
     register,
@@ -124,7 +130,7 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, website: honeypot.current?.value ?? "", startedAt: startedAt.current }),
       });
       if (!res.ok) throw new Error();
       setStatus("success");
@@ -243,7 +249,14 @@ export default function ContactForm() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ position: "relative" }}>
+          {/* Champ piège : invisible pour les visiteurs, rempli seulement par les robots. */}
+          <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1, overflow: "hidden", opacity: 0, pointerEvents: "none", clipPath: "inset(50%)" }}>
+            <label>
+              Site web
+              <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+            </label>
+          </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
 
             {/* Section 1 : Vos coordonnées */}

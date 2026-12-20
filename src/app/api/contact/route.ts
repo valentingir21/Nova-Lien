@@ -2,210 +2,135 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { AMANDINE_INBOX, EMAIL_FROM, EMAIL_FROM_AMANDINE, PHONE_DISPLAY, SITE_DOMAIN, SITE_URL } from "@/lib/site";
+import { env } from "@/lib/env";
+import { CONTACT_EMAIL, EMAIL_FROM } from "@/lib/site";
+import { HONEYPOT_FIELD, rateLimited, spamVerdict } from "@/lib/contact/antispam";
+import { confirmationEmail, requestEmail, type ContactRequest } from "@/lib/contact/emails";
 
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+// Longueurs : on tronque plutôt que de refuser (le formulaire n'impose pas de maximum).
+const text = (min: number, max: number) => z.string().trim().min(min).transform((v) => v.slice(0, max));
 
 const schema = z.object({
-  fullName: z.string().min(2),
-  phone: z.string(),
-  email: z.string().email(),
-  address: z.string().min(2),
-  dogName: z.string().min(1),
-  dogBreed: z.string().min(1),
-  dogAge: z.string().min(1),
+  fullName: text(2, 160),
+  phone: text(0, 40),
+  email: z.string().trim().email().max(200),
+  address: text(2, 300),
+  dogName: text(1, 80),
+  dogBreed: text(1, 120),
+  dogAge: text(1, 60),
   dogSex: z.enum(["male", "female"]),
   dogNeutered: z.boolean(),
-  servicesInterest: z.array(z.string()).min(1),
-  description: z.string().min(30),
-  availability: z.array(z.object({ date: z.string().min(1), timeOfDay: z.string() })).min(5),
+  servicesInterest: z.array(z.string().max(40)).min(1).transform((v) => v.slice(0, 10)),
+  description: text(30, 5000),
+  availability: z.array(z.object({ date: text(1, 80), timeOfDay: z.string().max(20) })).min(5).transform((v) => v.slice(0, 20)),
   rgpdConsent: z.literal(true),
 });
 
-const serviceLabels: Record<string, string> = {
-  chiot: "Éducation chiot",
-  "pre-adoption": "Pré-adoption",
-  reeducation: "Rééducation comportementale",
-  "renforcement-lien": "Renforcement du lien",
-  autre: "Autre",
-};
+const DB_TIMEOUT_MS = 5_000;
 
-const timeLabels: Record<string, string> = {
-  morning: "Matin",
-  afternoon: "Après-midi",
-  evening: "Soir",
-};
+/** Enregistre la demande (admin > Demandes). Jamais bloquant : null si la base est injoignable. */
+async function saveRequest(r: ContactRequest): Promise<string | null> {
+  const insert = (async () => {
+    const { data, error } = await createAdminClient()
+      .from("contact_requests")
+      .insert({
+        full_name: r.fullName,
+        email: r.email,
+        phone: r.phone,
+        address: r.address,
+        dog_name: r.dogName,
+        dog_breed: r.dogBreed,
+        dog_age: r.dogAge,
+        dog_sex: r.dogSex,
+        dog_neutered: r.dogNeutered,
+        services: r.servicesInterest,
+        message: r.description,
+        availability: r.availability,
+        consent_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
+    return data.id as string;
+  })();
+  const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("délai dépassé")), DB_TIMEOUT_MS));
+  try {
+    return await Promise.race([insert, timeout]);
+  } catch (e) {
+    console.error("[contact] enregistrement en base impossible :", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
+async function setEmailStatus(id: string | null, status: "sent" | "failed") {
+  if (!id) return;
+  try {
+    await createAdminClient().from("contact_requests").update({ email_status: status }).eq("id", id);
+  } catch {
+    /* base injoignable : sans conséquence pour le visiteur */
+  }
+}
 
 /**
- * Formulaire de contact du site. La demande est TOUJOURS enregistrée en base
- * (admin > Demandes), puis les e-mails partent si Resend est configuré. Le
- * visiteur ne voit « Message envoyé » que si la demande est réellement sauvée
- * ou transmise : un premier contact ne se perd plus jamais.
+ * Formulaire de contact du site.
+ * 1. Anti-spam (champ piège, délai minimal, fréquence par IP).
+ * 2. Enregistrement en base si elle répond (jamais bloquant).
+ * 3. Demande complète envoyée à Amandine : c'est elle qui fait foi. Si cet e-mail
+ *    échoue, le visiteur voit une erreur (même si la demande est en base).
+ * 4. Confirmation au visiteur, « Répondre à » Amandine (un échec ne bloque pas).
  */
 export async function POST(req: NextRequest) {
-  let body: unknown;
+  let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  const now = Date.now();
+  const verdict = spamVerdict({ honeypot: body?.[HONEYPOT_FIELD], startedAt: body?.startedAt, now });
+  if (verdict !== "ok") {
+    console.info(`[contact] demande ignorée (anti-spam : ${verdict})`);
+    return NextResponse.json({ ok: true });
+  }
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "inconnue";
+  if (rateLimited(ip, now)) {
+    return NextResponse.json({ error: "Trop de demandes envoyées. Réessayez dans quelques minutes." }, { status: 429 });
+  }
+
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Validation error", details: parsed.error.flatten() }, { status: 422 });
   }
+  const r: ContactRequest = parsed.data;
 
-  const raw = parsed.data;
+  const savedId = await saveRequest(r);
 
-  // 1. Enregistrement en base (lecture réservée à l'administratrice, écriture par cette route seulement)
-  let savedId: string | null = null;
-  try {
-    const db = createAdminClient();
-    const { data, error } = await db
-      .from("contact_requests")
-      .insert({
-        full_name: raw.fullName.slice(0, 160),
-        email: raw.email.slice(0, 200),
-        phone: raw.phone.slice(0, 40),
-        address: raw.address.slice(0, 300),
-        dog_name: raw.dogName.slice(0, 80),
-        dog_breed: raw.dogBreed.slice(0, 120),
-        dog_age: raw.dogAge.slice(0, 60),
-        dog_sex: raw.dogSex,
-        dog_neutered: raw.dogNeutered,
-        services: raw.servicesInterest.slice(0, 10),
-        message: raw.description.slice(0, 5000),
-        availability: raw.availability.slice(0, 20),
-        consent_at: new Date().toISOString(),
-      })
-      .select("id")
-      .single();
-    if (error) console.error("[contact] enregistrement impossible :", error.message);
-    savedId = data?.id ?? null;
-  } catch (e) {
-    console.error("[contact] base indisponible :", e instanceof Error ? e.message : e);
+  const key = env.resendKey;
+  if (!key) {
+    console.error("[contact] RESEND_API_KEY absente ou factice : e-mail à Amandine impossible");
+    await setEmailStatus(savedId, "failed");
+    return NextResponse.json({ error: "L'envoi de la demande a échoué" }, { status: 502 });
   }
-  // Échappement HTML de toutes les saisies avant injection dans les e-mails.
-  const d = {
-    ...raw,
-    fullName: esc(raw.fullName),
-    phone: esc(raw.phone),
-    email: esc(raw.email),
-    address: esc(raw.address),
-    dogName: esc(raw.dogName),
-    dogBreed: esc(raw.dogBreed),
-    dogAge: esc(raw.dogAge),
-    description: esc(raw.description),
-    availability: raw.availability.map((a) => ({ date: esc(a.date), timeOfDay: a.timeOfDay })),
-    servicesInterest: raw.servicesInterest.map(esc),
-  };
 
-  const availabilityRows = d.availability
-    .map((a) => `<li>${a.date} · ${timeLabels[a.timeOfDay] ?? a.timeOfDay}</li>`)
-    .join("");
+  const resend = new Resend(key);
+  const toAmandine = requestEmail(r);
+  const toVisitor = confirmationEmail(r);
+  const [amandine, visitor] = await Promise.allSettled([
+    resend.emails.send({ from: EMAIL_FROM, to: CONTACT_EMAIL, replyTo: r.email, ...toAmandine }),
+    resend.emails.send({ from: EMAIL_FROM, to: r.email, replyTo: CONTACT_EMAIL, ...toVisitor }),
+  ]);
 
-  const servicesRows = d.servicesInterest
-    .map((s) => `<li>${serviceLabels[s] ?? s}</li>`)
-    .join("");
-
-  const toAmandine = `
-<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="utf-8"/></head>
-<body style="font-family: sans-serif; color: #1c2018; max-width: 640px; margin: 0 auto; padding: 24px;">
-  <div style="background:#8f9e63; color:#fbfaf4; padding:16px 24px; border-radius:12px; margin-bottom:24px;">
-    <strong style="font-size:18px;">Nouvelle demande de contact · Nova Lien</strong>
-  </div>
-
-  <h2 style="font-size:16px; margin-bottom:4px;">Coordonnées</h2>
-  <table style="width:100%; border-collapse:collapse; margin-bottom:24px;">
-    <tr><td style="padding:6px 0; color:#7a7f6b; width:140px;">Nom</td><td><strong>${d.fullName}</strong></td></tr>
-    <tr><td style="padding:6px 0; color:#7a7f6b;">Téléphone</td><td>${d.phone}</td></tr>
-    <tr><td style="padding:6px 0; color:#7a7f6b;">Email</td><td>${d.email}</td></tr>
-    <tr><td style="padding:6px 0; color:#7a7f6b;">Commune</td><td>${d.address}</td></tr>
-  </table>
-
-  <h2 style="font-size:16px; margin-bottom:4px;">Le chien</h2>
-  <table style="width:100%; border-collapse:collapse; margin-bottom:24px;">
-    <tr><td style="padding:6px 0; color:#7a7f6b; width:140px;">Nom</td><td>${d.dogName}</td></tr>
-    <tr><td style="padding:6px 0; color:#7a7f6b;">Race</td><td>${d.dogBreed}</td></tr>
-    <tr><td style="padding:6px 0; color:#7a7f6b;">Âge</td><td>${d.dogAge}</td></tr>
-    <tr><td style="padding:6px 0; color:#7a7f6b;">Sexe</td><td>${d.dogSex === "male" ? "Mâle" : "Femelle"}</td></tr>
-    <tr><td style="padding:6px 0; color:#7a7f6b;">Stérilisé(e)</td><td>${d.dogNeutered ? "Oui" : "Non"}</td></tr>
-  </table>
-
-  <h2 style="font-size:16px; margin-bottom:4px;">Services demandés</h2>
-  <ul style="margin:0 0 24px; padding-left:20px;">${servicesRows}</ul>
-
-  <h2 style="font-size:16px; margin-bottom:4px;">Description</h2>
-  <p style="background:#f1ecdc; padding:16px; border-radius:8px; margin-bottom:24px; line-height:1.6;">${d.description.replace(/\n/g, "<br/>")}</p>
-
-  <h2 style="font-size:16px; margin-bottom:4px;">Disponibilités</h2>
-  <ul style="margin:0 0 24px; padding-left:20px;">${availabilityRows}</ul>
-
-  <p style="font-size:12px; color:#7a7f6b;">Envoyé via le formulaire ${SITE_DOMAIN}</p>
-</body>
-</html>`;
-
-  const toClient = `
-<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="utf-8"/></head>
-<body style="font-family: sans-serif; color: #1c2018; max-width: 640px; margin: 0 auto; padding: 24px;">
-  <div style="background:#8f9e63; color:#fbfaf4; padding:24px; border-radius:16px; margin-bottom:32px; text-align:center;">
-    <div style="font-size:36px; margin-bottom:8px;">🐾</div>
-    <strong style="font-size:20px;">Merci, ${d.fullName} !</strong>
-    <p style="margin:8px 0 0; opacity:0.9; font-size:15px;">Votre message a bien été reçu.</p>
-  </div>
-
-  <p style="font-size:16px; line-height:1.65; margin-bottom:16px;">
-    Je vous recontacterai dans les meilleurs délais, généralement <strong>sous 48h</strong>,
-    pour convenir d'un premier échange.
-  </p>
-  <p style="font-size:16px; line-height:1.65; margin-bottom:32px;">
-    En attendant, n'hésitez pas à consulter mes <a href="${SITE_URL}/faq" style="color:#6b7a44;">questions fréquentes</a>
-    ou à me contacter directement au <strong>${PHONE_DISPLAY}</strong>.
-  </p>
-
-  <p style="font-size:14px; color:#7a7f6b; border-top:1px solid #e8e4d4; padding-top:16px;">
-    Amandine Pinto · Éducatrice canin comportementaliste<br/>
-    Nova Lien · Dijon &amp; alentours
-  </p>
-</body>
-</html>`;
-
-  // 2. E-mails (Amandine + accusé de réception) si Resend est configuré
-  const key = process.env.RESEND_API_KEY ?? "";
-  let emailStatus: "sent" | "skipped" | "failed" = "skipped";
-  if (key && !/^re_x+$/i.test(key) && key.length >= 20) {
-    try {
-      const resend = new Resend(key);
-      const results = await Promise.all([
-        resend.emails.send({
-          from: EMAIL_FROM,
-          to: AMANDINE_INBOX,
-          replyTo: raw.email,
-          subject: `Nouvelle demande de ${raw.fullName} (${raw.address})`,
-          html: toAmandine,
-        }),
-        resend.emails.send({
-          from: EMAIL_FROM_AMANDINE,
-          to: raw.email,
-          subject: "Votre demande a bien été reçue · Nova Lien",
-          html: toClient,
-        }),
-      ]);
-      emailStatus = results.some((r) => r.error) ? "failed" : "sent";
-    } catch (err) {
-      console.error("Resend error:", err);
-      emailStatus = "failed";
-    }
+  const amandineOk = amandine.status === "fulfilled" && !amandine.value.error;
+  if (!amandineOk) {
+    const reason = amandine.status === "rejected" ? String(amandine.reason) : amandine.value.error?.message;
+    console.error("[contact] e-mail à Amandine non envoyé :", reason);
   }
-  if (savedId) await createAdminClient().from("contact_requests").update({ email_status: emailStatus }).eq("id", savedId);
-
-  if (!savedId && emailStatus !== "sent") {
-    return NextResponse.json({ error: "La demande n'a pas pu être enregistrée" }, { status: 500 });
+  if (visitor.status === "rejected" || visitor.value.error) {
+    console.warn("[contact] confirmation au visiteur non envoyée :", visitor.status === "rejected" ? String(visitor.reason) : visitor.value.error?.message);
   }
+
+  await setEmailStatus(savedId, amandineOk ? "sent" : "failed");
+  if (!amandineOk) return NextResponse.json({ error: "L'envoi de la demande a échoué" }, { status: 502 });
   return NextResponse.json({ ok: true });
 }
