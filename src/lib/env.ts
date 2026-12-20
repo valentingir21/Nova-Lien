@@ -1,4 +1,5 @@
 import "server-only";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 /** Lecture centralisée des variables d'environnement côté serveur. */
 function required(name: string): string {
@@ -37,7 +38,7 @@ export const env = {
     const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
     const privateKey = process.env.VAPID_PRIVATE_KEY ?? "";
     if (!publicKey || !privateKey) return null;
-    return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || "mailto:contact@novalien.fr" };
+    return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || `mailto:${CONTACT_EMAIL}` };
   },
   get videoMaxMb() {
     return Number(process.env.VIDEO_MAX_MB ?? 50) || 50;
