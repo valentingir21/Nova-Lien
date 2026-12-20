@@ -252,3 +252,13 @@ Sources : entreprendre.service-public.gouv.fr/vosdroits/F37351 (mentions obligat
 **Référencement local** : page `/zone-intervention` (« Éducatrice canine à Dijon et dans un rayon de 30 km ») avec la carte, 26 communes en texte classées en 5 secteurs, les lieux de séance, les frais au-delà de 30 km, les prestations avec liens et le bouton de contact. Textes repris du site. Liens dans le pied de page et sous les deux cartes, pas dans le menu. Titre, description, URL canonique, image de partage, fil d'Ariane, sitemap. `areaServed` contient toutes les communes affichées, dont Saint-Julien. Pas de page par commune.
 
 **Vérifications** : tsc, lint (0 erreur), 76 tests unitaires, build, 274 tests des pages publiques (320 à 1920 px et paysage, Chrome et Safari : débordement, images, h1, menu, FAQ ouverte, formulaire). Le test d'isolation RLS échoue faute de comptes de démonstration (supprimés lors de la purge) : il n'est pas lié à ces retouches et l'isolation avait été vérifiée avant la purge.
+
+### Mise en production (20/12/2026)
+
+- Déploiement précédent, pour revenir en arrière : `dpl_F2QeBu5QfGajDW3ff1zBEYrWjYTs` (commit 573f4bd).
+- `main` avancé sur `espace-prive` (avance rapide, sans conflit), déployé : `dpl_7BEY5jHBRNUkAWuaFBj4XSf9s2W8` (74d81c5), puis 753b220 (modèles d'e-mails seulement).
+- Contrôles sur https://novalien.fr : 8 pages en 200, logo des e-mails et image de partage en 200, www → apex (308), novalien.vercel.app → novalien.fr (301), /tarifs → /services#tarifs (301), /admin et /espace → /connexion, robots.txt et sitemap (8 pages dont /zone-intervention), `index, follow`, aucun lien public vers l'espace privé. 274 tests des pages publiques passés sur le site en ligne (Chrome et Safari).
+- Envoi réel du formulaire sur novalien.fr (visiteur : adresse de test Resend `delivered@resend.dev`, message « TEST ») : réponse 200, `email_status = sent`, bloc « Message envoyé ! » affiché. Demande supprimée ensuite.
+- Demandes de test supprimées : « Ceci est un test » (18:12) et la demande « TEST Mise en ligne ». Laissée en base : la demande « Val Gir » du 20/12 à 17:21 (message « DEE… », sans le mot TEST).
+- Modèles Supabase : essai à blanc (seuls les 4 modèles différaient), envoi, nouvelle comparaison : tout est à jour.
+- Compte d'Amandine : `admin:create` lancé avec https://novalien.fr. Invitation envoyée, rôle administratrice.
