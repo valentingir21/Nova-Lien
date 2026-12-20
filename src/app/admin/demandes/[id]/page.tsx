@@ -81,7 +81,7 @@ export default async function DemandePage({ params, searchParams }: { params: Pr
         <Card tone="cream">
           <p className={a.vueTitle}>Le chien</p>
           <p style={{ fontWeight: 650 }}>{c.dog_name}</p>
-          <p>{[c.dog_breed, c.dog_age, c.dog_sex === "male" ? "mâle" : c.dog_sex === "female" ? "femelle" : null, c.dog_neutered ? "stérilisé(e)" : c.dog_neutered === false ? "non stérilisé(e)" : null].filter(Boolean).join(", ")}</p>
+          <p>{[c.dog_breed, c.dog_age, c.dog_sex === "male" ? "mâle" : c.dog_sex === "female" ? "femelle" : null, c.dog_neutered ? "stérilisé(e) / castré" : c.dog_neutered === false ? "non stérilisé(e) / castré" : null].filter(Boolean).join(", ")}</p>
           {c.services.length > 0 && <p style={{ marginTop: 6 }}>Intéressé(e) par : {c.services.map((s) => SERVICES[s] ?? s).join(", ")}</p>}
         </Card>
         <Card>

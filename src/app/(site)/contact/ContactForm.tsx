@@ -165,7 +165,7 @@ export default function ContactForm() {
               margin: "0 0 16px",
             }}
           >
-            Message envoyé !
+            Message envoyé !
           </h2>
           <p
             style={{
@@ -318,7 +318,7 @@ export default function ContactForm() {
               <div style={{ marginTop: 20 }}>
                 <label style={{ ...labelStyle, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
                   <input {...register("dogNeutered")} type="checkbox" style={{ width: 18, height: 18, accentColor: "#8f9e63" }} />
-                  Stérilisé(e)
+                  Stérilisé(e) / castré
                 </label>
               </div>
             </div>

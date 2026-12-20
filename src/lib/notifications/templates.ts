@@ -37,7 +37,7 @@ function layout(opts: { preheader: string; title: string; paragraphs: string[]; 
       ${opts.footnote ? `<p style="margin:0 0 8px;font-size:13px;line-height:1.55;color:#7a7f6b;">${opts.footnote}</p>` : ""}
     </td></tr>
     <tr><td style="padding:20px 28px 26px;border-top:1px solid #e8e4d4;">
-      <p style="margin:0;font-size:13px;line-height:1.6;color:#7a7f6b;">Amandine Pinto · Éducatrice canin comportementaliste<br>NOVA LIEN · Dijon et alentours · ${PHONE_DISPLAY}<br>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:#7a7f6b;">Amandine Pinto · Éducatrice canine comportementaliste<br>NOVA LIEN · Dijon et alentours · ${PHONE_DISPLAY}<br>
       <a href="${SITE_URL}" style="color:#6b7a44;">novalien.fr</a></p>
     </td></tr>
   </table>

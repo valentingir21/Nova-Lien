@@ -82,22 +82,22 @@ export default function ConfidentialitePage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Deux usages, deux situations</h2>
-          <p style={pStyle}>Ce site traite des données dans deux cas : lorsque vous remplissez le formulaire de premier contact, et lorsque vous bénéficiez d&apos;un accompagnement avec accès à votre espace privé (comptes rendus, exercices, rendez-vous).</p>
+          <p style={pStyle}>Ce site traite des données dans deux cas : lorsque vous remplissez le formulaire de premier contact, et lorsque vous bénéficiez d&apos;un accompagnement avec accès à votre espace privé (comptes rendus, exercices, rendez-vous).</p>
 
         </div>
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Données collectées</h2>
-          <p style={pStyle}>Formulaire de contact :</p>
+          <p style={pStyle}>Formulaire de contact :</p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
             <li style={liStyle}>Nom, prénom, téléphone, adresse e-mail, commune</li>
             <li style={liStyle}>Informations sur votre chien (nom, race, âge, sexe, stérilisation)</li>
             <li style={liStyle}>Description de votre situation, disponibilités</li>
           </ul>
-          <p style={{ ...pStyle, marginTop: 12 }}>Espace privé (accompagnement) :</p>
+          <p style={{ ...pStyle, marginTop: 12 }}>Espace privé (accompagnement) :</p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
             <li style={liStyle}>Coordonnées et composition du foyer</li>
-            <li style={liStyle}>Informations sur votre chien : identité, santé déclarée, habitudes, comportements</li>
+            <li style={liStyle}>Informations sur votre chien : identité, santé déclarée, habitudes, comportements</li>
             <li style={liStyle}>Observations de séance, comptes rendus, exercices et leur suivi jour par jour (coches, ressentis, notes, membres du foyer qui s&apos;entraînent, périodes de pause)</li>
             <li style={liStyle}>Vos échanges avec Amandine entre les séances (blocages signalés, vidéos envoyées, demandes de passage de niveau)</li>
             <li style={liStyle}>Vos préférences de rappel et, si vous les activez, l&apos;identifiant technique de notification de votre appareil</li>
@@ -113,7 +113,7 @@ export default function ConfidentialitePage() {
           <h2 style={h2Style}>Finalités</h2>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
             <li style={liStyle}>Répondre à votre demande de contact</li>
-            <li style={liStyle}>Assurer le suivi de votre accompagnement : comptes rendus, exercices, progression</li>
+            <li style={liStyle}>Assurer le suivi de votre accompagnement : comptes rendus, exercices, progression</li>
             <li style={liStyle}>Organiser les rendez-vous (propositions, confirmations, rappels)</li>
             <li style={liStyle}>Communiquer avec vous par e-mail selon vos préférences, et vous envoyer les rappels d&apos;entraînement que vous avez choisis (e-mail ou notification sur votre téléphone)</li>
             <li style={liStyle}>Publier, avec votre accord et après relecture, l&apos;avis que vous choisissez de laisser</li>
@@ -134,12 +134,12 @@ export default function ConfidentialitePage() {
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Destinataires et sous-traitants</h2>
-          <p style={pStyle}>Vos données sont accessibles uniquement à Amandine Pinto. Vous seul(e) accédez à votre dossier, protégé par un mot de passe personnel. Les prestataires techniques suivants interviennent, dans le respect du RGPD :</p>
+          <p style={pStyle}>Vos données sont accessibles uniquement à Amandine Pinto. Vous seul(e) accédez à votre dossier, protégé par un mot de passe personnel. Les prestataires techniques suivants interviennent, dans le respect du RGPD :</p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-            <li style={liStyle}>Supabase (base de données, authentification, stockage des fichiers) : hébergement dans l&apos;Union européenne (Irlande)</li>
-            <li style={liStyle}>Vercel (hébergement du site) : fonctions exécutées en Europe (Paris) lorsque c&apos;est possible</li>
-            <li style={liStyle}>Resend (envoi des e-mails) : prestataire encadré par des clauses contractuelles types</li>
-            <li style={liStyle}>Services de notification de votre navigateur ou de votre téléphone (Apple, Google, Mozilla), uniquement si vous activez les rappels sur votre appareil : ils acheminent un court message chiffré (sans contenu de votre dossier), que vous pouvez couper à tout moment</li>
+            <li style={liStyle}>Supabase (base de données, authentification, stockage des fichiers) : hébergement dans l&apos;Union européenne (Irlande)</li>
+            <li style={liStyle}>Vercel (hébergement du site) : fonctions exécutées en Europe (Paris) lorsque c&apos;est possible</li>
+            <li style={liStyle}>Resend (envoi des e-mails) : prestataire encadré par des clauses contractuelles types</li>
+            <li style={liStyle}>Services de notification de votre navigateur ou de votre téléphone (Apple, Google, Mozilla), uniquement si vous activez les rappels sur votre appareil : ils acheminent un court message chiffré (sans contenu de votre dossier), que vous pouvez couper à tout moment</li>
           </ul>
           <p style={pStyle}>Les photos et vidéos sont stockées dans des espaces privés et ne sont accessibles que par des liens temporaires.</p>
 
@@ -148,22 +148,22 @@ export default function ConfidentialitePage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Durées de conservation</h2>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-            <li style={liStyle}>Demande de contact sans suite : 3 ans après le dernier échange. Elle est enregistrée dans l&apos;espace d&apos;administration sécurisé d&apos;Amandine (en plus de l&apos;e-mail), pour ne jamais être perdue, puis supprimée à l&apos;issue de ce délai</li>
-            <li style={liStyle}>Dossier d&apos;accompagnement : pendant l&apos;accompagnement, puis 3 ans après sa fin, avant suppression ou anonymisation</li>
-            <li style={liStyle}>Données de facturation : durée légale applicable (10 ans pour les pièces comptables)</li>
-            <li style={liStyle}>Journal technique des e-mails envoyés : 3 ans</li>
+            <li style={liStyle}>Demande de contact sans suite : 3 ans après le dernier échange. Elle est enregistrée dans l&apos;espace d&apos;administration sécurisé d&apos;Amandine (en plus de l&apos;e-mail), pour ne jamais être perdue, puis supprimée à l&apos;issue de ce délai</li>
+            <li style={liStyle}>Dossier d&apos;accompagnement : pendant l&apos;accompagnement, puis 3 ans après sa fin, avant suppression ou anonymisation</li>
+            <li style={liStyle}>Données de facturation : durée légale applicable (10 ans pour les pièces comptables)</li>
+            <li style={liStyle}>Journal technique des e-mails envoyés : 3 ans</li>
           </ul>
 
         </div>
 
         <div style={sectionStyle}>
           <h2 style={h2Style}>Vos droits</h2>
-          <p style={pStyle}>Conformément au RGPD, vous disposez des droits suivants :</p>
+          <p style={pStyle}>Conformément au RGPD, vous disposez des droits suivants :</p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
             <li style={liStyle}>Droit d&apos;accès à vos données, y compris les observations rédigées à votre sujet</li>
             <li style={liStyle}>Droit de rectification</li>
-            <li style={liStyle}>Droit à l&apos;effacement (« droit à l&apos;oubli »)</li>
-            <li style={liStyle}>Droit à la portabilité : depuis votre espace (« Mon compte »), vous pouvez télécharger vos données</li>
+            <li style={liStyle}>Droit à l&apos;effacement (« droit à l&apos;oubli »)</li>
+            <li style={liStyle}>Droit à la portabilité : depuis votre espace (« Mon compte »), vous pouvez télécharger vos données</li>
             <li style={liStyle}>Droit d&apos;opposition et de limitation</li>
             <li style={liStyle}>Droit de retirer votre consentement à tout moment</li>
           </ul>
@@ -193,7 +193,7 @@ export default function ConfidentialitePage() {
             paddingTop: 20,
           }}
         >
-          Dernière mise à jour : novembre 2026
+          Dernière mise à jour : novembre 2026
         </p>
       </div>
     </section>

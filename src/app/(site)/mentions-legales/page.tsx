@@ -66,12 +66,12 @@ export default function MentionsLegalesPage() {
         <div style={sectionStyle}>
           <h2 style={h2Style}>Éditeur du site</h2>
           <p style={pStyle}><strong>Amandine Pinto</strong></p>
-          <p style={pStyle}>Éducatrice canin comportementaliste, Nova Lien</p>
+          <p style={pStyle}>Éducatrice canine comportementaliste, Nova Lien</p>
           <p style={pStyle}>Dijon (21000), Bourgogne-Franche-Comté, France</p>
-          <p style={pStyle}>Téléphone : 06 13 31 21 47</p>
+          <p style={pStyle}>Téléphone : 06 13 31 21 47</p>
           <p style={pStyle}>Email : {CONTACT_EMAIL}</p>
           <p style={pStyle}>Activité exercée en tant que micro-entrepreneur</p>
-          <p style={pStyle}>N° SIRET : en cours d&apos;immatriculation</p>
+          <p style={pStyle}>N° SIRET : en cours d&apos;immatriculation</p>
         </div>
 
         <div style={sectionStyle}>

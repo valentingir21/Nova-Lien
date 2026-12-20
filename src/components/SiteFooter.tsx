@@ -79,7 +79,7 @@ export default function SiteFooter() {
                 paddingLeft: 64,
               }}
             >
-              Amandine Pinto · Éducatrice canin comportementaliste à Dijon. Méthodes
+              Amandine Pinto · Éducatrice canine comportementaliste à Dijon. Méthodes
               positives, respect des émotions, accompagnement personnalisé.
             </p>
           </div>
@@ -97,7 +97,7 @@ export default function SiteFooter() {
           <FooterCol title="Contact">
             <FooterText>06 13 31 21 47</FooterText>
             <FooterText>{CONTACT_EMAIL}</FooterText>
-            <FooterText>Dijon · 30 km</FooterText>
+            <FooterText>Dijon · 30 km</FooterText>
           </FooterCol>
 
           {/* Réseaux */}

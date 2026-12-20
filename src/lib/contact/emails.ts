@@ -94,7 +94,7 @@ export function requestEmail(r: ContactRequest) {
           ${row("Race", d.dogBreed)}
           ${row("Âge", d.dogAge)}
           ${row("Sexe", r.dogSex === "male" ? "Mâle" : "Femelle")}
-          ${row("Stérilisé(e)", r.dogNeutered ? "Oui" : "Non")}
+          ${row("Stérilisé(e) / castré", r.dogNeutered ? "Oui" : "Non")}
         </table>
         ${h2("Services demandés")}
         ${list(r.servicesInterest.map((s) => esc(service(s))))}
@@ -120,7 +120,7 @@ export function requestEmail(r: ContactRequest) {
     `Race : ${r.dogBreed}`,
     `Âge : ${r.dogAge}`,
     `Sexe : ${r.dogSex === "male" ? "Mâle" : "Femelle"}`,
-    `Stérilisé(e) : ${r.dogNeutered ? "Oui" : "Non"}`,
+    `Stérilisé(e) / castré : ${r.dogNeutered ? "Oui" : "Non"}`,
     "",
     "SERVICES DEMANDÉS",
     ...r.servicesInterest.map((s) => `- ${service(s)}`),
@@ -167,7 +167,7 @@ export function confirmationEmail(r: ContactRequest) {
       </td></tr>
       <tr><td style="padding:20px 28px 28px; border-top:1px solid ${C.border};">
         <div style="font-family:${TITLE}; font-size:15px; font-weight:600; color:${C.ink};">Amandine Pinto</div>
-        <div style="font-family:${BODY}; font-size:13px; line-height:1.6; color:${C.subtle};">Éducatrice canin comportementaliste<br/>Nova Lien · Dijon &amp; alentours<br/><a href="${SITE_URL}" style="color:${C.sageDark}; text-decoration:none;">${SITE_DOMAIN}</a></div>
+        <div style="font-family:${BODY}; font-size:13px; line-height:1.6; color:${C.subtle};">Éducatrice canine comportementaliste<br/>Nova Lien · Dijon &amp; alentours<br/><a href="${SITE_URL}" style="color:${C.sageDark}; text-decoration:none;">${SITE_DOMAIN}</a></div>
       </td></tr>`,
   );
 
@@ -183,7 +183,7 @@ export function confirmationEmail(r: ContactRequest) {
     "Vous pouvez aussi répondre directement à cet e-mail.",
     "",
     "Amandine Pinto",
-    "Éducatrice canin comportementaliste",
+    "Éducatrice canine comportementaliste",
     "Nova Lien · Dijon & alentours",
     `${SITE_DOMAIN} · ${CONTACT_EMAIL}`,
   ].join("\n");

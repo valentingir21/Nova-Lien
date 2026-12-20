@@ -10,24 +10,24 @@ const sections = [
     cat: "Méthodes & éducation",
     items: [
       {
-        q: "Est-ce que les méthodes positives fonctionnent vraiment ?",
+        q: "Est-ce que les méthodes positives fonctionnent vraiment ?",
         rich: true,
         a: "",
       },
       {
-        q: "À partir de quel âge peut-on éduquer un chien ?",
-        a: "Dès le plus jeune âge ! Un chiot commence à apprendre dès ses premières semaines de vie. Plus tôt on pose des bases solides, plus c'est facile pour lui et pour vous. Mais attention, il n'est jamais trop tard non plus. Un chien adulte ou senior est tout à fait capable d'apprendre et d'évoluer. L'âge n'est pas un obstacle, c'est simplement un contexte dont on tient compte pour adapter l'accompagnement.",
+        q: "À partir de quel âge peut-on éduquer un chien ?",
+        a: "Dès le plus jeune âge ! Un chiot commence à apprendre dès ses premières semaines de vie. Plus tôt on pose des bases solides, plus c'est facile pour lui et pour vous. Mais attention, il n'est jamais trop tard non plus. Un chien adulte ou senior est tout à fait capable d'apprendre et d'évoluer. L'âge n'est pas un obstacle, c'est simplement un contexte dont on tient compte pour adapter l'accompagnement.",
       },
       {
-        q: "Mon chien est très têtu, est-ce utile de faire un suivi ?",
-        a: "Être « têtu », ça n'existe pas vraiment chez le chien. Ce qu'on perçoit comme de l'entêtement est souvent un manque de motivation, une incompréhension, un besoin non satisfait. Mon rôle est justement de comprendre pourquoi ce comportement se produit, et de trouver un équilibre qui fonctionne pour vous deux. Les chiens les plus « difficiles » ont souvent juste besoin d'être compris.",
+        q: "Mon chien est très têtu, est-ce utile de faire un suivi ?",
+        a: "Être « têtu », ça n'existe pas vraiment chez le chien. Ce qu'on perçoit comme de l'entêtement est souvent un manque de motivation, une incompréhension, un besoin non satisfait. Mon rôle est justement de comprendre pourquoi ce comportement se produit, et de trouver un équilibre qui fonctionne pour vous deux. Les chiens les plus « difficiles » ont souvent juste besoin d'être compris.",
       },
       {
-        q: "Pourquoi faire appel à un éducateur canin ?",
+        q: "Pourquoi faire appel à un éducateur canin ?",
         a: "Parce que vous n'avez pas à gérer ça seul·e. Avoir un chien, c'est merveilleux, mais ce n'est pas inné. Comprendre son langage, ses besoins, ses émotions… ça s'apprend. Un éducateur canin vous apporte un regard extérieur, des clés concrètes et un accompagnement adapté à votre situation. Faire appel à un professionnel, ce n'est pas un aveu d'échec, c'est un acte d'amour envers votre chien.",
       },
       {
-        q: "Travaillez-vous avec toutes les races ?",
+        q: "Travaillez-vous avec toutes les races ?",
         a: "Oui, sans exception. Chaque race a ses particularités, ses instincts, ses besoins spécifiques, et c'est précisément ce dont je tiens compte pour personnaliser chaque accompagnement. Qu'il s'agisse d'un chihuahua ou d'un malinois, d'un bouledogue ou d'un border collie, chaque chien mérite une approche adaptée à ce qu'il est.",
       },
     ],
@@ -36,17 +36,17 @@ const sections = [
     cat: "Déroulement & suivi",
     items: [
       {
-        q: "Combien de séances faut-il en moyenne ?",
-        a: "Cela dépend entièrement de votre situation, de la problématique de votre chien et de votre investissement au quotidien. Certains duos progressent rapidement en quelques séances, d'autres ont besoin d'un accompagnement plus long. C'est pour ça que tout commence par un bilan comportemental : il me permet d'évaluer vos besoins et de vous proposer un programme réaliste et adapté.",
+        q: "Combien de séances faut-il en moyenne ?",
+        a: "Cela dépend entièrement de votre situation, de la problématique de votre chien et de votre investissement au quotidien. Certains duos progressent rapidement en quelques séances, d'autres ont besoin d'un accompagnement plus long. C'est pour ça que tout commence par un bilan comportemental : il me permet d'évaluer vos besoins et de vous proposer un programme réaliste et adapté.",
       },
       {
-        q: "Est-ce que je dois continuer à travailler entre les séances ?",
+        q: "Est-ce que je dois continuer à travailler entre les séances ?",
         language: true,
         a: "",
       },
       {
-        q: "Vous déplacez-vous partout ?",
-        a: "J'interviens dans le secteur de Dijon et ses alentours (rayon de 30 km environ). En cas de doute sur votre localisation, n'hésitez pas à me contacter directement, je ferai mon possible pour trouver une solution.",
+        q: "Vous déplacez-vous partout ?",
+        a: "J'interviens dans le secteur de Dijon et ses alentours (rayon de 30 km environ). En cas de doute sur votre localisation, n'hésitez pas à me contacter directement, je ferai mon possible pour trouver une solution.",
       },
     ],
   },
@@ -70,8 +70,8 @@ function SeligmanAnswer() {
           L&apos;objection fréquente
         </div>
         <p style={{ fontFamily: "var(--font-lora), Georgia, serif", fontStyle: "italic", fontSize: 16, lineHeight: 1.6, color: "#4a4f3f", margin: 0 }}>
-          « Oui mais… quand je tape mon chien, ou que je lui mets un collier électrique, il arrête
-          immédiatement. Ça fonctionne ! »
+          « Oui mais… quand je tape mon chien, ou que je lui mets un collier électrique, il arrête
+          immédiatement. Ça fonctionne ! »
         </p>
       </div>
       <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.75, color: "#4a4f3f", margin: 0 }}>
@@ -111,7 +111,7 @@ function SeligmanAnswer() {
 
           <div style={{ marginTop: 24, padding: "20px 22px", background: "#f1ecdc", borderRadius: 16 }}>
             <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#6b7a44", marginBottom: 14 }}>
-              Étape 1 : Trois groupes de chiens observés
+              Étape 1 : Trois groupes de chiens observés
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {[
@@ -134,7 +134,7 @@ function SeligmanAnswer() {
 
           <div style={{ marginTop: 16, padding: "20px 22px", background: "#ffffff", borderRadius: 16, border: "1px solid #e8e4d4" }}>
             <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#6b7a44", marginBottom: 14 }}>
-              Étape 2 : Résultat
+              Étape 2 : Résultat
             </div>
             <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 14, lineHeight: 1.65, color: "#4a4f3f", marginBottom: 14 }}>
               Les deux groupes sont placés dans une cage divisée en deux compartiments par un muret : d&apos;un côté le sol est électrifié, de l&apos;autre non. Il suffit de franchir le muret pour échapper aux décharges.
@@ -174,7 +174,7 @@ function SeligmanAnswer() {
 
       <div style={{ background: "#f1ecdc", borderRadius: 18, padding: "24px 28px", borderLeft: "3px solid #6b7a44" }}>
         <p style={{ fontFamily: "var(--font-lora), Georgia, serif", fontStyle: "italic", fontSize: 19, lineHeight: 1.5, color: "#1c2018", margin: 0, fontWeight: 500 }}>
-          Pensez-vous toujours que « dominer » son chien est la meilleure solution ?
+          Pensez-vous toujours que « dominer » son chien est la meilleure solution ?
           <span style={{ fontStyle: "normal", fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 15, color: "#4a4f3f", fontWeight: 400, lineHeight: 1.65, marginTop: 12, display: "block" }}>
             Un chien qui vous obéit par peur n&apos;est pas un chien éduqué. C&apos;est un chien qui
             souffre en silence.
@@ -189,7 +189,7 @@ function LanguageAnswer() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 16, lineHeight: 1.75, color: "#4a4f3f", margin: 0 }}>
-        <strong>Oui, et c&apos;est même essentiel !</strong>{" "}
+        <strong>Oui, et c&apos;est même essentiel !</strong>{" "}
         Une séance avec moi pose les bases et vous donne les outils, mais c&apos;est la{" "}
         <em>pratique régulière au quotidien</em> qui fait vraiment la différence.
       </p>
@@ -199,7 +199,7 @@ function LanguageAnswer() {
         </div>
         <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 15, lineHeight: 1.7, color: "#4a4f3f", marginBottom: 16 }}>
           Vous vous rappelez des cours d&apos;anglais à l&apos;école ? Quelle stratégie est la plus
-          efficace ?
+          efficace ?
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 14, padding: "16px 18px" }}>
@@ -383,7 +383,7 @@ export default function FAQPage() {
       {/* CTA */}
       <section style={{ padding: "90px 56px 110px", background: "#f1ecdc" }}>
         <div style={{ maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
-          <Eyebrow>Une autre question ?</Eyebrow>
+          <Eyebrow>Une autre question ?</Eyebrow>
           <h2
             style={{
               fontFamily: "var(--font-quicksand), system-ui, sans-serif",

@@ -40,7 +40,7 @@ function Brand({ right }: { right: string }) {
 function Footer() {
   return (
     <View style={s.footer} fixed>
-      <Text>Amandine Pinto · Éducatrice canin comportementaliste · {SITE_DOMAIN}</Text>
+      <Text>Amandine Pinto · Éducatrice canine comportementaliste · {SITE_DOMAIN}</Text>
       <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
     </View>
   );

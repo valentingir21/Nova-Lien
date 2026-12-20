@@ -4,7 +4,7 @@ import Eyebrow from "@/components/ui/Eyebrow";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Contact : premier contact",
+  title: "Contact : premier contact",
   description:
     "Prenez contact avec Amandine Pinto, éducatrice canine comportementaliste Nova Lien à Dijon. Réponse sous 48h. Sans engagement.",
 };
@@ -180,7 +180,7 @@ export default function ContactPage() {
                 }}
               >
                 J&apos;interviens dans un rayon d&apos;environ <strong>30&nbsp;km autour de Dijon</strong>.
-                Hors zone ? Contactez-moi quand même.
+                Hors zone ? Contactez-moi quand même.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 24 }}>
                 {villes.map((c, i) => (
@@ -229,14 +229,14 @@ export default function ContactPage() {
               <svg
                 viewBox="-42 -42 84 84"
                 style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "block", border: "1px solid #e8e4d4", background: "#f7f2e3" }}
-                aria-label="Zone d'intervention : Dijon et 30 km alentours"
+                aria-label="Zone d'intervention : Dijon et 30 km alentours"
               >
                 {/* Background */}
                 <rect x="-42" y="-36" width="90" height="74" fill="#f7f2e3" />
 
                 {/* 30km zone */}
                 <circle cx="0" cy="0" r="30" fill="none" stroke="#8f9e63" strokeWidth="0.3" strokeDasharray="2 2" strokeOpacity="0.4" />
-                <text x="22" y="-22" fontSize="1.9" fill="#8f9e63" fontWeight="600" fontFamily="system-ui, sans-serif">rayon 30 km</text>
+                <text x="22" y="-22" fontSize="1.9" fill="#8f9e63" fontWeight="600" fontFamily="system-ui, sans-serif">rayon 30 km</text>
 
                 {/* Dijon */}
                 <circle cx="0" cy="0" r="3.5" fill="rgba(143,158,99,0.2)" />
@@ -389,7 +389,7 @@ export default function ContactPage() {
                 letterSpacing: "0.04em",
               }}
             >
-              NOVA LIEN · Éducatrice canin comportementaliste · Amandine PINTO
+              NOVA LIEN · Éducatrice canine comportementaliste · Amandine PINTO
             </div>
           </div>
         </div>
