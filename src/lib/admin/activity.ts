@@ -4,11 +4,19 @@ import { parisYmd } from "@/lib/domain/dates";
 import { APPOINTMENT_TYPES, labelOf } from "@/lib/schemas/options";
 import type { Charge } from "@/lib/domain/activity";
 
-/** Toutes les prestations facturables (forfaits + séances hors forfait avec un prix). */
+/**
+ * Toutes les prestations facturables (forfaits + séances hors forfait avec un prix).
+ * Les dossiers de démonstration (clients.is_demo) sont exclus : ils ne faussent ni l'activité ni l'export.
+ */
 export async function loadCharges(supabase: ServerSupabase): Promise<Charge[]> {
   const [{ data: pkgs }, { data: appts }] = await Promise.all([
-    supabase.from("packages").select("title, amount_cents, payment_status, paid_at, purchase_date, payment_method, dogs(clients(first_name, last_name))"),
-    supabase.from("appointments").select("type, price_cents, payment_status, paid_at, starts_at, payment_method, status, dogs(clients(first_name, last_name))").is("package_id", null).not("price_cents", "is", null),
+    supabase.from("packages").select("title, amount_cents, payment_status, paid_at, purchase_date, payment_method, dogs!inner(clients!inner(first_name, last_name, is_demo))").eq("dogs.clients.is_demo", false),
+    supabase
+      .from("appointments")
+      .select("type, price_cents, payment_status, paid_at, starts_at, payment_method, status, dogs!inner(clients!inner(first_name, last_name, is_demo))")
+      .eq("dogs.clients.is_demo", false)
+      .is("package_id", null)
+      .not("price_cents", "is", null),
   ]);
   const who = (d: unknown) => {
     const c = (d as { clients: { first_name: string; last_name: string } } | null)?.clients;

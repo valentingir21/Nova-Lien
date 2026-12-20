@@ -21,9 +21,10 @@ export default async function ActivitePage({ searchParams }: { searchParams: Pro
   const supabase = await createClient();
   const [charges, { data: done }, { data: clients }, { data: pkgs }] = await Promise.all([
     loadCharges(supabase),
-    supabase.from("appointments").select("starts_at").eq("status", "done").gte("starts_at", `${year}-01-01`).lt("starts_at", `${year + 1}-01-01`),
-    supabase.from("clients").select("created_at").gte("created_at", `${year}-01-01`).lt("created_at", `${year + 1}-01-01`),
-    supabase.from("packages").select("purchase_date").gte("purchase_date", `${year}-01-01`).lte("purchase_date", `${year}-12-31`),
+    // Dossiers de démonstration exclus des statistiques.
+    supabase.from("appointments").select("starts_at, dogs!inner(clients!inner(is_demo))").eq("dogs.clients.is_demo", false).eq("status", "done").gte("starts_at", `${year}-01-01`).lt("starts_at", `${year + 1}-01-01`),
+    supabase.from("clients").select("created_at").eq("is_demo", false).gte("created_at", `${year}-01-01`).lt("created_at", `${year + 1}-01-01`),
+    supabase.from("packages").select("purchase_date, dogs!inner(clients!inner(is_demo))").eq("dogs.clients.is_demo", false).gte("purchase_date", `${year}-01-01`).lte("purchase_date", `${year}-12-31`),
   ]);
   const months = activityByMonth({
     year,

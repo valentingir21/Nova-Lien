@@ -573,6 +573,11 @@ export async function createPlace(): Promise<R> {
 export async function setTestimonialStatus(id: string, status: "published" | "rejected" | "pending"): Promise<R> {
   if (!(await guard())) return fail("Accès refusé.");
   const supabase = await createClient();
+  if (status === "published") {
+    // Un témoignage d'un dossier de démonstration ne peut jamais être publié sur le site.
+    const { data: t } = await supabase.from("testimonials").select("clients(is_demo)").eq("id", id).maybeSingle();
+    if ((t?.clients as { is_demo: boolean } | null)?.is_demo) return fail("Témoignage d'un dossier de démonstration : il ne peut pas être publié.");
+  }
   const { error } = await supabase
     .from("testimonials")
     .update({ status, published_at: status === "published" ? new Date().toISOString() : null })

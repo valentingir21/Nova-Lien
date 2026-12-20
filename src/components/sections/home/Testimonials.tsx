@@ -3,7 +3,10 @@ import Eyebrow from "@/components/ui/Eyebrow";
 
 type T = { id: string; author_name: string; dog_name: string | null; content: string };
 
-/** Avis validés par Amandine. Lecture serveur (clé secrète, colonnes publiques uniquement). */
+/**
+ * Avis validés par Amandine. Lecture serveur (clé secrète, colonnes publiques uniquement).
+ * Jamais d'avis d'un dossier de démonstration, même publié par erreur.
+ */
 async function loadPublished(): Promise<T[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
@@ -12,11 +15,15 @@ async function loadPublished(): Promise<T[]> {
     const db = createClient(url, key, { auth: { persistSession: false } });
     const { data } = await db
       .from("testimonials")
-      .select("id, author_name, dog_name, content")
+      .select("id, author_name, dog_name, content, clients(is_demo)")
       .eq("status", "published")
       .order("published_at", { ascending: false })
-      .limit(6);
-    return (data as T[]) ?? [];
+      .limit(12);
+    type Row = T & { clients: { is_demo: boolean } | null };
+    return ((data as Row[] | null) ?? [])
+      .filter((t) => !t.clients?.is_demo)
+      .slice(0, 6)
+      .map(({ id, author_name, dog_name, content }) => ({ id, author_name, dog_name, content }));
   } catch {
     return [];
   }

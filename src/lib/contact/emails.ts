@@ -61,7 +61,7 @@ export function requestEmail(r: ContactRequest) {
           row("Race", esc(r.dogBreed)) +
           row("Âge", esc(r.dogAge)) +
           row("Sexe", r.dogSex === "male" ? "Mâle" : "Femelle") +
-          row("Stérilisé(e) / castré", r.dogNeutered ? "Oui" : "Non"),
+          row("Stérilisée / castré", r.dogNeutered ? "Oui" : "Non"),
       ),
       sub("La demande"),
       `<div style="margin:0 0 12px;">${list(r.servicesInterest.map((s) => esc(service(s))))}</div>`,
@@ -80,7 +80,7 @@ export function requestEmail(r: ContactRequest) {
       `Race : ${r.dogBreed}`,
       `Âge : ${r.dogAge}`,
       `Sexe : ${r.dogSex === "male" ? "Mâle" : "Femelle"}`,
-      `Stérilisé(e) / castré : ${r.dogNeutered ? "Oui" : "Non"}`,
+      `Stérilisée / castré : ${r.dogNeutered ? "Oui" : "Non"}`,
     ].join("\n"),
     ["LA DEMANDE", ...r.servicesInterest.map((s) => `- ${service(s)}`), "", r.description].join("\n"),
     ["DISPONIBILITÉS", ...r.availability.map((a) => `- ${formatSlot(a)}`)].join("\n"),
