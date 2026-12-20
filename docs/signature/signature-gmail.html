@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Signature Gmail Nova Lien</title>
+<style>
+  body { margin:0; background:#f1ecdc; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:#1c2018; }
+  main { max-width:640px; margin:48px auto; padding:0 20px; }
+  h1 { font-size:22px; margin:0 0 8px; }
+  p { color:#4a4f3f; line-height:1.6; margin:0 0 16px; }
+  .card { background:#ffffff; border:1px solid #e8e4d4; border-radius:18px; padding:28px; margin:24px 0; }
+  button { background:#8f9e63; color:#fbfaf4; border:0; border-radius:999px; font-size:16px; font-weight:700; padding:14px 28px; cursor:pointer; }
+  button:focus-visible { outline:3px solid #6b7a44; outline-offset:3px; }
+  #etat { margin-top:12px; font-size:14px; color:#6b7a44; min-height:20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Signature e-mail Nova Lien</h1>
+  <p>Cliquez sur « Copier la signature », puis collez-la dans Gmail (Paramètres, Voir tous les paramètres, Général, Signature). Le guide pas à pas est dans INSTALLATION.md.</p>
+  <div class="card"><div id="signature"><div style="border-top:1px solid #8f9e63;margin:0 0 14px;line-height:0;font-size:0;width:320px;max-width:100%;">&nbsp;</div><table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+<tr>
+<td valign="middle" style="padding:0 14px 0 0;width:64px;"><a href="https://novalien.fr" style="text-decoration:none;"><img src="https://novalien.fr/email/logo-nova-lien.png" width="64" height="64" alt="Nova Lien" style="display:block;width:64px;height:64px;border:0;border-radius:50%;"></a></td>
+<td valign="middle" style="padding:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">
+<div class="nl-ink" style="font-size:15px;line-height:1.35;font-weight:700;color:#1c2018;">Amandine Pinto</div>
+<div class="nl-text" style="font-size:13px;line-height:1.5;color:#4a4f3f;">Éducatrice canine comportementaliste</div>
+<div class="nl-text" style="font-size:13px;line-height:1.5;color:#4a4f3f;">Nova Lien · Dijon et alentours</div>
+<div class="nl-accent" style="font-size:13px;line-height:1.5;color:#6b7a44;font-style:italic;">Comprendre votre chien, renforcer votre lien</div>
+<div style="font-size:13px;line-height:1.5;"><a href="https://novalien.fr" class="nl-accent" style="color:#6b7a44;text-decoration:none;font-weight:700;">novalien.fr</a></div>
+</td>
+</tr>
+</table></div></div>
+  <button type="button" id="copier">Copier la signature</button>
+  <div id="etat" role="status" aria-live="polite"></div>
+</main>
+<script>
+  document.getElementById("copier").addEventListener("click", async function () {
+    var el = document.getElementById("signature");
+    var etat = document.getElementById("etat");
+    var ok = false;
+    // 1. Sélection de la signature affichée : Gmail garde la mise en forme, le logo et le lien.
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      ok = document.execCommand("copy");
+      sel.removeAllRanges();
+    } catch (e) { ok = false; }
+    // 2. Repli : presse-papiers moderne, en HTML et en texte.
+    if (!ok && navigator.clipboard && window.ClipboardItem) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/html": new Blob([el.innerHTML], { type: "text/html" }),
+          "text/plain": new Blob([el.innerText], { type: "text/plain" })
+        })]);
+        ok = true;
+      } catch (e) { ok = false; }
+    }
+    etat.textContent = ok ? "Signature copiée. Collez-la dans Gmail." : "La copie automatique n'a pas fonctionné : sélectionnez la signature à la souris, puis Cmd + C (ou Ctrl + C).";
+  });
+</script>
+</body>
+</html>

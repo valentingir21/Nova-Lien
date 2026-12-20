@@ -22,7 +22,10 @@ const schema = z.object({
   dogNeutered: z.boolean(),
   servicesInterest: z.array(z.string().max(40)).min(1).transform((v) => v.slice(0, 10)),
   description: text(30, 5000),
-  availability: z.array(z.object({ date: text(1, 80), timeOfDay: z.string().max(20) })).min(5).transform((v) => v.slice(0, 20)),
+  availability: z
+    .array(z.object({ date: text(1, 80), timeOfDay: z.string().max(20), timeRange: z.string().trim().max(40).optional() }))
+    .min(5)
+    .transform((v) => v.slice(0, 20).map((x) => ({ date: x.date, timeOfDay: x.timeOfDay, ...(x.timeRange ? { timeRange: x.timeRange } : {}) }))),
   rgpdConsent: z.literal(true),
 });
 

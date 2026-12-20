@@ -8,11 +8,11 @@ import { AutosaveScope, FieldGrid, SelectField, TextField } from "@/components/p
 import { convertContactRequest } from "@/app/admin/actions";
 import { CONTACT_STATUS } from "@/lib/admin/contact";
 import a from "@/components/private/admin/admin.module.css";
+import { formatSlot, type Slot } from "@/lib/contact/format";
 
 export const metadata = { title: "Demande de contact" };
 
 const SERVICES: Record<string, string> = { chiot: "Éducation chiot", "pre-adoption": "Pré-adoption", reeducation: "Rééducation comportementale", "renforcement-lien": "Renforcement du lien", autre: "Autre" };
-const MOMENT: Record<string, string> = { morning: "matin", afternoon: "après-midi", evening: "soir" };
 
 export default async function DemandePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string }> }) {
   await requireAdmin();
@@ -24,7 +24,7 @@ export default async function DemandePage({ params, searchParams }: { params: Pr
   if (c.status === "new") await supabase.from("contact_requests").update({ status: "in_progress" }).eq("id", id);
   const st = CONTACT_STATUS[(c.status === "new" ? "in_progress" : c.status) as keyof typeof CONTACT_STATUS];
   const tel = c.phone?.replace(/[^\d+]/g, "");
-  const avail = (c.availability as { date: string; timeOfDay: string }[]) ?? [];
+  const avail = (c.availability as Slot[]) ?? [];
   return (
     <>
       <ButtonLink href="/admin/demandes" variant="ghost" size="sm">
@@ -89,7 +89,7 @@ export default async function DemandePage({ params, searchParams }: { params: Pr
           <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
             {avail.map((x, i) => (
               <li key={i}>
-                {x.date} ({MOMENT[x.timeOfDay] ?? x.timeOfDay})
+                {formatSlot(x)}
               </li>
             ))}
           </ul>

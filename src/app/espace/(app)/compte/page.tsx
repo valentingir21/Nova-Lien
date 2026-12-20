@@ -38,7 +38,7 @@ export default async function ComptePage() {
     <>
       <PageHeader eyebrow="Réglages" title="Mon compte" lead={readOnly ? undefined : `Connecté(e) avec ${viewer.email}`} />
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
-        <h2 className={s.groupTitle}>Notifications</h2>
+        <h2 className={s.groupTitle} id="notifications">Notifications</h2>
         <Block icon={BellRing} title="Par e-mail">
           <AutosaveScope readOnly={readOnly} showStamp={false}>
             <YesNoField
