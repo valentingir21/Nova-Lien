@@ -78,8 +78,8 @@ export default function MentionsLegalesPage() {
           <p style={pStyle}>Téléphone&nbsp;: {LEGAL.phone}</p>
           <p style={pStyle}>E-mail&nbsp;: <a href={`mailto:${CONTACT_EMAIL}`} style={linkStyle}>{CONTACT_EMAIL}</a></p>
           <p style={pStyle}>SIRET&nbsp;: {LEGAL.siret}</p>
-          <p style={pStyle}>Immatriculée au Registre national des entreprises (SIREN {LEGAL.siren}){LEGAL.rcs ? `, ${LEGAL.rcs}` : ""}</p>
-          <p style={pStyle}>{LEGAL.vat}</p>
+          {LEGAL.registration && <p style={pStyle}>{LEGAL.registration}</p>}
+          {LEGAL.vat && <p style={pStyle}>{LEGAL.vat}</p>}
           <p style={pStyle}>Directrice de la publication&nbsp;: {LEGAL.publicationDirector}</p>
         </div>
 

@@ -10,7 +10,7 @@ const schema = z.object({
   fullName: z.string().min(2, "Nom requis"),
   phone: z.string().regex(/^(?:\+33|0)[1-9](?:\d{8})$/, "Numéro de téléphone invalide"),
   email: z.string().email("Email invalide"),
-  address: z.string().min(5, "Adresse requise"),
+  address: z.string().trim().min(2, "Commune requise"),
   dogName: z.string().min(1, "Nom du chien requis"),
   dogBreed: z.string().min(1, "Race requise"),
   dogAge: z.string().min(1, "Âge requis"),
@@ -88,6 +88,23 @@ export default function ContactForm() {
     startedAt.current = Date.now();
   }, []);
 
+  // Après l'envoi : la page remonte sur le message (succès ou erreur), entièrement visible sous
+  // l'en-tête fixe, et le focus y est placé pour les lecteurs d'écran.
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status !== "success" && status !== "error") return;
+    const el = resultRef.current;
+    if (!el) return;
+    const header = document.querySelector<HTMLElement>(".sitenav")?.getBoundingClientRect().height ?? 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const room = window.innerHeight - header;
+    const box = el.getBoundingClientRect();
+    // Centré dans l'espace visible s'il y tient, sinon calé juste sous l'en-tête.
+    const offset = box.height + 32 < room ? header + (room - box.height) / 2 : header + 16;
+    window.scrollTo({ top: Math.max(0, box.top + window.scrollY - offset), behavior: reduce ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+  }, [status]);
+
   const {
     register,
     handleSubmit,
@@ -143,9 +160,13 @@ export default function ContactForm() {
       <section className="cf-section" style={{ padding: "80px 56px", background: "#fbfaf4" }}>
         <style>{`@media (max-width: 768px) { .cf-section { padding-left: 20px !important; padding-right: 20px !important; } }`}</style>
         <div
+          ref={resultRef}
+          tabIndex={-1}
+          role="status"
           style={{
             maxWidth: 640,
             margin: "0 auto",
+            outline: "none",
             background: "#8f9e63",
             borderRadius: 28,
             padding: "56px 48px",
@@ -175,7 +196,7 @@ export default function ContactForm() {
               margin: 0,
             }}
           >
-            Merci pour votre message. Je vous répondrais dans les meilleurs délais,
+            Merci pour votre message. Je vous répondrai dans les meilleurs délais,
             généralement sous 48h.
           </p>
         </div>
@@ -278,8 +299,8 @@ export default function ContactForm() {
                   {errors.email && <p style={errorStyle}>{errors.email.message}</p>}
                 </div>
                 <div>
-                  <label htmlFor="cf-address" style={labelStyle}>Adresse *</label>
-                  <input id="cf-address" aria-invalid={errors.address ? true : undefined} {...register("address")} placeholder="12 rue des Lilas, 21000 Dijon" style={inputStyle} />
+                  <label htmlFor="cf-address" style={labelStyle}>Commune *</label>
+                  <input id="cf-address" aria-invalid={errors.address ? true : undefined} {...register("address")} placeholder="Dijon" autoComplete="address-level2" style={inputStyle} />
                   {errors.address && <p style={errorStyle}>{errors.address.message}</p>}
                 </div>
               </div>
@@ -477,7 +498,11 @@ export default function ContactForm() {
 
               {status === "error" && (
                 <div
+                  ref={resultRef}
+                  tabIndex={-1}
+                  role="alert"
                   style={{
+                    outline: "none",
                     marginTop: 16,
                     padding: "14px 18px",
                     borderRadius: 12,

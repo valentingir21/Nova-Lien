@@ -145,12 +145,12 @@ Les LCP d'À propos et de Services augmentent un peu parce qu'une vraie photo oc
 ## 5. À valider par Amandine
 
 Textes visibles non modifiés, à trancher :
-1. **Annulation : 24 h ou 48 h ?** La page Services dit 24 h, le texte enregistré en base (Réglages) dit 48 h.
+1. ~~Annulation : 24 h ou 48 h ?~~ **Tranché : 48 heures**, aligné partout (Services, espace client, Réglages, brouillon de CGV).
 2. Services, prestation 03 : le petit libellé « Réeducation » n'a pas d'accent sur le deuxième « e ».
 3. Éducation chiot : « …sociabilisation, rappel, … » (« socialisation » ? virgule avant les points de suspension).
 4. FAQ : la phrase en anglais « Do you see the difference? 😉 ».
 5. « De la main à la patte 21 » (carte du terrain) et « De la Main à la Patte 21 » (texte de collaboration) : choisir une écriture.
-6. Formulaire de contact : il demande l'**adresse complète** dès le premier contact. La commune suffit pour vérifier la zone des 30 km ; l'adresse peut être demandée au moment du bilan (moins de données collectées, conforme au principe de minimisation du RGPD).
+6. ~~Formulaire de contact : adresse complète~~ **Fait : le champ demande désormais la « Commune ».** Avant : La commune suffit pour vérifier la zone des 30 km ; l'adresse peut être demandée au moment du bilan (moins de données collectées, conforme au principe de minimisation du RGPD).
 7. « Paiement : les forfaits sont réglés en une fois » et « Reçu fourni sur demande » : voir partie 6 (rétractation, note obligatoire dès 25 €).
 8. « Vous vous reconnaissez dans tout ça ? » tient sur une ligne mais descend à 10 px sur un téléphone de 320 px.
 9. Couleurs (proposition, **non appliquée**) : le texte crème sur le vert de la marque (#8f9e63) n'a qu'un contraste de **2,8:1** (minimum recommandé 4,5:1), et le gris des sous-titres (#7a7f6b) 4,0:1. Proposition : un vert un peu plus soutenu **#64733f** pour les fonds sous texte clair (boutons, encadrés : 4,9:1), et #6b7a44 au lieu de #7a7f6b pour les petits textes gris.
@@ -171,7 +171,7 @@ Textes visibles non modifiés, à trancher :
 
 Je ne suis pas juriste : les points ci-dessous viennent des sources officielles citées et doivent être confirmés par un professionnel.
 
-**Mentions légales (fait)** : « Amandine Pinto EI », entrepreneur individuel (micro-entreprise), nom commercial Nova Lien, SIRET 100 558 188 00023, immatriculation au RNE, « TVA non applicable, article 293 B du CGI », directrice de la publication Amandine Pinto, hébergeur Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, États-Unis, +1 559 288 7060), droit applicable corrigé (un consommateur peut saisir le tribunal de son domicile). Tout est dans `src/lib/legal.ts` : l'adresse complète, le RCS éventuel, le **médiateur** (bloc masqué tant qu'il est vide) et les crédits photos s'y remplissent sans toucher aux pages.
+**Mentions légales (fait)** : « Amandine Pinto EI », entrepreneur individuel (micro-entreprise), nom commercial Nova Lien, SIRET 100 558 188 00023, directrice de la publication Amandine Pinto, hébergeur Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, États-Unis, +1 559 288 7060), droit applicable corrigé (un consommateur peut saisir le tribunal de son domicile). Adresse publiée : « Dijon (21000) » seulement (choix validé). L'immatriculation (RNE/RCS) et la mention de TVA sont retirées tant qu'elles ne sont pas confirmées. Tout est dans `src/lib/legal.ts` : l'immatriculation et la TVA (`registration`, `vat`), le **médiateur** (bloc masqué tant qu'il est vide) et les crédits photos s'y remplissent sans toucher aux pages.
 
 À faire confirmer : le téléphone de Vercel vient de sa politique DMCA (seule page légale officielle qui en donne un) ; l'adresse « Dijon (21000) » ne suffit pas (la loi demande le domicile ou une adresse de domiciliation) ; « RCS Dijon » seulement si l'extrait RNE indique une activité commerciale ; la déclaration à la DDPP (article L214-6-1 du Code rural) doit être faite.
 
@@ -234,3 +234,21 @@ Sources : entreprendre.service-public.gouv.fr/vosdroits/F37351 (mentions obligat
 **Peut attendre**
 - CGV (brouillon prêt, à faire relire), couleur de contraste, photos en plus grande taille, crédits photos, contenus SEO, Search Console et fiche Google, signature Gmail, vidéos YouTube ou Vimeo chargées au clic dans l'espace client.
 - Test anti-débordement de l'espace client et de l'admin : il demande des comptes de démo ; à relancer sur un projet Supabase de test (`npm run test:e2e:isolated`), jamais sur la base de production.
+
+
+## 10. Dernières retouches et mise en production (20/12/2026)
+
+1. **Formulaire** : après l'envoi, la page remonte sur le bloc « Message envoyé ! », entièrement visible sous l'en-tête, et le focus y est placé (rôle `status`). En cas d'erreur, même chose sur le message d'erreur (rôle `alert`), les champs restent remplis. « Je vous répondrai ». Testé sur 390 et 1440 px, Chrome et Safari (`tests/public/menu-form.spec.ts`, réponse simulée).
+2. **E-mail de confirmation** : mêmes éléments que celui d'Amandine (titres de rubrique foncés, carte beige, puces vertes), textes inchangés. Le bouton garde son vert dans les applis Gmail en mode sombre (fond doublé d'un dégradé uni, que Gmail n'inverse pas). Captures clair, Apple Mail sombre et simulation Gmail sombre : `captures/emails/confirmation-visiteur-clair-sombre.jpg` et `demande-amandine-clair-sombre.jpg`. Limite : pas de vraie boîte Gmail ni Apple Mail ouverte ici, le mode sombre Gmail est simulé (luminosité inversée, teinte conservée).
+3. **Menu mobile** : un seul en-tête, le menu s'ouvre dessous. Le bouton du menu devient la croix, au même endroit. Logo, nom et baseline ne bougent pas d'un pixel (vérifié par test de 320 à 1024 px). Baseline « Comprendre votre chien, renforcer votre lien » sur une ligne dès 320 px (9,8 px à 320, 12 px au plus), sans toucher le bouton. Capture : `captures/en-tete-mobile-ferme-ouvert.jpg`.
+4. **Photo « Séance individuelle »** : refaite depuis l'original (balance des blancs moins jaune, +10 % de lumière, saturation −14 %, léger contraste). Comparaison : `captures/seance-et-bilan-cote-a-cote.jpg`.
+5. **FAQ sur téléphone** : marges latérales de 14 px, bulles à 16 px de marge intérieure, « + » en haut à droite sur la ligne de la question, réponse sur toute la largeur. Seligman et métaphore resserrés, cartes en une colonne sous 520 px. « Do you see the difference? 😉 » conservé.
+6. **Carte** : un seul composant (`src/components/ZoneMap.tsx`, données dans `src/lib/zone.ts`) pour l'accueil, le contact et la nouvelle page. Saint-Julien ajouté au nord-est de Dijon (à l'est d'Ahuy, au nord de Saint-Apollinaire, au sud-ouest de Mirebeau), et dans la liste des communes. Aucun chevauchement : `captures/carte-zone-intervention.png`.
+7. **Annulation** : 48 h partout. Le réglage en base disait déjà 48 heures, aucune donnée modifiée.
+8. **Commune** au lieu d'Adresse : formulaire (obligatoire), e-mail d'Amandine, fiche de la demande dans l'admin, politique de confidentialité. Même colonne `address` en base, aucune migration. Les PDF n'affichent pas ce champ.
+9. **Mentions légales** : « Dijon (21000) », SIRET conservé, TVA et immatriculation retirées, médiateur toujours masqué.
+10. **« Après le commerce, l'évidence. »** : titre à gauche, les trois paragraphes à droite (une colonne sous 1024 px).
+
+**Référencement local** : page `/zone-intervention` (« Éducatrice canine à Dijon et dans un rayon de 30 km ») avec la carte, 26 communes en texte classées en 5 secteurs, les lieux de séance, les frais au-delà de 30 km, les prestations avec liens et le bouton de contact. Textes repris du site. Liens dans le pied de page et sous les deux cartes, pas dans le menu. Titre, description, URL canonique, image de partage, fil d'Ariane, sitemap. `areaServed` contient toutes les communes affichées, dont Saint-Julien. Pas de page par commune.
+
+**Vérifications** : tsc, lint (0 erreur), 76 tests unitaires, build, 274 tests des pages publiques (320 à 1920 px et paysage, Chrome et Safari : débordement, images, h1, menu, FAQ ouverte, formulaire). Le test d'isolation RLS échoue faute de comptes de démonstration (supprimés lors de la purge) : il n'est pas lié à ces retouches et l'isolation avait été vérifiée avant la purge.

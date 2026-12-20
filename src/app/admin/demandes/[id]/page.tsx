@@ -76,7 +76,7 @@ export default async function DemandePage({ params, searchParams }: { params: Pr
           <p className={a.vueTitle}>Coordonnées</p>
           <p>{c.email}</p>
           <p>{c.phone}</p>
-          <p>{c.address}</p>
+          <p>Commune : {c.address}</p>
         </Card>
         <Card tone="cream">
           <p className={a.vueTitle}>Le chien</p>

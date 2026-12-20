@@ -1,5 +1,5 @@
 import { SITE_URL } from "@/lib/site";
-import { EMAIL_COLORS as C, EMAIL_FONT, box, emailLayout, emailText, esc, label, para } from "@/lib/email/layout";
+import { EMAIL_COLORS as C, EMAIL_FONT, box, emailLayout, emailText, esc, para } from "@/lib/email/layout";
 import { formatSlot, type Slot } from "@/lib/contact/format";
 
 /** Demande telle que validée par la route /api/contact (texte brut, non échappé). */
@@ -53,7 +53,7 @@ export function requestEmail(r: ContactRequest) {
         row("Nom", `<strong>${esc(r.fullName)}</strong>`) +
           row("Téléphone", `<a href="tel:${esc(tel)}" class="nl-accent" style="color:${C.sageDark};font-weight:700;">${esc(r.phone)}</a>`) +
           row("E-mail", `<a href="mailto:${esc(r.email)}" class="nl-accent" style="color:${C.sageDark};font-weight:700;">${esc(r.email)}</a>`) +
-          row("Adresse", esc(r.address)),
+          row("Commune", esc(r.address)),
       ),
       sub("Le chien"),
       table(
@@ -73,7 +73,7 @@ export function requestEmail(r: ContactRequest) {
 
   const text = emailText([
     "Nouvelle demande de contact (répondez à cet e-mail pour écrire au visiteur)",
-    ["COORDONNÉES", `Nom : ${r.fullName}`, `Téléphone : ${r.phone}`, `E-mail : ${r.email}`, `Adresse : ${r.address}`].join("\n"),
+    ["COORDONNÉES", `Nom : ${r.fullName}`, `Téléphone : ${r.phone}`, `E-mail : ${r.email}`, `Commune : ${r.address}`].join("\n"),
     [
       "LE CHIEN",
       `Nom : ${r.dogName}`,
@@ -94,21 +94,17 @@ export function requestEmail(r: ContactRequest) {
 export const CONFIRMATION_SUBJECT = "Votre demande a bien été reçue";
 
 export function confirmationEmail(r: ContactRequest) {
-  const recap =
-    label("Votre demande") +
-    `<div class="nl-ink" style="margin:0 0 16px;font-family:${EMAIL_FONT};font-size:15px;line-height:1.6;color:${C.ink};">Pour <strong>${esc(r.dogName)}</strong> · ${r.servicesInterest
-      .map((s) => esc(service(s)))
-      .join(", ")}</div>` +
-    label("Vos disponibilités") +
-    list(r.availability.map((a) => esc(formatSlot(a))));
-
+  // Mêmes éléments que l'e-mail reçu par Amandine (titres de rubrique, carte beige, puces vertes).
   const html = emailLayout({
     preheader: "Je vous recontacterai dans les meilleurs délais, généralement sous 48 heures.",
     title: CONFIRMATION_SUBJECT,
     body: [
       para(`<strong class="nl-ink" style="color:${C.ink};">Merci, ${esc(r.fullName)}&nbsp;!</strong>`),
       para("Je vous recontacterai dans les meilleurs délais, généralement sous 48&nbsp;heures, pour convenir d'un premier échange."),
-      box(recap),
+      sub("Votre demande"),
+      box(`Pour <strong>${esc(r.dogName)}</strong> · ${r.servicesInterest.map((s) => esc(service(s))).join(", ")}`),
+      sub("Vos disponibilités"),
+      `<div style="margin:0 0 22px;">${list(r.availability.map((a) => esc(formatSlot(a))))}</div>`,
       para("En attendant, n'hésitez pas à consulter mes questions fréquentes."),
     ].join("\n"),
     cta: { label: "Questions fréquentes", url: `${SITE_URL}/faq` },

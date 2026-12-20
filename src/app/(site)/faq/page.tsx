@@ -71,7 +71,7 @@ function SeligmanAnswer() {
         dont les acquis sont bien plus durables. La punition peut stopper un comportement en surface.
         Elle n&apos;en traite jamais la cause.
       </p>
-      <div style={{ background: "#f1ecdc", borderRadius: 18, padding: "20px 24px", borderLeft: "3px solid #8f9e63" }}>
+      <div className="faq-box" style={{ background: "#f1ecdc", borderRadius: 18, padding: "20px 24px", borderLeft: "3px solid #8f9e63" }}>
         <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 11, color: "#4a4f3f", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 10 }}>
           L&apos;objection fréquente
         </div>
@@ -90,6 +90,7 @@ function SeligmanAnswer() {
 
       {/* Seligman block */}
       <div
+        className="faq-box-sel"
         style={{
           background: "#8f9e63",
           color: "#fbfaf4",
@@ -115,7 +116,7 @@ function SeligmanAnswer() {
             sa situation.
           </p>
 
-          <div style={{ marginTop: 24, padding: "20px 22px", background: "#f1ecdc", borderRadius: 16 }}>
+          <div className="faq-box" style={{ marginTop: 24, padding: "20px 22px", background: "#f1ecdc", borderRadius: 16 }}>
             <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#6b7a44", marginBottom: 14 }}>
               Étape 1 : Trois groupes de chiens observés
             </div>
@@ -138,14 +139,14 @@ function SeligmanAnswer() {
             </div>
           </div>
 
-          <div style={{ marginTop: 16, padding: "20px 22px", background: "#ffffff", borderRadius: 16, border: "1px solid #e8e4d4" }}>
+          <div className="faq-box" style={{ marginTop: 16, padding: "20px 22px", background: "#ffffff", borderRadius: 16, border: "1px solid #e8e4d4" }}>
             <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#6b7a44", marginBottom: 14 }}>
               Étape 2 : Résultat
             </div>
             <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 14, lineHeight: 1.65, color: "#4a4f3f", marginBottom: 14 }}>
               Les deux groupes sont placés dans une cage divisée en deux compartiments par un muret : d&apos;un côté le sol est électrifié, de l&apos;autre non. Il suffit de franchir le muret pour échapper aux décharges.
             </p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div className="faq-duo" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div style={{ padding: "14px 16px", background: "#f1ecdc", borderRadius: 12 }}>
                 <div style={{ fontFamily: "var(--font-quicksand), system-ui, sans-serif", fontWeight: 600, fontSize: 15, marginBottom: 4, color: "#1c2018" }}>Groupe 2</div>
                 <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 13, lineHeight: 1.55, color: "#4a4f3f" }}>
@@ -161,7 +162,7 @@ function SeligmanAnswer() {
             </div>
           </div>
 
-          <div style={{ marginTop: 24, padding: "20px 24px", background: "#fbfaf4", borderRadius: 16 }}>
+          <div className="faq-box" style={{ marginTop: 24, padding: "20px 24px", background: "#fbfaf4", borderRadius: 16 }}>
             <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#6b7a44", marginBottom: 8 }}>
               Le terme scientifique
             </div>
@@ -178,7 +179,7 @@ function SeligmanAnswer() {
         </div>
       </div>
 
-      <div style={{ background: "#f1ecdc", borderRadius: 18, padding: "24px 28px", borderLeft: "3px solid #6b7a44" }}>
+      <div className="faq-box" style={{ background: "#f1ecdc", borderRadius: 18, padding: "24px 28px", borderLeft: "3px solid #6b7a44" }}>
         <p style={{ fontFamily: "var(--font-lora), Georgia, serif", fontStyle: "italic", fontSize: 19, lineHeight: 1.5, color: "#1c2018", margin: 0, fontWeight: 500 }}>
           Pensez-vous toujours que « dominer » son chien est la meilleure solution ?
           <span style={{ fontStyle: "normal", fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 15, color: "#4a4f3f", fontWeight: 400, lineHeight: 1.65, marginTop: 12, display: "block" }}>
@@ -199,7 +200,7 @@ function LanguageAnswer() {
         Une séance avec moi pose les bases et vous donne les outils, mais c&apos;est la{" "}
         <em>pratique régulière au quotidien</em> qui fait vraiment la différence.
       </p>
-      <div style={{ background: "#f1ecdc", borderRadius: 18, padding: "24px 28px" }}>
+      <div className="faq-box" style={{ background: "#f1ecdc", borderRadius: 18, padding: "24px 28px" }}>
         <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 11, color: "#6b7a44", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 14 }}>
           Une métaphore
         </div>
@@ -207,7 +208,7 @@ function LanguageAnswer() {
           Vous vous rappelez des cours d&apos;anglais à l&apos;école ? Quelle stratégie est la plus
           efficace ?
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div className="faq-duo" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           <div style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 14, padding: "16px 18px" }}>
             <div style={{ fontFamily: "var(--font-quicksand), system-ui, sans-serif", fontWeight: 700, fontSize: 14, color: "#c9b78f", marginBottom: 6 }}>Option 1</div>
             <div style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 14.5, lineHeight: 1.55, color: "#4a4f3f" }}>
@@ -234,6 +235,7 @@ function FAQItem({ q, a, rich, language }: { q: string; a: string; rich?: boolea
   return (
     <details className="faq-item" style={{ background: "#ffffff", border: "1px solid #e8e4d4", borderRadius: 20, padding: "22px 28px" }}>
       <summary
+        className="faq-summary"
         style={{
           cursor: "pointer",
           display: "flex",
@@ -242,7 +244,7 @@ function FAQItem({ q, a, rich, language }: { q: string; a: string; rich?: boolea
           gap: 16,
         }}
       >
-        <h3 style={{ fontFamily: "var(--font-quicksand), system-ui, sans-serif", fontWeight: 600, fontSize: 20, color: "#1c2018", margin: 0, lineHeight: 1.3 }}>{q}</h3>
+        <h3 className="faq-q" style={{ fontFamily: "var(--font-quicksand), system-ui, sans-serif", fontWeight: 600, fontSize: 20, color: "#1c2018", margin: 0, lineHeight: 1.3 }}>{q}</h3>
         <span
           aria-hidden="true"
           className="faq-plus"
@@ -264,7 +266,7 @@ function FAQItem({ q, a, rich, language }: { q: string; a: string; rich?: boolea
           +
         </span>
       </summary>
-      <div style={{ marginTop: 18 }}>
+      <div className="faq-answer" style={{ marginTop: 18 }}>
         {rich ? (
           <SeligmanAnswer />
         ) : language ? (
@@ -295,7 +297,21 @@ export default function FAQPage() {
     <>
       <JsonLd data={FAQ_LD} />
       <JsonLd data={breadcrumb([{ name: "FAQ", path: "/faq" }])} />
-      <style>{`.faq-item[open] .faq-plus { transform: rotate(45deg); } .faq-item summary:focus-visible { outline: 3px solid #6b7a44; outline-offset: 6px; border-radius: 8px; }`}</style>
+      <style>{`.faq-item[open] .faq-plus { transform: rotate(45deg); } .faq-item summary:focus-visible { outline: 3px solid #6b7a44; outline-offset: 6px; border-radius: 8px; }
+        .faq-item summary { list-style: none; } .faq-item summary::-webkit-details-marker { display: none; }
+        @media (max-width: 768px) {
+          .faq-list { padding: 24px 14px 56px !important; }
+          .faq-item { padding: 16px 14px 18px 16px !important; border-radius: 16px !important; }
+          .faq-summary { align-items: flex-start !important; gap: 12px !important; }
+          .faq-q { font-size: 18px !important; }
+          .faq-plus { margin-top: -2px; }
+          .faq-answer { margin-top: 12px !important; }
+          .faq-answer > p, .faq-answer > div > p { font-size: 15.5px !important; line-height: 1.65 !important; }
+          .faq-box-sel { padding: 22px 16px !important; border-radius: 18px !important; margin-left: -4px; margin-right: -4px; }
+          .faq-box-sel h4 { font-size: 26px !important; }
+          .faq-box { padding: 16px 14px !important; }
+        }
+        @media (max-width: 520px) { .faq-duo { grid-template-columns: minmax(0, 1fr) !important; } }`}</style>
       {/* HERO */}
       <section className="faq-hero" style={{ padding: "70px 56px 80px", background: "#fbfaf4" }}>
         <style>{`
@@ -349,7 +365,7 @@ export default function FAQPage() {
       </section>
 
       {/* FAQ LIST */}
-      <section style={{ padding: "40px 56px 80px", background: "#fbfaf4" }}>
+      <section className="faq-list" style={{ padding: "40px 56px 80px", background: "#fbfaf4" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           {sections.map((sec, si) => (
             <div key={si} style={{ marginBottom: si < sections.length - 1 ? 48 : 0 }}>

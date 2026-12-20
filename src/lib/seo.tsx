@@ -1,3 +1,4 @@
+import { ALL_TOWNS } from "@/lib/zone";
 import type { Metadata } from "next";
 import { CONTACT_EMAIL, PHONE_DISPLAY, SITE_URL } from "@/lib/site";
 
@@ -48,7 +49,8 @@ export const BUSINESS = {
   founder: PERSON,
   address: { "@type": "PostalAddress", addressLocality: "Dijon", postalCode: "21000", addressRegion: "Côte-d'Or", addressCountry: "FR" },
   areaServed: [
-    { "@type": "City", name: "Dijon" },
+    // Toutes les communes affichées sur le site (carte et listes), dont Saint-Julien (21490).
+    ...ALL_TOWNS.map((name) => ({ "@type": "City", name, containedInPlace: { "@type": "AdministrativeArea", name: "Côte-d'Or" } })),
     { "@type": "GeoCircle", geoMidpoint: { "@type": "GeoCoordinates", latitude: 47.322, longitude: 5.0415 }, geoRadius: 30000 },
   ],
   sameAs: [INSTAGRAM_URL, FACEBOOK_URL],

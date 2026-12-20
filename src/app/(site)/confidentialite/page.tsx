@@ -96,7 +96,7 @@ export default function ConfidentialitePage() {
           <h2 style={h2Style}>Données collectées</h2>
           <p style={pStyle}>Formulaire de contact :</p>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20 }}>
-            <li style={liStyle}>Nom, prénom, téléphone, adresse e-mail, adresse postale (pour organiser la séance à domicile et vérifier la distance)</li>
+            <li style={liStyle}>Nom, prénom, téléphone, adresse e-mail, commune (pour organiser la séance à domicile et vérifier la distance)</li>
             <li style={liStyle}>Informations sur votre chien (nom, race, âge, sexe, stérilisation)</li>
             <li style={liStyle}>Description de votre situation, disponibilités</li>
           </ul>

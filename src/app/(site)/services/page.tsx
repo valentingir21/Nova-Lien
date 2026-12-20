@@ -716,7 +716,7 @@ export default async function ServicesPage() {
                 { t: "Paiement", d: "Les bilans sont à régler le jour du rendez-vous. Les forfaits sont réglés en une fois." },
                 { t: "Frais de déplacement", d: "Inclus dans le tarif pour Dijon et ses alentours (rayon de 30 km). Au-delà, un supplément peut s'appliquer, on en parle au moment du bilan." },
                 { t: "Moyens de paiement", d: "Espèces, virement bancaire, paiement par carte. Reçu fourni sur demande." },
-                { t: "Annulation", d: "Possible jusqu'à 24h avant la séance, sans frais. Au-delà, la séance est due." },
+                { t: "Annulation", d: "Possible jusqu'à 48h avant la séance, sans frais. Au-delà, la séance est due." },
               ].map((x, i) => (
                 <div
                   key={i}

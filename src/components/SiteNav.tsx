@@ -25,31 +25,42 @@ function RoundLogo({ size, className }: { size: number; className?: string }) {
 
 export default function SiteNav() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const openBtn = useRef<HTMLButtonElement>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
+  // Menu ouvert sur une page donnée : il se referme de lui-même quand la page change.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const menuOpen = openOn === pathname;
+  const toggleBtn = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  const close = useCallback(() => {
-    setMenuOpen(false);
-    openBtn.current?.focus();
+  const close = useCallback((refocus = true) => {
+    setOpenOn(null);
+    if (refocus) toggleBtn.current?.focus();
   }, []);
 
-  // Menu ouvert : page bloquée derrière, focus dans le menu, Échap pour fermer, Tab qui boucle.
+  // Menu ouvert : il s'ouvre sous l'en-tête, qui ne bouge pas. Page bloquée derrière,
+  // Échap pour fermer, Tab qui boucle entre le bouton du menu et les liens.
   useEffect(() => {
     if (!menuOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeBtn.current?.focus();
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    const prevPad = html.style.paddingRight;
+    // Barre de défilement classique (ordinateur) : sa largeur est compensée, rien ne bouge.
+    const bar = window.innerWidth - html.clientWidth;
+    html.style.overflow = "hidden";
+    if (bar > 0) html.style.paddingRight = `${bar}px`;
+    // Hauteur réelle de l'en-tête : le menu occupe exactement le reste de l'écran.
+    const setH = () => navRef.current?.style.setProperty("--nav-h", `${navRef.current.getBoundingClientRect().height}px`);
+    setH();
+    window.addEventListener("resize", setH);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         close();
         return;
       }
-      if (e.key !== "Tab" || !panel.current) return;
-      const items = panel.current.querySelectorAll<HTMLElement>("a[href], button");
+      if (e.key !== "Tab" || !panel.current || !toggleBtn.current) return;
+      const items = [toggleBtn.current, ...panel.current.querySelectorAll<HTMLElement>("a[href]")];
       const first = items[0];
       const last = items[items.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -60,17 +71,24 @@ export default function SiteNav() {
         first.focus();
       }
     };
+    // Fermeture automatique si l'écran repasse en mode ordinateur.
+    const mq = window.matchMedia("(min-width: 1081px)");
+    const onMq = () => mq.matches && close(false);
     document.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
     return () => {
-      document.body.style.overflow = prev;
+      html.style.overflow = prev;
+      html.style.paddingRight = prevPad;
+      window.removeEventListener("resize", setH);
       document.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
     };
   }, [menuOpen, close]);
 
   return (
     <>
-      <nav className="sitenav" aria-label="Navigation principale">
-        <Link href="/" className="sitenav-brand" aria-label="Nova Lien, accueil">
+      <nav ref={navRef} className={`sitenav${menuOpen ? " is-open" : ""}`} aria-label="Navigation principale">
+        <Link href="/" className="sitenav-brand" aria-label="Nova Lien, accueil" onClick={() => menuOpen && close(false)}>
           <RoundLogo size={52} className="sitenav-logo" />
           <span>
             <span className="sitenav-name">Nova Lien</span>
@@ -92,52 +110,45 @@ export default function SiteNav() {
             Premier contact
           </Link>
           <button
-            ref={openBtn}
+            ref={toggleBtn}
             type="button"
             className="sitenav-hamburger"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Ouvrir le menu"
+            onClick={() => (menuOpen ? close() : setOpenOn(pathname))}
+            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={menuOpen}
             aria-controls="menu-mobile"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
-        </div>
-      </nav>
-
-      {menuOpen && (
-        <div id="menu-mobile" ref={panel} role="dialog" aria-modal="true" aria-label="Menu" className="sitenav-menu">
-          <div className="sitenav-menu-head">
-            <Link href="/" onClick={close} className="sitenav-brand" aria-label="Nova Lien, accueil">
-              <RoundLogo size={40} />
-              <span className="sitenav-name">Nova Lien</span>
-            </Link>
-            <button ref={closeBtn} type="button" onClick={close} aria-label="Fermer le menu" className="sitenav-close">
+            {menuOpen ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
-            </button>
-          </div>
+            ) : (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            )}
+          </button>
+        </div>
 
+        {/* Le menu s'ouvre sous l'en-tête, dans le même bloc : logo, nom et bouton ne bougent pas. */}
+        <div id="menu-mobile" ref={panel} className="sitenav-menu" hidden={!menuOpen}>
           <div className="sitenav-menu-links">
             {PAGES.map((p) => (
-              <Link key={p.label} href={p.href} onClick={close} aria-current={isActive(p.href) ? "page" : undefined} className={isActive(p.href) ? "is-active" : undefined}>
+              <Link key={p.label} href={p.href} onClick={() => close(false)} aria-current={isActive(p.href) ? "page" : undefined} className={isActive(p.href) ? "is-active" : undefined}>
                 {p.label}
               </Link>
             ))}
           </div>
 
-          <Link href="/contact" onClick={close} className="sitenav-menu-cta">
+          <Link href="/contact" onClick={() => close(false)} className="sitenav-menu-cta">
             <span aria-hidden="true" className="sitenav-dot" />
             Premier contact
           </Link>
         </div>
-      )}
+      </nav>
     </>
   );
 }

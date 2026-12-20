@@ -5,7 +5,7 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/a-propos", "/services", "/faq", "/contact", "/merci", "/mentions-legales", "/confidentialite", "/connexion", "/page-inexistante"];
+const PAGES = ["/", "/a-propos", "/services", "/faq", "/contact", "/zone-intervention", "/merci", "/mentions-legales", "/confidentialite", "/connexion", "/page-inexistante"];
 const SIZES = [
   ...[320, 375, 390, 430].map((w) => ({ width: w, height: 844 })),
   ...[768, 820, 1024].map((w) => ({ width: w, height: 1100 })),

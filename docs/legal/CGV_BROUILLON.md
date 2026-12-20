@@ -100,13 +100,9 @@ Les déplacements sont inclus dans le prix pour Dijon et ses alentours, dans un 
 
 ## Article 9. Annulation et report
 
-> **Incohérence à trancher par Amandine (non tranchée ici) :**
-> - la page Services indique : « Possible jusqu'à **24 h** avant la séance, sans frais. Au-delà, la séance est due » ;
-> - le texte par défaut de l'espace client (réglage `cancellation_policy`) indique : « Merci de me prévenir au moins **48 heures** à l'avance en cas d'empêchement. Toute séance annulée moins de 48 heures avant le rendez-vous pourra être décomptée du forfait, sauf cas de force majeure ».
->
-> Une seule valeur doit figurer sur le site, dans les CGV et dans l'espace client.
+> **Délai validé : 48 heures.** Il est identique sur la page Services (« Possible jusqu'à 48h avant la séance, sans frais. Au-delà, la séance est due »), dans l'espace client et dans le réglage `cancellation_policy` (« Merci de me prévenir au moins 48 heures à l'avance en cas d'empêchement… »).
 
-**9.1 Annulation ou report par le client.** Le client peut annuler ou reporter une séance sans frais jusqu'à **[24 h / 48 h : À COMPLÉTER]** avant l'heure prévue, par téléphone, SMS, e-mail ou depuis son espace client. En deçà de ce délai, la séance est due (séance à l'unité) ou décomptée du forfait, **sauf cas de force majeure ou motif légitime** (maladie du chien attestée, accident, etc.) **[À VALIDER : liste des motifs et justificatifs]**.
+**9.1 Annulation ou report par le client.** Le client peut annuler ou reporter une séance sans frais jusqu'à **48 heures** avant l'heure prévue, par téléphone, SMS, e-mail ou depuis son espace client. En deçà de ce délai, la séance est due (séance à l'unité) ou décomptée du forfait, **sauf cas de force majeure ou motif légitime** (maladie du chien attestée, accident, etc.) **[À VALIDER : liste des motifs et justificatifs]**.
 
 **9.2 Retard du client.** **[À COMPLÉTER : par exemple, la séance se termine à l'heure prévue]**
 
@@ -206,7 +202,7 @@ Nova Lien peut modifier les présentes CGV. Les CGV applicables sont celles en v
 5. Durée des séances de forfait, inclusion du bilan, validité des forfaits, séances non utilisées, arrêt en cours de forfait (articles 3, 4, 5).
 6. Barème des frais au-delà de 30 km (article 6).
 7. Mode de conclusion du contrat et parcours de paiement au regard de l'interdiction de paiement pendant 7 jours (articles 7 et 8).
-8. Délai d'annulation : 24 h (site) ou 48 h (espace client) (article 9).
+8. Délai d'annulation : 48 heures, validé (article 9).
 9. Rédaction de la demande expresse et de la reconnaissance de perte du droit de rétractation pour le bilan (article 10).
 10. Partage de responsabilité pendant les séances, y compris sur le terrain d'Ahuy (articles 3.2 et 11).
 11. Médiateur de la consommation (article 14).

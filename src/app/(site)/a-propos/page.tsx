@@ -234,6 +234,9 @@ export default function AProposPage() {
           .ap-origines-card { grid-template-columns: minmax(0, 1fr) !important; gap: 28px !important; }
           .ap-origines-photo { order: 0 !important; }
           .ap-origines-frame { width: 100% !important; max-width: 340px !important; }
+          .ap-pivot-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 40px !important; }
+          .ap-pivot-grid > div:last-child { max-width: 640px; }
+          .ap-pivot-grid > div:first-child { max-width: 640px; }
         }
         @media (max-width: 768px) {
           .ap-section { padding-left: 20px !important; padding-right: 20px !important; padding-top: 56px !important; padding-bottom: 56px !important; }
@@ -605,6 +608,8 @@ export default function AProposPage() {
       {/* PIVOT */}
       <section className="ap-section" style={{ background: "#f1ecdc", padding: "104px 56px" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
+          <div className="ap-pivot-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 0.9fr) minmax(0, 1.1fr)", gap: 72, alignItems: "center" }}>
+          <div>
           <Eyebrow>Le passage à l&apos;acte</Eyebrow>
           <h2
             style={{
@@ -622,7 +627,8 @@ export default function AProposPage() {
             <br />
             <span style={{ color: "#6b7a44" }}>l&apos;évidence.</span>
           </h2>
-          <div style={{ marginTop: 56, maxWidth: 640 }}>
+          </div>
+          <div>
             <p style={{ fontFamily: "var(--font-manrope), system-ui, sans-serif", fontSize: 18, lineHeight: 1.75, margin: 0, color: "#4a4f3f" }}>
               Après quelques années dans le commerce, une évidence s&apos;est imposée : je
               passais à côté de l&apos;essentiel. Travailler sans sens, sans impact réel…{" "}
@@ -638,6 +644,7 @@ export default function AProposPage() {
               pour tout ça… C&apos;est ainsi qu&apos;est née{" "}
               <strong style={{ fontWeight: 700, color: "#6b7a44" }}>Nova Lien</strong>.
             </p>
+          </div>
           </div>
         </div>
       </section>

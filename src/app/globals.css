@@ -77,14 +77,19 @@ button {
 .sitenav-links a.is-active { color: var(--ink); background: var(--cream-soft); }
 .sitenav-cta { background: var(--sage); color: #fbfaf4; font-family: var(--font-manrope), system-ui, sans-serif; font-weight: 600; font-size: 14px; padding: 11px 20px; border-radius: 999px; display: flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap; }
 .sitenav-dot { width: 8px; height: 8px; border-radius: 99px; background: #9ac96a; box-shadow: 0 0 0 3px rgba(154,201,106,0.25); flex-shrink: 0; }
-.sitenav-hamburger, .sitenav-close {
-  display: none; align-items: center; justify-content: center; width: 44px; height: 44px;
+.sitenav-hamburger {
+  display: none; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0;
   background: #ffffff; border: 1px solid var(--border); border-radius: 12px; color: var(--ink); cursor: pointer;
 }
-.sitenav-close { display: flex; }
-.sitenav-menu { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: flex; flex-direction: column; padding: 10px 16px 28px; overflow-y: auto; overscroll-behavior: contain; }
-.sitenav-menu-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-.sitenav-menu-links { display: flex; flex-direction: column; padding-top: 6px; }
+.sitenav.is-open { background: var(--bg); }
+/* Menu mobile : sous l'en-tête (même bloc), jusqu'en bas de l'écran. */
+.sitenav-menu {
+  position: absolute; top: 100%; left: 0; right: 0; height: calc(100dvh - var(--nav-h, 61px));
+  background: var(--bg); display: flex; flex-direction: column; padding: 4px 24px 28px;
+  overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--border);
+}
+.sitenav-menu[hidden] { display: none; }
+.sitenav-menu-links { display: flex; flex-direction: column; }
 .sitenav-menu-links a {
   font-family: var(--font-quicksand), system-ui, sans-serif; font-weight: 600; font-size: 20px; color: var(--ink);
   text-decoration: none; min-height: 52px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border);
@@ -92,15 +97,26 @@ button {
 .sitenav-menu-links a.is-active { color: var(--sage-deep); }
 .sitenav-menu-links a.is-active::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: var(--sage-deep); }
 .sitenav-menu-cta { margin-top: 22px; background: var(--sage); color: #fbfaf4; font-family: var(--font-manrope), system-ui, sans-serif; font-weight: 600; font-size: 16px; min-height: 52px; border-radius: 999px; display: flex; justify-content: center; align-items: center; gap: 10px; text-decoration: none; }
-@media (max-width: 1240px) { .sitenav-tagline { display: none; } }
+@media (max-width: 1240px) and (min-width: 1081px) { .sitenav-tagline { display: none; } }
+@media (min-width: 1081px) { .sitenav-menu { display: none !important; } }
 @media (max-width: 1080px) {
   .sitenav { padding: 10px 24px; }
   .sitenav-links, .sitenav-cta { display: none; }
   .sitenav-hamburger { display: flex; }
 }
 @media (max-width: 768px) {
-  .sitenav { padding: 8px 16px; }
+  .sitenav { padding: 8px 16px; gap: 10px; }
+  .sitenav-brand { gap: 10px; }
   .sitenav-logo { width: 40px !important; height: 40px !important; }
+  .sitenav-menu { padding: 4px 16px 28px; }
+  /* Baseline sur une seule ligne dès 320 px, sans toucher au bouton du menu. */
+  .sitenav-tagline { font-size: clamp(9.5px, 3.05vw, 12px); letter-spacing: 0; margin-top: 3px; }
+}
+@media (max-width: 360px) {
+  .sitenav { padding: 8px 12px; gap: 8px; }
+  .sitenav-brand { gap: 8px; }
+  .sitenav-logo { width: 36px !important; height: 36px !important; }
+  .sitenav-menu { padding: 4px 12px 28px; }
 }
 
 /* Focus clavier visible partout */
@@ -155,9 +171,9 @@ h1, h2, h3 { text-wrap: balance; }
   .contact-card > * { min-width: 0; }
   .contact-card h2 { overflow-wrap: break-word; }
   .contact-card a, .contact-card a * { min-width: 0; overflow-wrap: break-word; }
-  .contact-card a:not(.contact-cta) { gap: 12px; }
-  .contact-card a:not(.contact-cta) > span:first-child { flex-shrink: 0; white-space: nowrap; }
-  .contact-card a:not(.contact-cta) > span:last-child { text-align: right; }
+  .contact-card a:not(.contact-cta):not(.zone-link) { gap: 12px; }
+  .contact-card a:not(.contact-cta):not(.zone-link) > span:first-child { flex-shrink: 0; white-space: nowrap; }
+  .contact-card a:not(.contact-cta):not(.zone-link) > span:last-child { text-align: right; }
   .email-full { display: none !important; }
   .email-split { display: inline !important; }
 
@@ -175,3 +191,8 @@ h1, h2, h3 { text-wrap: balance; }
   .footer-slogan { font-size: 28px !important; }
 }
 
+
+/* Lien vers /zone-intervention, sous les cartes */
+.zone-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-family: var(--font-manrope), system-ui, sans-serif; font-size: 14px; font-weight: 600; color: var(--sage-deep); text-decoration: underline; text-decoration-color: rgba(143,158,99,0.5); text-underline-offset: 3px; min-height: 44px; }
+.zone-link:hover { text-decoration-color: currentColor; }
+.contact-card .zone-link { margin-top: -8px; align-self: flex-start; }

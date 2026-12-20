@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ZoneMap from "@/components/ZoneMap";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 const coords = [
@@ -216,89 +217,12 @@ export default function ContactHome() {
 
             {/* Map */}
             <div className="contact-map-wrapper" style={{ flex: 1, minHeight: 0, position: "relative" }}>
-            <svg
-              viewBox="-42 -42 84 84"
-              style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", borderRadius: 16, display: "block", border: "1px solid #e8e4d4", background: "#f7f2e3" }}
-              aria-label="Zone d'intervention : Dijon et 30 km alentours"
-            >
-              {/* Background */}
-              <rect x="-42" y="-36" width="90" height="74" fill="#f7f2e3" />
-
-              {/* 30km zone */}
-              <circle cx="0" cy="0" r="30" fill="none" stroke="#8f9e63" strokeWidth="0.3" strokeDasharray="2 2" strokeOpacity="0.4" />
-              <text x="22" y="-22" fontSize="1.9" fill="#8f9e63" fontWeight="600" fontFamily="system-ui, sans-serif">rayon 30 km</text>
-
-              {/* Dijon */}
-              <circle cx="0" cy="0" r="3.5" fill="rgba(143,158,99,0.2)" />
-              <circle cx="0" cy="0" r="2" fill="#8f9e63" />
-              <text x="0" y="-4" textAnchor="middle" fontSize="3.2" fontWeight="700" fill="#1c2018" fontFamily="system-ui, sans-serif">Dijon</text>
-
-              {/* Nord */}
-              <circle cx="0" cy="-27" r="1.2" fill="#6b7a44" />
-              <text x="1.8" y="-26" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Is-sur-Tille</text>
-
-              <circle cx="1" cy="-11" r="0.8" fill="#6b7a44" />
-              <text x="2.5" y="-10.2" fontSize="1.6" fill="#7a7f6b" fontFamily="system-ui, sans-serif">Ahuy</text>
-
-              {/* Nord-Est */}
-              <circle cx="14" cy="-17" r="1.2" fill="#6b7a44" />
-              <text x="15.5" y="-16.2" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Mirebeau</text>
-
-              <circle cx="5" cy="-6" r="0.8" fill="#6b7a44" />
-              <text x="6.5" y="-5.2" fontSize="1.6" fill="#7a7f6b" fontFamily="system-ui, sans-serif">St-Apollinaire</text>
-
-              {/* Est */}
-              <circle cx="29" cy="0" r="1.2" fill="#6b7a44" />
-              <text x="30.5" y="0.8" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Auxonne</text>
-
-              <circle cx="17" cy="1" r="1.2" fill="#6b7a44" />
-              <text x="18.5" y="1.8" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Genlis</text>
-
-              <circle cx="7" cy="2" r="0.8" fill="#6b7a44" />
-              <text x="8.5" y="2.8" fontSize="1.6" fill="#7a7f6b" fontFamily="system-ui, sans-serif">Quetigny</text>
-
-              {/* Sud-Est */}
-              <circle cx="22" cy="11" r="1.2" fill="#6b7a44" />
-              <text x="23.5" y="11.8" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Brazey</text>
-
-              <circle cx="3" cy="5" r="0.8" fill="#6b7a44" />
-              <text x="4.5" y="5.8" fontSize="1.6" fill="#7a7f6b" fontFamily="system-ui, sans-serif">Longvic</text>
-
-              {/* Sud */}
-              <circle cx="2" cy="14" r="1.2" fill="#6b7a44" />
-              <text x="3.5" y="14.8" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Gevrey-Chbtn.</text>
-
-              <circle cx="1" cy="22" r="1.2" fill="#6b7a44" />
-              <text x="2.5" y="22.8" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Nuits-St-G.</text>
-
-              <circle cx="0" cy="9" r="0.8" fill="#6b7a44" />
-              <text x="-1.5" y="10" textAnchor="end" fontSize="1.6" fill="#7a7f6b" fontFamily="system-ui, sans-serif">Marsannay</text>
-
-              <circle cx="-2" cy="6" r="0.8" fill="#6b7a44" />
-              <text x="-3.5" y="7" textAnchor="end" fontSize="1.6" fill="#7a7f6b" fontFamily="system-ui, sans-serif">Chenôve</text>
-
-              {/* Nord-Ouest */}
-              <circle cx="-9" cy="-10" r="1.2" fill="#6b7a44" />
-              <text x="-10.5" y="-9.2" textAnchor="end" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Norges</text>
-
-              <circle cx="-15" cy="-20" r="1.2" fill="#6b7a44" />
-              <text x="-16.5" y="-19.2" textAnchor="end" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Vitteaux</text>
-
-              {/* Ouest */}
-              <circle cx="-6" cy="-4" r="0.8" fill="#6b7a44" />
-              <text x="-7.5" y="-3.2" textAnchor="end" fontSize="1.6" fill="#7a7f6b" fontFamily="system-ui, sans-serif">Hauteville</text>
-
-              <circle cx="-8" cy="3" r="1.2" fill="#6b7a44" />
-              <text x="-9.5" y="3.8" textAnchor="end" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Plombières</text>
-
-              <circle cx="-22" cy="0" r="1.2" fill="#6b7a44" />
-              <text x="-23.5" y="0.8" textAnchor="end" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Sombernon</text>
-
-              {/* Sud-Ouest */}
-              <circle cx="-18" cy="22" r="1.2" fill="#6b7a44" />
-              <text x="-19.5" y="22.8" textAnchor="end" fontSize="1.9" fill="#4a4f3f" fontFamily="system-ui, sans-serif">Bligny-s-O.</text>
-            </svg>
+            <ZoneMap radius={16} />
             </div>
+            <Link href="/zone-intervention" className="zone-link">
+              Voir la zone d&apos;intervention et les communes
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </div>
       </div>

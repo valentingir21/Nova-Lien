@@ -9,12 +9,15 @@ export const LEGAL = {
   activity: "Éducatrice canine comportementaliste",
   siret: "100 558 188 00023",
   siren: "100 558 188",
-  /** [À COMPLÉTER] Adresse postale complète de l'entreprise. Tant qu'elle est vide, seule la ville est affichée. */
+  /** Choix validé : pas d'adresse complète publiée, seule la ville est affichée. Laisser vide. */
   address: "",
-  city: "Dijon (21000), Côte-d'Or, France",
-  /** [À VÉRIFIER sur l'extrait RNE] « RCS Dijon 100 558 188 » si l'activité est commerciale, sinon laisser vide. */
-  rcs: "",
-  vat: "TVA non applicable, article 293 B du CGI",
+  city: "Dijon (21000)",
+  /**
+   * Immatriculation (RNE, RCS) et mention de TVA : non confirmées, donc non affichées.
+   * À remplir seulement après vérification sur l'extrait officiel (ex. « TVA non applicable, article 293 B du CGI »).
+   */
+  registration: "",
+  vat: "",
   publicationDirector: "Amandine Pinto",
   phone: "06 13 31 21 47",
   host: {

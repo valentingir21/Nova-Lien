@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/a-propos", priority: 0.8, changeFrequency: "monthly" },
     { path: "/contact", priority: 0.8, changeFrequency: "yearly" },
     { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/zone-intervention", priority: 0.7, changeFrequency: "yearly" },
     { path: "/mentions-legales", priority: 0.2, changeFrequency: "yearly" },
     { path: "/confidentialite", priority: 0.2, changeFrequency: "yearly" },
   ];

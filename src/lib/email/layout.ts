@@ -44,13 +44,16 @@ export const box = (html: string) =>
 export const label = (t: string) =>
   `<div class="nl-label" style="font-family:${EMAIL_FONT};font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${C.sageDark};margin:0 0 8px;">${t}</div>`;
 
-/** Bouton principal « bulletproof » (VML pour Outlook sur Windows). */
+/**
+ * Bouton principal « bulletproof » (VML pour Outlook sur Windows). Fond doublé d'un dégradé uni :
+ * les applis Gmail en mode sombre n'inversent pas les images de fond, le vert reste celui du site.
+ */
 export function button(labelText: string, url: string) {
   const u = esc(url);
   const l = esc(labelText);
   return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:6px 0 26px;"><tr><td>
 <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${u}" style="height:50px;v-text-anchor:middle;width:280px;" arcsize="50%" stroke="f" fillcolor="${C.sage}"><w:anchorlock/><center style="color:#fbfaf4;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${l}</center></v:roundrect><![endif]-->
-<!--[if !mso]><!-- --><a href="${u}" class="nl-button" style="display:inline-block;background:${C.sage};color:#fbfaf4;font-family:${EMAIL_FONT};font-size:16px;font-weight:700;line-height:50px;padding:0 30px;border-radius:999px;text-decoration:none;">${l}</a><!--<![endif]-->
+<!--[if !mso]><!-- --><a href="${u}" class="nl-button" style="display:inline-block;background-color:${C.sage};background-image:linear-gradient(${C.sage},${C.sage});color:#fbfaf4;font-family:${EMAIL_FONT};font-size:16px;font-weight:700;line-height:50px;padding:0 30px;border-radius:999px;text-decoration:none;">${l}</a><!--<![endif]-->
 </td></tr></table>`;
 }
 
