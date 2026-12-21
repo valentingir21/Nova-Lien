@@ -21,7 +21,7 @@ const templates: Record<string, { title: string; preheader: string; body: string
     body: [
       "Bonjour,",
       "J'ai préparé votre espace privé&nbsp;: vous y retrouverez après chaque séance le compte rendu, vos exercices à cocher au fil des jours et vos rendez-vous. Il vous suffit de choisir votre mot de passe.",
-      "Ensuite, votre espace vous attend à tout moment à l'adresse <strong>novalien.fr/espace-client</strong>.",
+      "Ensuite, votre espace vous attend à tout moment à l'adresse <strong style=\"white-space:nowrap;\">novalien.fr/espace-client</strong>.",
     ],
     cta: "Créer mon mot de passe",
     type: "invite",
