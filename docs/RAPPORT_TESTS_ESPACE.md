@@ -65,7 +65,7 @@ Comptes de test : une administratrice et une cliente, toutes deux sur des adress
 3. **Publication d'un compte rendu** : l'avertissement « Il manque : l'objectif de la séance… » était calculé à l'ouverture de la page, donc faux après la saisie. Il est maintenant relu au moment du clic.
 4. **Petits boutons en ligne** (« + Compte rendu sans rendez-vous »…) : l'icône passait au-dessus du texte. Elle est maintenant sur la même ligne.
 
-Autre changement, demandé par Valentin : « Stérilisée / castré » au lieu de « Stérilisé(e) / castré » (formulaire de contact, e-mail d'Amandine, fiche du duo). C'est une modification du site public, en attente du merge.
+Libellé du formulaire de contact : un temps passé à « Stérilisée / castré » sur cette branche, il est revenu avant le merge (2026-12-21) à « Stérilisé(e) / castré », comme demandé au départ (formulaire de contact, e-mail d'Amandine, fiche du duo dans l'admin et l'espace, PDF).
 
 ### Non vérifiable ici
 

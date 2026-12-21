@@ -54,7 +54,7 @@ export const DOG_SECTIONS: DuoSection[] = [
     fields: [
       t("name", "Nom"),
       t("sex", "Sexe", "select", { options: [{ value: "female", label: "Femelle" }, { value: "male", label: "Mâle" }] }),
-      t("sterilized", "Stérilisée / castré", "yesno"),
+      t("sterilized", "Stérilisé(e) / castré", "yesno"),
       t("breed", "Race ou type croisé"),
       t("birth_date", "Date de naissance", "date"),
       t("age_text", "Âge"),
