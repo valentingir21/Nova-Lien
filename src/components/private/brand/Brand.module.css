@@ -1,0 +1,16 @@
+/* En-tête de l'espace client sur téléphone : la pastille reste sur la ligne du logo. */
+.tight {
+  flex-wrap: nowrap !important;
+}
+@media (max-width: 359px) {
+  .tight {
+    gap: 8px !important;
+  }
+  .tight > a {
+    gap: 8px !important;
+  }
+  .tight > span {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+}

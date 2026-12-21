@@ -76,7 +76,7 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
         </aside>
         <div className={s.main}>
           <header className={s.topbar}>
-            <Brand />
+            <Brand tight />
             <NotificationBell items={notifs ?? []} readOnly={ctx.readOnly} />
           </header>
           <main className={s.content} id="contenu">
