@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Check } from "lucide-react";
-import { confirmAppointment } from "@/app/espace/actions";
+import { confirmAppointment } from "@/app/espace-client/actions";
 import { Button } from "@/components/private/ui";
 import { useToast } from "@/components/private/ui/Toast";
 

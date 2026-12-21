@@ -29,7 +29,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   return (
     <>
       <div style={{ marginBottom: 12 }}>
-        <ButtonLink href="/espace/seances" variant="ghost" size="sm">
+        <ButtonLink href="/espace-client/seances" variant="ghost" size="sm">
           <ArrowLeft size={16} strokeWidth={1.6} /> Toutes les séances
         </ButtonLink>
       </div>

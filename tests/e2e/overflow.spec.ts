@@ -47,9 +47,9 @@ async function demoIds() {
 type Ids = Awaited<ReturnType<typeof demoIds>>;
 /** Remplacement des segments dynamiques, par motif de route. */
 const RESOLVERS: Record<string, (i: Ids) => string | null> = {
-  "/espace/exercices/[id]": (i) => `/espace/exercices/${i.ex}`,
-  "/espace/exercices/[id]/entrainement": (i) => `/espace/exercices/${i.ex}/entrainement`,
-  "/espace/seances/[id]": (i) => `/espace/seances/${i.r2}`,
+  "/espace-client/exercices/[id]": (i) => `/espace-client/exercices/${i.ex}`,
+  "/espace-client/exercices/[id]/entrainement": (i) => `/espace-client/exercices/${i.ex}/entrainement`,
+  "/espace-client/seances/[id]": (i) => `/espace-client/seances/${i.r2}`,
   "/admin/comptes-rendus/[id]": (i) => `/admin/comptes-rendus/${i.r2}`,
   "/admin/comptes-rendus/[id]/apercu": (i) => `/admin/comptes-rendus/${i.r2}/apercu`,
   "/admin/dossiers/[dogId]": (i) => `/admin/dossiers/${i.nala}`,
@@ -113,7 +113,7 @@ async function check(page: Page, url: string, problems: string[], width: number,
 for (const who of ["client", "admin"] as const) {
   test(`aucun débordement horizontal, espace ${who}`, async ({ browser }) => {
     const i = await demoIds();
-    const routes = resolve(discover(who === "client" ? "espace" : "admin"), i).filter((r) => r !== "/espace/bienvenue");
+    const routes = resolve(discover(who === "client" ? "espace" : "admin"), i).filter((r) => r !== "/espace-client/bienvenue");
     if (who === "admin") for (const t of DOSSIER_TABS) routes.push(`/admin/dossiers/${i.nala}?onglet=${t}`);
     const problems: string[] = [];
     for (const width of WIDTHS) {
@@ -123,12 +123,12 @@ for (const who of ["client", "admin"] as const) {
       for (const r of routes) await check(page, r, problems, width);
       if (who === "client") {
         // Modales principales : mode « Je m'entraîne » et visionneuse de fiche.
-        await check(page, `/espace/exercices/${i.ex}`, problems, width, async (p) => {
+        await check(page, `/espace-client/exercices/${i.ex}`, problems, width, async (p) => {
           await p.getByRole("button", { name: "Je m'entraîne" }).first().click({ timeout: 10_000 });
           await p.getByRole("dialog").waitFor({ timeout: 10_000 });
           await p.getByRole("button", { name: /Suivant/ }).click({ timeout: 10_000 });
         });
-        await check(page, "/espace/ressources", problems, width, async (p) => {
+        await check(page, "/espace-client/ressources", problems, width, async (p) => {
           await p.getByRole("button", { name: /Ouvrir|Lire/ }).first().click({ timeout: 10_000 });
           await p.getByRole("dialog").waitFor({ timeout: 10_000 });
         });

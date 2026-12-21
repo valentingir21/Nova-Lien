@@ -3,7 +3,7 @@ import { PawPrint } from "lucide-react";
 import b from "./Brand.module.css";
 
 /** Logo « NOVA LIEN » : pastille vert sauge avec empreinte + badge « Espace privé ». */
-export function Brand({ href = "/espace", badge = "Espace privé", compact, tight }: { href?: string; badge?: string | null; compact?: boolean; tight?: boolean }) {
+export function Brand({ href = "/espace-client", badge = "Espace privé", compact, tight }: { href?: string; badge?: string | null; compact?: boolean; tight?: boolean }) {
   return (
     <div className={tight ? b.tight : undefined} style={{ display: "flex", alignItems: "center", gap: 12, rowGap: 10, flexWrap: "wrap", minWidth: 0 }}>
       <Link href={href} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "var(--nl-ink)" }} aria-label="NOVA LIEN, accueil de l'espace">

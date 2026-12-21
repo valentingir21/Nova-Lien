@@ -2,7 +2,7 @@
   "name": "NOVA LIEN, mon espace",
   "short_name": "NOVA LIEN",
   "description": "Votre accompagnement avec Amandine : comptes rendus, exercices, rendez-vous.",
-  "start_url": "/espace",
+  "start_url": "/espace-client",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

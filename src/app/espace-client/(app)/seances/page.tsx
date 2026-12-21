@@ -30,7 +30,7 @@ export default async function SeancesPage() {
     <>
       <PageHeader eyebrow="Carnet de suivi" title="Mes séances" lead={`Le carnet de ${duo.name} : chaque compte rendu, vos exercices et vos retours.`} />
       {next && (
-        <Link href="/espace/rendez-vous" className={s.nextSession}>
+        <Link href="/espace-client/rendez-vous" className={s.nextSession}>
           <span className={s.nextIcon} aria-hidden="true">
             <CalendarDays size={22} strokeWidth={1.5} />
           </span>
@@ -55,7 +55,7 @@ export default async function SeancesPage() {
       ) : (
         <div className={s.notebookList}>
           {reports.map((r, i) => (
-            <Card key={r.id} href={`/espace/seances/${r.id}`} className={s.nbItem} tone={i === 0 ? "cream" : "white"}>
+            <Card key={r.id} href={`/espace-client/seances/${r.id}`} className={s.nbItem} tone={i === 0 ? "cream" : "white"}>
               <div className={s.nbNum} style={i === 0 ? { background: "#fff" } : undefined}>
                 <strong>{r.session_number ?? "•"}</strong>
                 {r.session_total && <span>sur {r.session_total}</span>}

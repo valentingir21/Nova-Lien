@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const code = searchParams.get("code");
-  const next = safeNext(searchParams.get("next"), "/espace");
+  const next = safeNext(searchParams.get("next"), "/espace-client");
 
   // Lien au format « implicite » (jetons dans le fragment #, invisible côté serveur) :
   // le fragment est conservé par le navigateur lors de la redirection.
@@ -31,6 +31,10 @@ export async function GET(request: NextRequest) {
     ok = !error;
   }
 
-  if (!ok) return NextResponse.redirect(new URL("/connexion?erreur=lien", origin));
+  if (!ok) {
+    // Lien expiré ou déjà utilisé : message adapté au type de lien, jamais d'erreur technique.
+    const reason = type === "invite" || searchParams.get("invitation") ? "invitation" : type === "recovery" ? "mot-de-passe" : "lien";
+    return NextResponse.redirect(new URL(`/connexion?erreur=${reason}`, origin));
+  }
   return NextResponse.redirect(new URL(next, origin));
 }

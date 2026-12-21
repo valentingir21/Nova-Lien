@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Bell, BellOff, Check, Smartphone } from "lucide-react";
-import { removePushSubscription, saveReminderPrefs, savePushSubscription, sendTestPush } from "@/app/espace/exercise-actions";
+import { removePushSubscription, saveReminderPrefs, savePushSubscription, sendTestPush } from "@/app/espace-client/exercise-actions";
 import { WEEKDAYS } from "@/lib/domain/exercises";
 import { useToast } from "@/components/private/ui/Toast";
 import s from "./exercises.module.css";

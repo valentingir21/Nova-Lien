@@ -23,7 +23,7 @@ export async function selectDuo(dogId: string) {
   const { data } = await supabase.from("dogs").select("id").eq("id", dogId).maybeSingle();
   if (!data) return;
   (await cookies()).set(DUO_COOKIE, dogId, { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 365 });
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
 }
 
 /** Le client confirme un rendez-vous ; Amandine est prévenue. */
@@ -56,7 +56,7 @@ export async function confirmAppointment(appointmentId: string): Promise<Result>
     });
   }
   void viewer;
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
   return { ok: true };
 }
 
@@ -104,7 +104,7 @@ export async function submitFeedback(feedbackId: string): Promise<Result> {
       url: `${appUrl()}/admin/comptes-rendus/${fb.report_id}`,
     }),
   });
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
   return { ok: true };
 }
 
@@ -134,7 +134,7 @@ export async function completeOnboarding(_: unknown, form: FormData): Promise<{ 
   if (error) return { error: "Vos choix n'ont pas pu être enregistrés. Réessayez." };
   // Statut « Actif » côté admin.
   await createAdminClient().from("clients").update({ activated_at: now }).eq("id", viewer.clientId).is("activated_at", null);
-  redirect("/espace?bienvenue=1");
+  redirect("/espace-client?bienvenue=1");
 }
 
 /** Avis / témoignage déposé par le client (publié après validation d'Amandine). */
@@ -165,7 +165,7 @@ export async function submitTestimonial(_: unknown, form: FormData): Promise<{ e
       .eq("id", p.data.id)
       .eq("client_id", viewer.clientId);
     if (error) return { error: "Votre avis n'a pas pu être modifié." };
-    revalidatePath("/espace/compte");
+    revalidatePath("/espace-client/compte");
     revalidatePath("/", "layout");
     return { ok: true };
   }
@@ -187,7 +187,7 @@ export async function submitTestimonial(_: unknown, form: FormData): Promise<{ e
     to: await adminInbox(),
     email: adminTestimonialEmail({ clientName: p.data.author_name, url: `${appUrl()}/admin/temoignages` }),
   });
-  revalidatePath("/espace/compte");
+  revalidatePath("/espace-client/compte");
   return { ok: true };
 }
 
@@ -212,7 +212,7 @@ export async function addFeedbackMedia(input: { feedbackId: string; dogId: strin
     uploaded_by: viewer.userId,
   });
   if (error) return { ok: false, error: "Le fichier n'a pas pu être ajouté." };
-  revalidatePath("/espace/seances", "layout");
+  revalidatePath("/espace-client/seances", "layout");
   return { ok: true };
 }
 
@@ -226,7 +226,7 @@ export async function removeFeedbackMedia(mediaId: string): Promise<Result> {
   const supabase = await createClient();
   const { data } = await supabase.from("media").delete().eq("id", mediaId).select("storage_path").maybeSingle();
   if (data?.storage_path) await supabase.storage.from("media").remove([data.storage_path]);
-  revalidatePath("/espace/seances", "layout");
+  revalidatePath("/espace-client/seances", "layout");
   return { ok: true };
 }
 

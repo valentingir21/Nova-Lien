@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { checkinProblem } from "@/app/espace/request-actions";
+import { checkinProblem } from "@/app/espace-client/request-actions";
 import { useToast } from "@/components/private/ui/Toast";
 import s from "./pages.module.css";
 

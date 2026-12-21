@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
 import { acknowledge, enqueue as enqueueOp, enqueueAfterInflight, type Op } from "@/lib/offline/ops";
 import { loadOps, saveOps } from "@/lib/offline/store";
-import { syncExerciseOps } from "@/app/espace/exercise-actions";
+import { syncExerciseOps } from "@/app/espace-client/exercise-actions";
 import { useToast } from "@/components/private/ui/Toast";
 import s from "./exercises.module.css";
 

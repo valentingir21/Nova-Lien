@@ -58,7 +58,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           </>
         ) : (
           <>
-            <p className={f.hint}>Recevez un lien de connexion sécurisé, valable une heure, sans mot de passe.</p>
+            <p className={f.hint}>Recevez un lien de connexion sécurisé, valable 24 heures, sans mot de passe.</p>
             <Button type="submit" block disabled={mlPending}>
               <Mail size={18} strokeWidth={1.5} /> {mlPending ? "Envoi…" : "Recevoir mon lien"}
             </Button>

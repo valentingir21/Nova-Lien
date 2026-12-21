@@ -139,7 +139,7 @@ export async function syncExerciseOps(raw: unknown[]): Promise<SyncResult> {
     const { data: owned } = await supabase.from("dogs").select("id").eq("id", d).maybeSingle();
     if (owned) await refreshAutoMilestones(d);
   }
-  if (done.length) revalidatePath("/espace", "layout");
+  if (done.length) revalidatePath("/espace-client", "layout");
   return { ok: true, done, rejected };
 }
 
@@ -156,7 +156,7 @@ export async function attachLogMedia(input: { op: string; dogId: string; path: s
     .eq("dog_id", p.data.dogId)
     .select("id");
   if (error || !data?.length) return { ok: false, error: "Le fichier n'a pas pu être joint (la coche est-elle synchronisée ?)." };
-  revalidatePath("/espace/exercices", "layout");
+  revalidatePath("/espace-client/exercices", "layout");
   return { ok: true };
 }
 
@@ -223,7 +223,7 @@ export async function createThread(input: z.input<typeof threadSchema>): Promise
       });
     }
   });
-  revalidatePath("/espace/exercices", "layout");
+  revalidatePath("/espace-client/exercices", "layout");
   return { ok: true, id: th.id };
 }
 
@@ -244,7 +244,7 @@ export async function addThreadMessage(input: { threadId: string; dogId: string;
     media_kind: p.data.mediaPath ? (p.data.mediaKind ?? "video") : null,
   });
   if (error) return { ok: false, error: "Message non envoyé." };
-  revalidatePath("/espace/exercices", "layout");
+  revalidatePath("/espace-client/exercices", "layout");
   return { ok: true };
 }
 
@@ -269,7 +269,7 @@ export async function setDayPlan(input: { exerciseId: string; dogId: string; wee
     .from("exercise_day_plans")
     .upsert({ exercise_id: p.data.exerciseId, dog_id: p.data.dogId, weekdays: [...new Set(p.data.weekdays)].sort() }, { onConflict: "exercise_id" });
   if (error) return { ok: false, error: "Vos jours n'ont pas pu être enregistrés." };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
   return { ok: true };
 }
 
@@ -285,7 +285,7 @@ export async function addPause(input: { dogId: string; start: string; end: strin
   const supabase = await createClient();
   const { error } = await supabase.from("duo_pauses").insert({ dog_id: p.data.dogId, start_date: p.data.start, end_date: p.data.end, reason: p.data.reason || null });
   if (error) return { ok: false, error: "La pause n'a pas pu être enregistrée." };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
   return { ok: true };
 }
 
@@ -302,7 +302,7 @@ export async function endPause(pauseId: string): Promise<Result> {
       ? await supabase.from("duo_pauses").delete().eq("id", pauseId)
       : await supabase.from("duo_pauses").update({ end_date: addDays(today, -1) }).eq("id", pauseId);
   if (error) return { ok: false, error: "Action impossible." };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
   return { ok: true };
 }
 
@@ -326,7 +326,7 @@ export async function saveReminderPrefs(input: z.input<typeof reminderSchema>): 
     .from("reminder_preferences")
     .upsert({ client_id: viewer.clientId, ...p.data, weekdays: [...new Set(p.data.weekdays)].sort() }, { onConflict: "client_id" });
   if (error) return { ok: false, error: "Le rappel n'a pas pu être enregistré." };
-  revalidatePath("/espace/compte");
+  revalidatePath("/espace-client/compte");
   return { ok: true };
 }
 
@@ -368,7 +368,7 @@ export async function sendTestPush(): Promise<Result<{ sent: number }>> {
   const viewer = await client();
   if (!viewer) return { ok: false, error: "Action réservée au client." };
   const { sendPushToClient } = await import("@/lib/notifications/push");
-  const res = await sendPushToClient(viewer.clientId, { title: "NOVA LIEN", body: "Les rappels sont bien activés sur cet appareil.", url: "/espace/exercices", tag: "test" }, { kind: "push_test" });
+  const res = await sendPushToClient(viewer.clientId, { title: "NOVA LIEN", body: "Les rappels sont bien activés sur cet appareil.", url: "/espace-client/exercices", tag: "test" }, { kind: "push_test" });
   if (res.status === "skipped") return { ok: false, error: "Notifications non configurées sur le serveur, ou aucun appareil abonné." };
   if (res.status === "failed") return { ok: false, error: "La notification n'a pas pu partir." };
   return { ok: true, sent: res.sent };

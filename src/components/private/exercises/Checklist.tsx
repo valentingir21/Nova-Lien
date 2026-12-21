@@ -227,7 +227,7 @@ export function TodayChecklist(props: ChecklistProps) {
             <div key={ex.id} className={`${s.card} ${allDone ? s.cardDone : ""}`}>
               <div className={s.cardHead}>
                 <div style={{ minWidth: 0 }}>
-                  <Link href={`/espace/exercices/${ex.id}`} className={s.cardTitle}>
+                  <Link href={`/espace-client/exercices/${ex.id}`} className={s.cardTitle}>
                     {ex.title}
                   </Link>
                   <div className={s.meta}>
@@ -287,7 +287,7 @@ export function TodayChecklist(props: ChecklistProps) {
               return (
                 <div key={ex.id} className={`${s.card} ${s.situation}`}>
                   <div>
-                    <Link href={`/espace/exercices/${ex.id}`} className={s.cardTitle}>
+                    <Link href={`/espace-client/exercices/${ex.id}`} className={s.cardTitle}>
                       {ex.title}
                     </Link>
                     {ex.instructions && <p className={s.sectionHint} style={{ marginTop: 4 }}>{ex.instructions.split("\n")[0]}</p>}
@@ -299,7 +299,7 @@ export function TodayChecklist(props: ChecklistProps) {
                     <button type="button" className={s.train} onClick={() => setSituation(ex.id)} disabled={readOnly || plan.paused}>
                       <PawPrint size={18} strokeWidth={1.7} /> J&apos;ai pu l&apos;appliquer
                     </button>
-                    <Link href={`/espace/exercices/${ex.id}`} className={s.ghostBtn}>
+                    <Link href={`/espace-client/exercices/${ex.id}`} className={s.ghostBtn}>
                       Revoir la fiche
                     </Link>
                   </div>

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 /**
- * Rafraîchit la session Supabase et protège grossièrement /espace et /admin.
+ * Rafraîchit la session Supabase et protège grossièrement /espace-client et /admin.
  * La vraie vérification du rôle est faite dans chaque layout et chaque Server Action.
  */
 export async function proxy(request: NextRequest) {
@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
   const isAuthed = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
 
-  if (!isAuthed && (path.startsWith("/espace") || path.startsWith("/admin"))) {
+  if (!isAuthed && (path.startsWith("/espace-client") || path.startsWith("/admin"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
     url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
@@ -39,12 +39,12 @@ export async function proxy(request: NextRequest) {
   }
 
   // Routes privées : jamais indexées, jamais mises en cache partagé.
-  if (path.startsWith("/espace") || path.startsWith("/admin") || path.startsWith("/connexion")) {
+  if (path.startsWith("/espace-client") || path.startsWith("/admin") || path.startsWith("/connexion")) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   return response;
 }
 
 export const config = {
-  matcher: ["/espace/:path*", "/admin/:path*", "/connexion/:path*", "/auth/:path*", "/api/espace/:path*", "/api/admin/:path*"],
+  matcher: ["/espace-client/:path*", "/admin/:path*", "/connexion/:path*", "/auth/:path*", "/api/espace/:path*", "/api/admin/:path*"],
 };

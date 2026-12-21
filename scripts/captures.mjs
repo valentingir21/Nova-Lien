@@ -37,17 +37,17 @@ async function shoot(ctxOpts, email, shots) {
 }
 
 await shoot({ ...devices["Pixel 7"] }, "camille@demo.novalien.fr", [
-  ["client-accueil", "/espace", { full: true }],
-  ["client-duo", "/espace/duo", { full: true }],
-  ["client-compte-rendu", `/espace/seances/${rep.id}`],
-  ["client-agenda", "/espace/rendez-vous"],
-  ["client-objectifs", "/espace/objectifs", { full: true }],
-  ["client-forfait", "/espace/forfait"],
-  ["client-ressources", "/espace/ressources"],
-  ["client-compte", "/espace/compte"],
-  ...(tag === "apres" ? [["client-plus", "/espace/plus"]] : []),
+  ["client-accueil", "/espace-client", { full: true }],
+  ["client-duo", "/espace-client/duo", { full: true }],
+  ["client-compte-rendu", `/espace-client/seances/${rep.id}`],
+  ["client-agenda", "/espace-client/rendez-vous"],
+  ["client-objectifs", "/espace-client/objectifs", { full: true }],
+  ["client-forfait", "/espace-client/forfait"],
+  ["client-ressources", "/espace-client/ressources"],
+  ["client-compte", "/espace-client/compte"],
+  ...(tag === "apres" ? [["client-plus", "/espace-client/plus"]] : []),
 ]);
-if (tag === "apres") await shoot({ ...devices["Pixel 7"] }, "julien@demo.novalien.fr", [["julien-accueil", "/espace"]]);
+if (tag === "apres") await shoot({ ...devices["Pixel 7"] }, "julien@demo.novalien.fr", [["julien-accueil", "/espace-client"]]);
 await shoot({ viewport: { width: 1440, height: 900 } }, "admin-demo@demo.novalien.fr", [
   ["admin-tableau-de-bord", "/admin", { full: true }],
   ["admin-dossier", `/admin/dossiers/${nala.id}`],

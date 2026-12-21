@@ -18,7 +18,7 @@ export default async function ObjectifsPage() {
   const supabase = await createClient();
   const [{ data: obj }, timeline, { data: problems }, { data: checkins }, { count: sessions }, { data: logDays }, { data: ms }] = await Promise.all([
     supabase.from("duo_objectives").select("*").eq("dog_id", duo.id).maybeSingle(),
-    loadTimeline(supabase, duo.id, { reportHref: (id) => `/espace/seances/${id}` }),
+    loadTimeline(supabase, duo.id, { reportHref: (id) => `/espace-client/seances/${id}` }),
     supabase.from("duo_problems").select("id, problem, mental_load").eq("dog_id", duo.id).order("position"),
     supabase.from("problem_checkins").select("problem_id, value, created_at").eq("dog_id", duo.id).order("created_at"),
     supabase.from("appointments").select("id", { count: "exact", head: true }).eq("dog_id", duo.id).eq("status", "done"),

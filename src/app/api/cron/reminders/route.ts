@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
         equipment: a.equipment.map((e) => labelOf(EQUIPMENT, e).toLowerCase()),
         instructions: a.pre_instructions,
         confirmed: a.status === "confirmed",
-        url: `${appUrl()}/espace/rendez-vous`,
+        url: `${appUrl()}/espace-client/rendez-vous`,
       }),
     });
     if (res.status === "sent") await db.from("appointments").update({ reminder_sent_at: new Date().toISOString() }).eq("id", a.id);

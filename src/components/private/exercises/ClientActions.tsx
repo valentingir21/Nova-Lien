@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CirclePause, Clock3, FileText, HelpCircle, Send, TrendingUp, Video } from "lucide-react";
-import { addPause, createThread, endPause, markRepliesRead, setDayPlan } from "@/app/espace/exercise-actions";
+import { addPause, createThread, endPause, markRepliesRead, setDayPlan } from "@/app/espace-client/exercise-actions";
 import { WEEKDAYS } from "@/lib/domain/exercises";
 import { Uploader } from "@/components/private/media/Uploader";
 import { useToast } from "@/components/private/ui/Toast";
@@ -96,7 +96,7 @@ export function HelpActions({
         {!readFirst && troubleshooting ? (
           <>
             <p className={s.sheetText}>Avant d&apos;écrire à Amandine, jetez un œil à la fiche qui répond aux blocages les plus fréquents. Souvent, un petit ajustement suffit.</p>
-            <Link href={`/espace/ressources?fiche=${troubleshooting.id}`} className={s.helpBtn} style={{ marginTop: 14, textDecoration: "none" }} target="_blank">
+            <Link href={`/espace-client/ressources?fiche=${troubleshooting.id}`} className={s.helpBtn} style={{ marginTop: 14, textDecoration: "none" }} target="_blank">
               <FileText size={24} strokeWidth={1.5} />
               <span>
                 {troubleshooting.title}

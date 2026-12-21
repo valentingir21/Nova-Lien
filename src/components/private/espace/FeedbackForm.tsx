@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Send, Trash2 } from "lucide-react";
-import { ensureFeedback, submitFeedback, addFeedbackMedia, removeFeedbackMedia } from "@/app/espace/actions";
+import { ensureFeedback, submitFeedback, addFeedbackMedia, removeFeedbackMedia } from "@/app/espace-client/actions";
 import { AutosaveScope, FieldGrid, SliderField, TextField, MOOD_GRADIENT } from "@/components/private/fields/AutosaveField";
 import { Uploader } from "@/components/private/media/Uploader";
 import { Gallery, type ViewItem } from "@/components/private/media/Viewer";

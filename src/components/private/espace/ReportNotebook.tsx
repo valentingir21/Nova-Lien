@@ -42,8 +42,8 @@ function Section({ icon: Icon, title, children, id }: { icon: typeof Sun; title:
 export function ReportNotebook({
   view,
   dogName,
-  resourceHref = (id: string) => `/espace/ressources?fiche=${id}`,
-  exerciseHref = (id: string) => `/espace/exercices/${id}`,
+  resourceHref = (id: string) => `/espace-client/ressources?fiche=${id}`,
+  exerciseHref = (id: string) => `/espace-client/exercices/${id}`,
 }: {
   view: ReportView;
   dogName: string;
@@ -183,7 +183,7 @@ export function ReportNotebook({
               </div>
             ))}
             {exerciseHref && (
-              <Link href="/espace/exercices" className="nl-btn-inline" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 14, minHeight: 48, padding: "0 18px", borderRadius: 999, background: "var(--nl-sage-dark)", color: "#fbfaf4", fontWeight: 700, textDecoration: "none" }}>
+              <Link href="/espace-client/exercices" className="nl-btn-inline" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 14, minHeight: 48, padding: "0 18px", borderRadius: 999, background: "var(--nl-sage-dark)", color: "#fbfaf4", fontWeight: 700, textDecoration: "none" }}>
                 <Footprints size={18} strokeWidth={1.7} /> Les faire dans Mes exercices
               </Link>
             )}

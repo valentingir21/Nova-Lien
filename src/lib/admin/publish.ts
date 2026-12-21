@@ -34,7 +34,7 @@ export async function afterReportPublished(reportId: string): Promise<string | u
   const { data: prof } = await db.from("profiles").select("id").eq("client_id", dog.client_id).maybeSingle();
   if (!prof) return "pas de compte client";
   const label = r.session_number && r.session_total ? `${r.session_number}/${r.session_total}` : null;
-  const url = `/espace/seances/${r.id}`;
+  const url = `/espace-client/seances/${r.id}`;
   const res = await notifyClient({
     clientId: dog.client_id,
     dogId: r.dog_id,

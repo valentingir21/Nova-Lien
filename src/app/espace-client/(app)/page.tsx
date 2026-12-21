@@ -138,7 +138,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
       <div className={s.blockHead}>
         <h2 className={s.blockTitle}>Mes exercices du moment</h2>
         {current.length > 0 && (
-          <Link href="/espace/exercices" className={s.blockLink}>
+          <Link href="/espace-client/exercices" className={s.blockLink}>
             Tout voir <ArrowRight size={15} strokeWidth={1.8} />
           </Link>
         )}
@@ -172,7 +172,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
           <WeekCard dogId={duo.id} dogName={duo.name} today={home.today} practicedDays={home.practiced} pausedDays={home.pausedDays} />
 
           {summary && summary.moments > 0 && (
-            <Card tone="mist" href="/espace/exercices">
+            <Card tone="mist" href="/espace-client/exercices">
               <p style={{ fontFamily: "var(--nl-font-display)", fontWeight: 600, fontSize: 16 }}>
                 {weekStart === addDays(home.today, -6) ? "Le bilan de votre semaine" : "Le bilan de la semaine passée"}
               </p>
@@ -182,7 +182,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
 
           {/* Progression du forfait */}
           {home.progress && home.current && (
-            <Card href="/espace/forfait">
+            <Card href="/espace-client/forfait">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                 <p style={{ fontFamily: "var(--nl-font-display)", fontWeight: 600, fontSize: 16 }}>Mon forfait</p>
                 <span style={{ fontSize: 13.5, color: "var(--nl-muted)" }}>
@@ -202,7 +202,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
 
           {/* Dernière petite victoire */}
           {win && (
-            <Card tone="sage" href="/espace/objectifs#progression">
+            <Card tone="sage" href="/espace-client/objectifs#progression">
               <div className={s.win}>
                 <span className={s.winIcon}>
                   <Sparkles size={24} strokeWidth={1.5} aria-hidden="true" />
@@ -222,7 +222,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
 
       {/* Deux cartes clés (maquette) */}
       <div className={s.keyGrid} style={{ marginTop: 12 }}>
-        <Card tone="cream" className={s.keyCard} href={home.next ? "/espace/rendez-vous" : undefined}>
+        <Card tone="cream" className={s.keyCard} href={home.next ? "/espace-client/rendez-vous" : undefined}>
           <span style={{ color: "var(--nl-sage-deep)" }}>
             <CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" />
           </span>
@@ -239,7 +239,7 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
             <p className={s.keyMeta}>Aucun rendez-vous prévu pour l&apos;instant.</p>
           )}
         </Card>
-        <Card tone="cream" className={s.keyCard} href={home.lastReport ? `/espace/seances/${home.lastReport.id}` : "/espace/seances"}>
+        <Card tone="cream" className={s.keyCard} href={home.lastReport ? `/espace-client/seances/${home.lastReport.id}` : "/espace-client/seances"}>
           <span style={{ color: "var(--nl-sage-deep)" }}>
             <BookOpen size={22} strokeWidth={1.5} aria-hidden="true" />
           </span>
@@ -265,13 +265,13 @@ export default async function EspaceHome({ searchParams }: { searchParams: Promi
       </div>
       <nav className={`${s.spaceGrid} nl-desktop-only`} aria-label="Rubriques">
         {[
-          { href: "/espace/exercices", icon: Footprints, t: "Mes exercices", d: "Le programme du jour" },
-          { href: "/espace/duo", icon: Dog, t: "Mon duo", d: "Notre histoire et notre profil" },
-          { href: "/espace/rendez-vous", icon: CalendarDays, t: "Rendez-vous", d: "Dates et organisation" },
-          { href: "/espace/seances", icon: NotebookPen, t: "Mes séances", d: "Comptes rendus et retours" },
-          { href: "/espace/objectifs", icon: Target, t: "Nos objectifs", d: "Notre progression" },
-          { href: "/espace/forfait", icon: Wallet, t: "Mon forfait", d: "Séances et paiements" },
-          { href: "/espace/ressources", icon: FolderHeart, t: "Mes ressources", d: "Fiches et exercices" },
+          { href: "/espace-client/exercices", icon: Footprints, t: "Mes exercices", d: "Le programme du jour" },
+          { href: "/espace-client/duo", icon: Dog, t: "Mon duo", d: "Notre histoire et notre profil" },
+          { href: "/espace-client/rendez-vous", icon: CalendarDays, t: "Rendez-vous", d: "Dates et organisation" },
+          { href: "/espace-client/seances", icon: NotebookPen, t: "Mes séances", d: "Comptes rendus et retours" },
+          { href: "/espace-client/objectifs", icon: Target, t: "Nos objectifs", d: "Notre progression" },
+          { href: "/espace-client/forfait", icon: Wallet, t: "Mon forfait", d: "Séances et paiements" },
+          { href: "/espace-client/ressources", icon: FolderHeart, t: "Mes ressources", d: "Fiches et exercices" },
         ].map((x) => (
           <Card key={x.href} href={x.href} className={s.spaceCard}>
             <span style={{ color: "var(--nl-sage-deep)" }}>

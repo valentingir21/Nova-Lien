@@ -115,7 +115,7 @@ export async function inviteClient(clientId: string, dogId: string): Promise<R<{
     return fail(error?.message?.includes("already") ? "Un compte existe déjà avec cet e-mail sans être relié à ce dossier." : `Invitation impossible : ${error?.message ?? "erreur inconnue"}`);
   }
   const props = data.properties;
-  const link = `${origin}/auth/confirm?token_hash=${props.hashed_token}&type=${props.verification_type}&next=/connexion/definir-mot-de-passe`;
+  const link = `${origin}/auth/confirm?token_hash=${props.hashed_token}&type=${props.verification_type}&next=/connexion/definir-mot-de-passe&invitation=1`;
   await linkProfile(admin, data.user.id, clientId, c.first_name);
   // Envoi par Resend avec notre gabarit ; sans clé valide : statut « skipped » et lien à copier.
   const res = await sendNotification("email", {
@@ -313,13 +313,13 @@ async function notifyAppointment(id: string, what: "created" | "moved" | "cancel
     kind: `appointment_${what}`,
     title,
     body,
-    url: "/espace/rendez-vous",
+    url: "/espace-client/rendez-vous",
     section: "rendez-vous",
     dedupeKey: `appt:${what}:${a.id}:${a.starts_at}`,
     email:
       what === "created" && a.status === "to_confirm"
-        ? appointmentToConfirmEmail({ firstName: dog.clients.first_name, dogName: dog.name, startsAt: a.starts_at, place: a.place_label, url: `${appUrl()}/espace/rendez-vous` })
-        : clientEventEmail({ firstName: dog.clients.first_name, title, body, cta: "Voir mon agenda", url: `${appUrl()}/espace/rendez-vous` }),
+        ? appointmentToConfirmEmail({ firstName: dog.clients.first_name, dogName: dog.name, startsAt: a.starts_at, place: a.place_label, url: `${appUrl()}/espace-client/rendez-vous` })
+        : clientEventEmail({ firstName: dog.clients.first_name, title, body, cta: "Voir mon agenda", url: `${appUrl()}/espace-client/rendez-vous` }),
   });
   return res.status;
 }
@@ -556,7 +556,7 @@ export async function toggleAssignment(resourceId: string, dogId: string, on: bo
         kind: "resource_shared",
         title: "Nouvelle ressource partagée",
         body: `Amandine vous a partagé « ${res.title} ».`,
-        url: `/espace/ressources?fiche=${resourceId}`,
+        url: `/espace-client/ressources?fiche=${resourceId}`,
         section: "ressources",
         dedupeKey: `resource:${resourceId}:${dogId}`,
       });
@@ -609,7 +609,7 @@ export async function startPreview(dogId: string) {
   if (!(await guard())) redirect("/connexion");
   if (!uuid.safeParse(dogId).success) redirect("/admin");
   (await cookies()).set(PREVIEW_COOKIE, dogId, { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 2 });
-  redirect("/espace");
+  redirect("/espace-client");
 }
 
 /* =============================== Mode discret =============================== */
@@ -845,6 +845,6 @@ export async function saveArticle(id: string, raw: unknown): Promise<R> {
   const { error } = await supabase.from("resources").update({ content: content as unknown as import("@/lib/supabase/database.types").Json }).eq("id", id);
   if (error) return fail("La fiche n'a pas pu être enregistrée.");
   revalidatePath(`/admin/ressources/${id}`);
-  revalidatePath("/espace/ressources");
+  revalidatePath("/espace-client/ressources");
   return { ok: true };
 }

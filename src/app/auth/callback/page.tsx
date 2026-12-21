@@ -12,7 +12,7 @@ export default function AuthCallback() {
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const params = new URLSearchParams(window.location.search);
-    const next = safeNext(params.get("next"), "/espace");
+    const next = safeNext(params.get("next"), "/espace-client");
     const access_token = hash.get("access_token");
     const refresh_token = hash.get("refresh_token");
     if (hash.get("error")) {

@@ -14,7 +14,7 @@ test("cocher un exercice dans « Mes exercices » (anneau du jour mis à jour)",
   const ex = await exerciseId("Le rappel du quotidien");
   await service.from("exercise_logs").delete().eq("exercise_id", ex.id).eq("day", today()).eq("slot", 2);
   await login(page, "camille@demo.novalien.fr");
-  await page.goto("/espace/exercices");
+  await page.goto("/espace-client/exercices");
   const ring = page.getByRole("img", { name: /moments? sur \d+ aujourd'hui/ });
   const before = await ring.getAttribute("aria-label");
   await page.getByRole("button", { name: "Le rappel du quotidien, 2 sur 2 : cocher" }).click();
@@ -29,7 +29,7 @@ test("mode guidé jusqu'au ressenti", async ({ page }) => {
   const ex = await exerciseId("Marche en laisse détendue");
   await service.from("exercise_logs").delete().eq("exercise_id", ex.id).eq("day", today());
   await login(page, "camille@demo.novalien.fr");
-  await page.goto(`/espace/exercices/${ex.id}`);
+  await page.goto(`/espace-client/exercices/${ex.id}`);
   await page.getByRole("button", { name: "Je m'entraîne" }).click();
   const dialog = page.getByRole("dialog", { name: /Je m'entraîne/ });
   await expect(dialog.getByText("L'objectif")).toBeVisible();
@@ -54,7 +54,7 @@ test("mode guidé jusqu'au ressenti", async ({ page }) => {
 test("signaler un blocage : fiche « Pourquoi ça ne fonctionne pas ? » d'abord, puis message", async ({ page }) => {
   const ex = await exerciseId("Le rappel du quotidien");
   await login(page, "camille@demo.novalien.fr");
-  await page.goto(`/espace/exercices/${ex.id}#echanges`);
+  await page.goto(`/espace-client/exercices/${ex.id}#echanges`);
   await page.getByRole("button", { name: /Ça bloque/ }).click();
   const sheet = page.getByRole("dialog", { name: "Ça bloque" });
   await expect(sheet.getByText("Pourquoi ça ne fonctionne pas ?")).toBeVisible();
@@ -83,7 +83,7 @@ test("Amandine valide la demande de niveau, le jalon apparaît chez le client", 
   const clientCtx = await browser.newContext();
   const client = await clientCtx.newPage();
   await login(client, "camille@demo.novalien.fr");
-  await client.goto(`/espace/exercices/${ex.id}#historique`);
+  await client.goto(`/espace-client/exercices/${ex.id}#historique`);
   await expect(client.getByText("Nouveau niveau : Marche en laisse détendue")).toBeVisible();
   await client.getByRole("tab", { name: "Échanger avec Amandine" }).click();
   await expect(client.getByText("Niveau validé par Amandine")).toBeVisible();
@@ -112,7 +112,7 @@ test("Amandine répond à un échange, la réponse est visible dans la fiche", a
   const clientCtx = await browser.newContext();
   const client = await clientCtx.newPage();
   await login(client, "camille@demo.novalien.fr");
-  await client.goto(`/espace/exercices/${ex.id}#echanges`);
+  await client.goto(`/espace-client/exercices/${ex.id}#echanges`);
   await expect(client.getByText("Test e2e : oui, le timing est bon")).toBeVisible();
   await expect(client.getByText("Réponse d'Amandine").first()).toBeVisible();
   // Remise en état
@@ -127,18 +127,18 @@ test("plus aucune case à cocher dans le compte rendu", async ({ page }) => {
   const { reports } = await ids();
   const r2 = reports.find((r) => r.session_number === 2)!;
   await login(page, "camille@demo.novalien.fr");
-  await page.goto(`/espace/seances/${r2.id}`);
+  await page.goto(`/espace-client/seances/${r2.id}`);
   await expect(page.getByRole("heading", { name: "La prochaine étape" }).first()).toBeVisible();
   await expect(page.locator("article button[aria-pressed]")).toHaveCount(0);
   await page.getByRole("link", { name: "Les faire dans Mes exercices" }).click();
-  await expect(page).toHaveURL(/\/espace\/exercices$/);
+  await expect(page).toHaveURL(/\/espace-client\/exercices$/);
 });
 
 test("hors connexion : la coche attend le réseau puis se synchronise", async ({ page, context }) => {
   const ex = await exerciseId("Le rappel du quotidien");
   await service.from("exercise_logs").delete().eq("exercise_id", ex.id).eq("day", today()).eq("slot", 2);
   await login(page, "camille@demo.novalien.fr");
-  await page.goto("/espace/exercices");
+  await page.goto("/espace-client/exercices");
   await context.setOffline(true);
   await page.getByRole("button", { name: "Le rappel du quotidien, 2 sur 2 : cocher" }).click();
   await expect(page.getByText(/En attente de synchronisation \(1\)/)).toBeVisible();

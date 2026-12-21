@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check, Send } from "lucide-react";
-import { submitRequest } from "@/app/espace/request-actions";
+import { submitRequest } from "@/app/espace-client/request-actions";
 import { useToast } from "@/components/private/ui/Toast";
 import x from "@/components/private/exercises/exercises.module.css";
 import s from "./pages.module.css";

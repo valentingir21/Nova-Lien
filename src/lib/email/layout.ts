@@ -165,7 +165,7 @@ ${signatureHtml()}
 <!--[if mso]></td></tr></table><![endif]-->
 ${
   o.manageNotifications
-    ? `<p class="nl-muted" style="margin:16px 0 0;font-family:${EMAIL_FONT};font-size:12px;line-height:1.6;color:${C.muted};">Vous recevez cet e-mail pour votre accompagnement NOVA LIEN. <a href="${SITE_URL}/espace/compte#notifications" style="color:${C.sageDark};">Gérer ou couper mes notifications</a></p>`
+    ? `<p class="nl-muted" style="margin:16px 0 0;font-family:${EMAIL_FONT};font-size:12px;line-height:1.6;color:${C.muted};">Vous recevez cet e-mail pour votre accompagnement NOVA LIEN. <a href="${SITE_URL}/espace-client/compte#notifications" style="color:${C.sageDark};">Gérer ou couper mes notifications</a></p>`
     : ""
 }
 </td></tr>

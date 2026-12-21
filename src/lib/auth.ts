@@ -60,7 +60,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 export async function requireAdmin(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/connexion?next=/admin");
-  if (viewer.role !== "admin") redirect("/espace");
+  if (viewer.role !== "admin") redirect("/espace-client");
   return viewer;
 }
 
@@ -103,7 +103,7 @@ export type EspaceContext = {
  */
 export const getEspaceContext = cache(async (): Promise<EspaceContext> => {
   const viewer = await getViewer();
-  if (!viewer) redirect("/connexion?next=/espace");
+  if (!viewer) redirect("/connexion?next=/espace-client");
   const supabase = await createClient();
   const jar = await cookies();
 

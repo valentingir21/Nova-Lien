@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { BookOpenText, FileText, Heart, Image as ImageIcon, Link2, Search, Star, Video } from "lucide-react";
 import { Viewer, type ViewItem } from "@/components/private/media/Viewer";
-import { getResourceAccess, markResourcesSeen } from "@/app/espace/resource-actions";
-import { toggleFavorite } from "@/app/espace/request-actions";
+import { getResourceAccess, markResourcesSeen } from "@/app/espace-client/resource-actions";
+import { toggleFavorite } from "@/app/espace-client/request-actions";
 import { Badge, EmptyState } from "@/components/private/ui";
 import { useToast } from "@/components/private/ui/Toast";
 import f from "@/components/private/fields/fields.module.css";

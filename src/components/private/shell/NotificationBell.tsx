@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck } from "lucide-react";
-import { markNotificationsRead } from "@/app/espace/request-actions";
+import { markNotificationsRead } from "@/app/espace-client/request-actions";
 import { Sheet } from "@/components/private/exercises/Sheet";
 import s from "./shell.module.css";
 
@@ -55,7 +55,7 @@ export function NotificationBell({ items, readOnly }: { items: Notif[]; readOnly
             {items.map((n) => (
               <li key={n.id}>
                 <Link
-                  href={n.url ?? "/espace"}
+                  href={n.url ?? "/espace-client"}
                   className={`${s.notif} ${n.read_at ? "" : s.notifNew}`}
                   onClick={() => {
                     if (!n.read_at) read([n.id]);

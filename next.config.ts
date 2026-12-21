@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
     ];
     return [
       { source: "/:path*", headers: security },
-      ...["/espace/:path*", "/admin/:path*", "/connexion/:path*", "/auth/:path*"].map((source) => ({ source, headers: privateHeaders })),
+      ...["/espace-client/:path*", "/espace/:path*", "/admin/:path*", "/connexion/:path*", "/auth/:path*"].map((source) => ({ source, headers: privateHeaders })),
       { source: "/merci", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
     ];
   },
@@ -49,6 +49,9 @@ const nextConfig: NextConfig = {
       { source: "/:path*", has: [{ type: "host", value: "novalien.vercel.app" }], destination: "https://novalien.fr/:path*", statusCode: 301 },
       // Anciennes adresses du site
       { source: "/tarifs", destination: "/services#tarifs", statusCode: 301 },
+      // Ancienne adresse de l'espace client (liens des e-mails déjà envoyés, application installée).
+      { source: "/espace", destination: "/espace-client", statusCode: 308 },
+      { source: "/espace/:path*", destination: "/espace-client/:path*", statusCode: 308 },
     ];
   },
 };

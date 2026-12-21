@@ -15,7 +15,7 @@ async function notifyExercise(exerciseId: string, kind: "admin_reply" | "level_v
   const { data: ex } = await db.from("duo_exercises").select("dog_id, dogs(client_id)").eq("id", exerciseId).single();
   const clientId = (ex?.dogs as unknown as { client_id: string } | null)?.client_id;
   if (!ex || !clientId) return;
-  await notifyClient({ clientId, dogId: ex.dog_id, kind, title, body, url: `/espace/exercices/${exerciseId}${kind === "admin_reply" ? "#echanges" : "#historique"}`, section: "exercices" });
+  await notifyClient({ clientId, dogId: ex.dog_id, kind, title, body, url: `/espace-client/exercices/${exerciseId}${kind === "admin_reply" ? "#echanges" : "#historique"}`, section: "exercices" });
 }
 
 type R<T = object> = ({ ok: true } & T) | { ok: false; error: string };

@@ -8,14 +8,14 @@ test("isolation : un client ne peut pas ouvrir le compte rendu d'un autre", asyn
   const published = reports.find((r) => r.status === "published")!;
   await login(page, "julien@demo.novalien.fr");
   // Julien n'a pas fait sa première connexion : il est d'abord dirigé vers l'accueil de bienvenue.
-  await page.goto(`/espace/seances/${published.id}`);
+  await page.goto(`/espace-client/seances/${published.id}`);
   await expect(page.getByText("Séance 2 sur 5")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("Trois croisements réussis");
 });
 
 test("coche depuis l'accueil (bloc « Mes exercices du moment »), persistée après rechargement", async ({ page }) => {
   await login(page, "camille@demo.novalien.fr");
-  await page.goto("/espace");
+  await page.goto("/espace-client");
   const btn = () => page.getByRole("button", { name: /^Le rappel du quotidien, 2 sur 2/ });
   const before = await btn().getAttribute("aria-pressed");
   await btn().click();
@@ -31,7 +31,7 @@ test("coche depuis l'accueil (bloc « Mes exercices du moment »), persistée ap
 test("confirmation d'un rendez-vous par le client", async ({ page }) => {
   const { nala } = await ids();
   await login(page, "camille@demo.novalien.fr");
-  await page.goto("/espace/rendez-vous");
+  await page.goto("/espace-client/rendez-vous");
   await page.getByRole("button", { name: "Je confirme" }).first().click();
   await expect(page.getByText("Rendez-vous confirmé, merci !")).toBeVisible();
   const { data } = await service.from("appointments").select("id, status").eq("dog_id", nala).eq("status", "confirmed");
@@ -45,7 +45,7 @@ test("retour de séance du client, visible par l'admin", async ({ page, browser 
   const r2 = reports.find((r) => r.session_number === 2)!;
   await service.from("client_feedback").delete().eq("report_id", r2.id);
   await login(page, "camille@demo.novalien.fr");
-  await page.goto(`/espace/seances/${r2.id}#mon-retour`);
+  await page.goto(`/espace-client/seances/${r2.id}#mon-retour`);
   await page.getByRole("button", { name: "Remplir mon retour" }).click();
   const txt = page.getByLabel("En quelques mots");
   await txt.fill("Test e2e : très bonne semaine avec Nala.");
@@ -67,7 +67,7 @@ test("publication d'un compte rendu : invisible puis visible pour le client", as
   const { reports } = await ids();
   const draft = reports.find((r) => r.status === "draft")!;
   await login(page, "camille@demo.novalien.fr");
-  await page.goto(`/espace/seances/${draft.id}`);
+  await page.goto(`/espace-client/seances/${draft.id}`);
   await expect(page.locator("body")).not.toContainText("Rappels rapides et joyeux");
 
   const ctx = await browser.newContext();
@@ -78,7 +78,7 @@ test("publication d'un compte rendu : invisible puis visible pour le client", as
   await admin.getByRole("button", { name: "Publier" }).click();
   await expect(admin.getByText(/Publié/).first()).toBeVisible({ timeout: 15_000 });
 
-  await page.goto(`/espace/seances/${draft.id}`);
+  await page.goto(`/espace-client/seances/${draft.id}`);
   await expect(page.locator("body")).toContainText("Rappels rapides et joyeux");
 
   await service.from("session_reports").update({ status: "draft" }).eq("id", draft.id);
@@ -110,7 +110,7 @@ test("invitation puis première connexion avec consentement", async ({ page, bro
   await page.getByLabel("Nouveau mot de passe").fill(PASSWORD + "x");
   await page.getByLabel("Confirmez le mot de passe").fill(PASSWORD + "x");
   await page.getByRole("button", { name: "Enregistrer et continuer" }).click();
-  await expect(page).toHaveURL(/espace\/bienvenue/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/espace-client\/bienvenue/, { timeout: 20_000 });
   await page.getByRole("button", { name: "Continuer" }).click();
   const cont = page.getByRole("button", { name: "Continuer" });
   await expect(cont).toBeDisabled();

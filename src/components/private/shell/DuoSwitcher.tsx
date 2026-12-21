@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { selectDuo } from "@/app/espace/actions";
+import { selectDuo } from "@/app/espace-client/actions";
 import s from "./shell.module.css";
 
 /** Sélecteur de duo élégant, affiché seulement si le client a plusieurs chiens. */

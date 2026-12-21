@@ -7,7 +7,7 @@ import type { LogLite } from "@/lib/domain/exercises";
 import type { ExerciseView } from "@/lib/espace/exercise-types";
 import { levelName } from "@/lib/espace/exercise-types";
 import { newOpId } from "@/lib/offline/ops";
-import { attachLogMedia } from "@/app/espace/exercise-actions";
+import { attachLogMedia } from "@/app/espace-client/exercise-actions";
 import { Uploader } from "@/components/private/media/Uploader";
 import { useToast } from "@/components/private/ui/Toast";
 import { useExerciseSync } from "./SyncProvider";

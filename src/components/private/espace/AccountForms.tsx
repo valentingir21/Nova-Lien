@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { ExternalLink, Star, Trash2 } from "lucide-react";
-import { changePassword, requestDeletion, submitTestimonial } from "@/app/espace/actions";
+import { changePassword, requestDeletion, submitTestimonial } from "@/app/espace-client/actions";
 import { Button, ButtonLink } from "@/components/private/ui";
 import { useToast } from "@/components/private/ui/Toast";
 import f from "@/components/private/fields/fields.module.css";

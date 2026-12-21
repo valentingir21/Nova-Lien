@@ -24,7 +24,7 @@ export default async function TrainPage({ params }: { params: Promise<{ id: stri
       logs={logs}
       maxVideoMb={env.videoMaxMb}
       autoOpen
-      closeHref={`/espace/exercices/${ex.id}`}
+      closeHref={`/espace-client/exercices/${ex.id}`}
     />
   );
 }

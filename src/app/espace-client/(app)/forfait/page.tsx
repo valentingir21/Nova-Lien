@@ -85,7 +85,7 @@ export default async function ForfaitPage() {
                                 <span style={{ fontSize: 13, color: rep ? "var(--nl-sage-deep)" : "var(--nl-muted)", fontWeight: 600 }}>{rep ? "Compte rendu" : "En préparation"}</span>
                               </>
                             );
-                            return <li key={a.id}>{rep ? <Link href={`/espace/seances/${rep}`}>{label}</Link> : <span>{label}</span>}</li>;
+                            return <li key={a.id}>{rep ? <Link href={`/espace-client/seances/${rep}`}>{label}</Link> : <span>{label}</span>}</li>;
                           })}
                         </ul>
                       ) : null;

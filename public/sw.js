@@ -22,13 +22,13 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.mode !== "navigate") return;
   const url = new URL(req.url);
-  if (!url.pathname.startsWith("/espace") && !url.pathname.startsWith("/admin")) return;
+  if (!url.pathname.startsWith("/espace-client") && !url.pathname.startsWith("/admin")) return;
   event.respondWith(fetch(req).catch(() => caches.match(OFFLINE)));
 });
 
 // Notifications push : le contenu ne contient jamais de donnée sensible (titre, phrase, lien).
 self.addEventListener("push", (event) => {
-  let data = { title: "NOVA LIEN", body: "Un petit moment d'entraînement ?", url: "/espace/exercices", tag: "rappel" };
+  let data = { title: "NOVA LIEN", body: "Un petit moment d'entraînement ?", url: "/espace-client/exercices", tag: "rappel" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
@@ -47,7 +47,7 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || "/espace/exercices";
+  const target = (event.notification.data && event.notification.data.url) || "/espace-client/exercices";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) {

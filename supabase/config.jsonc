@@ -196,7 +196,8 @@
       "https://www.novalien.fr/**",
       "https://novalien.vercel.app/**",
       "https://novalien-git-espace-prive-valentingir21-6180s-projects.vercel.app/**",
-      "https://novalien-git-espace-tests-amandine-valentingir21-6180s-projects.vercel.app/**"
+      "https://novalien-git-espace-tests-amandine-valentingir21-6180s-projects.vercel.app/**",
+      "https://novalien-git-espace-client-valentingir21-6180s-projects.vercel.app/**"
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
@@ -276,7 +277,8 @@
       // Number of characters used in the email OTP.
       "otp_length": 8,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      // 24 h (maximum permis) : liens d'invitation, de mot de passe oublié et de connexion.
+      "otp_expiry": 86400,
 
       // Use a production-ready SMTP server
       // "smtp": {

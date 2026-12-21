@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Footprints, House, NotebookPen, Smartphone, X } from "lucide-react";
-import { markTourDone } from "@/app/espace/request-actions";
+import { markTourDone } from "@/app/espace-client/request-actions";
 import { Sheet } from "@/components/private/exercises/Sheet";
 import { InstallGuide } from "./InstallGuide";
 import x from "@/components/private/exercises/exercises.module.css";
@@ -41,7 +41,7 @@ export function GuidedTour({ dogName, firstName }: { dogName: string; firstName:
     setOpen(false);
     start(async () => {
       await markTourDone();
-      router.replace("/espace");
+      router.replace("/espace-client");
     });
   };
   return (

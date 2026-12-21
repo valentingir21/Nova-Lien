@@ -7,7 +7,7 @@ test("première connexion d'un client tout neuf : consentement, visite guidée, 
   const { data: c } = await service.from("clients").select("id").eq("email", "julien@demo.novalien.fr").single();
   await service.from("client_preferences").delete().eq("client_id", c!.id);
   await login(page, "julien@demo.novalien.fr");
-  await expect(page).toHaveURL(/espace\/bienvenue/);
+  await expect(page).toHaveURL(/espace-client\/bienvenue/);
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByText("J'ai lu et j'accepte").click();
   await page.getByRole("button", { name: "Continuer" }).click();
@@ -23,9 +23,9 @@ test("première connexion d'un client tout neuf : consentement, visite guidée, 
   await expect(page.getByRole("heading", { name: /L'espace de Ulysse/ })).toBeVisible();
   await expect(page.getByText("Pas d'exercice en cours")).toBeVisible();
   for (const [url, text] of [
-    ["/espace/seances", "Votre carnet est encore vierge"],
-    ["/espace/exercices", "Pas encore d'exercice"],
-    ["/espace/forfait", "Aucun forfait pour l'instant"],
+    ["/espace-client/seances", "Votre carnet est encore vierge"],
+    ["/espace-client/exercices", "Pas encore d'exercice"],
+    ["/espace-client/forfait", "Aucun forfait pour l'instant"],
   ]) {
     await page.goto(url);
     await expect(page.getByText(text).first()).toBeVisible();
@@ -40,7 +40,7 @@ test("« Je ne pourrai pas venir » : le client prévient, Amandine annule, le c
   const { nala } = await ids();
   const { data: next } = await service.from("appointments").select("id").eq("dog_id", nala).eq("status", "to_confirm").order("starts_at").limit(1).single();
   await login(page, "camille@demo.novalien.fr");
-  await page.goto("/espace/rendez-vous");
+  await page.goto("/espace-client/rendez-vous");
   await page.getByRole("button", { name: "Je ne pourrai pas venir" }).first().click();
   const sheet = page.getByRole("dialog", { name: "Je ne pourrai pas venir" });
   await sheet.getByLabel("Un mot pour Amandine (facultatif)").fill("Test e2e : imprévu au travail.");
@@ -142,7 +142,7 @@ test("mode discret : les notes privées disparaissent de l'admin", async ({ page
 
 test("visionneuse de fiche : plein écran, toutes les pages du PDF, fermeture par le geste retour", async ({ page }) => {
   await login(page, "camille@demo.novalien.fr");
-  await page.goto("/espace/ressources");
+  await page.goto("/espace-client/ressources");
   await page.getByRole("button", { name: "Ouvrir « Le rappel du quotidien »" }).click();
   const viewer = page.getByRole("dialog", { name: "Le rappel du quotidien" });
   await expect(viewer).toBeVisible();
@@ -154,7 +154,7 @@ test("visionneuse de fiche : plein écran, toutes les pages du PDF, fermeture pa
   expect(box!.width).toBeGreaterThanOrEqual(vp.width - 1);
   await page.goBack();
   await expect(viewer).toBeHidden();
-  await expect(page).toHaveURL(/espace\/ressources/);
+  await expect(page).toHaveURL(/espace-client\/ressources/);
   // Fiche rédigée en ligne : lue comme une page
   await page.getByRole("button", { name: "Ouvrir « Pourquoi ça ne fonctionne pas ? »" }).click();
   await expect(page.getByRole("heading", { name: "Trop de distractions" })).toBeVisible();

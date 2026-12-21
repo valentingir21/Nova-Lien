@@ -32,12 +32,13 @@ export function invitationEmail(p: { firstName: string; dogName: string; url: st
         `Bonjour ${esc(p.firstName)},`,
         `J'ai préparé votre espace privé : vous y retrouverez après chaque séance le compte rendu, vos exercices à cocher au fil des jours, les fiches pratiques et vos rendez-vous.`,
         `Pour y accéder, il vous suffit de choisir votre mot de passe.`,
+        `Ensuite, votre espace vous attend à tout moment à l'adresse <strong>novalien.fr/espace-client</strong>.`,
       ],
       cta: { label: "Créer mon mot de passe", url: p.url },
       audience: "invitation",
       footnote: "Ce lien est personnel et valable 24 heures. Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message.",
     }),
-    text: text([`Bonjour ${p.firstName},`, `Votre espace NOVA LIEN est prêt. Choisissez votre mot de passe : ${p.url}`]),
+    text: text([`Bonjour ${p.firstName},`, `Votre espace NOVA LIEN est prêt. Choisissez votre mot de passe : ${p.url}`, `Ensuite, votre espace vous attend à l'adresse https://novalien.fr/espace-client`]),
   };
 }
 

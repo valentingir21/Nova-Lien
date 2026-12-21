@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
     if (p.via_push) {
       const res = await sendPushToClient(
         p.client_id,
-        { title: `Un petit moment avec ${dogNames} ?`, body: titles.length ? `Au programme : ${titles.slice(0, 3).join(", ")}.` : "Votre programme du jour vous attend.", url: "/espace/exercices", tag: `rappel-${today}` },
+        { title: `Un petit moment avec ${dogNames} ?`, body: titles.length ? `Au programme : ${titles.slice(0, 3).join(", ")}.` : "Votre programme du jour vous attend.", url: "/espace-client/exercices", tag: `rappel-${today}` },
         { kind: "training_reminder", dedupeKey: `${dedupe}:push` },
       );
       r.push = res.status;
@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
         to: cl.email,
         relatedId: p.client_id,
         dedupeKey: `${dedupe}:email`,
-        email: trainingReminderEmail({ firstName: cl.first_name, dogName: dogNames, remaining: titles.slice(0, 5), url: `${appUrl()}/espace/exercices` }),
+        email: trainingReminderEmail({ firstName: cl.first_name, dogName: dogNames, remaining: titles.slice(0, 5), url: `${appUrl()}/espace-client/exercices` }),
       });
       r.email = res.status;
     }

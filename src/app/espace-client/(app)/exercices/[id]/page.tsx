@@ -58,7 +58,7 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
     <>
       <MarkRepliesRead exerciseId={ex.id} enabled={!readOnly && unreadReplies} />
       <div style={{ marginBottom: 12 }}>
-        <Link href="/espace/exercices" className={s.ghostBtn} style={{ minHeight: 40 }}>
+        <Link href="/espace-client/exercices" className={s.ghostBtn} style={{ minHeight: 40 }}>
           <ArrowLeft size={16} /> Mes exercices
         </Link>
       </div>
@@ -74,7 +74,7 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
         {ex.report && (
           <p className={s.origin}>
             Donné lors de la{" "}
-            <Link href={`/espace/seances/${ex.report.id}#devoirs`}>
+            <Link href={`/espace-client/seances/${ex.report.id}#devoirs`}>
               séance {ex.report.number && ex.report.total ? `${ex.report.number}/${ex.report.total} ` : ""}du {fmtLongYear(ex.report.date).replace(/^\S+ /, "")}
             </Link>
           </p>
@@ -86,7 +86,7 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
           ex.status === "active" ? (
             <>
               <TrainButton exercise={ex} dogId={duo.id} dogName={duo.name} today={today} household={data.household} logs={logsLite} maxVideoMb={env.videoMaxMb} />
-              <Link href="/espace/exercices" className={s.ghostBtn}>
+              <Link href="/espace-client/exercices" className={s.ghostBtn}>
                 Ma checklist
               </Link>
             </>
@@ -95,7 +95,7 @@ export default async function ExerciseSheet({ params }: { params: Promise<{ id: 
         unreadReplies={unreadReplies}
         how={
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
-        <SheetContent ex={ex} resourceHref={(id) => `/espace/ressources?fiche=${id}`} />
+        <SheetContent ex={ex} resourceHref={(id) => `/espace-client/ressources?fiche=${id}`} />
 
         {ex.type === "weekly" && ex.status === "active" && (
           <section className={s.section} style={{ marginTop: 14 }}>

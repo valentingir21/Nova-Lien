@@ -387,10 +387,10 @@ async function seedRetouches(p: {
   // Notifications de la cloche (2 non lues)
   must(
     await db.from("client_notifications").insert([
-      { client_id: p.camilleId, dog_id: p.nalaId, kind: "report_published", title: "Compte rendu de la séance 2/5 disponible", body: "Le carnet de Nala s'est enrichi, avec vos exercices jusqu'à la prochaine fois.", url: `/espace/seances/${p.r2}`, section: "seances", created_at: at(-6, "20:00"), read_at: at(-6, "21:10") },
-      { client_id: p.camilleId, dog_id: p.nalaId, kind: "level_validated", title: "Nouveau niveau validé", body: "Le rappel du quotidien : niveau 2, au jardin. Bravo à vous deux !", url: "/espace/exercices", section: "exercices", created_at: at(-7, "12:00"), read_at: at(-7, "18:00") },
-      { client_id: p.camilleId, dog_id: p.nalaId, kind: "appointment_created", title: "Nouveau rendez-vous proposé", body: "Pouvez-vous confirmer votre présence ?", url: "/espace/rendez-vous", section: "rendez-vous", created_at: at(-1, "18:30") },
-      { client_id: p.camilleId, dog_id: p.nalaId, kind: "resource_shared", title: "Nouvelle ressource partagée", body: "Amandine vous a partagé « Marcher en laisse détendue ».", url: `/espace/ressources?fiche=${p.resLaisse}`, section: "ressources", created_at: at(-1, "19:00") },
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "report_published", title: "Compte rendu de la séance 2/5 disponible", body: "Le carnet de Nala s'est enrichi, avec vos exercices jusqu'à la prochaine fois.", url: `/espace-client/seances/${p.r2}`, section: "seances", created_at: at(-6, "20:00"), read_at: at(-6, "21:10") },
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "level_validated", title: "Nouveau niveau validé", body: "Le rappel du quotidien : niveau 2, au jardin. Bravo à vous deux !", url: "/espace-client/exercices", section: "exercices", created_at: at(-7, "12:00"), read_at: at(-7, "18:00") },
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "appointment_created", title: "Nouveau rendez-vous proposé", body: "Pouvez-vous confirmer votre présence ?", url: "/espace-client/rendez-vous", section: "rendez-vous", created_at: at(-1, "18:30") },
+      { client_id: p.camilleId, dog_id: p.nalaId, kind: "resource_shared", title: "Nouvelle ressource partagée", body: "Amandine vous a partagé « Marcher en laisse détendue ».", url: `/espace-client/ressources?fiche=${p.resLaisse}`, section: "ressources", created_at: at(-1, "19:00") },
     ], { defaultToNull: false }),
     "notifications",
   );

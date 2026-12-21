@@ -22,7 +22,7 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
   // Première connexion : consentement et préférences d'abord.
   if (!ctx.preview) {
     const { data: prefs } = await supabase.from("client_preferences").select("onboarded_at").eq("client_id", ctx.client.id).maybeSingle();
-    if (!prefs?.onboarded_at) redirect("/espace/bienvenue");
+    if (!prefs?.onboarded_at) redirect("/espace-client/bienvenue");
   }
 
   const [photos, { count: toConfirm }, today, { data: notifs }] = await Promise.all([
@@ -40,15 +40,15 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
   const dotFor = (section: string) => unreadSections.has(section);
 
   const items: NavItem[] = [
-    { href: "/espace", label: "Accueil", icon: ic(House), tab: true, exact: true },
-    { href: "/espace/exercices", label: "Mes exercices", tabLabel: "Exercices", icon: ic(Footprints), tab: true, center: true, dot: remainingToday(today.plan) > 0 },
-    { href: "/espace/seances", label: "Mes séances", tabLabel: "Séances", icon: ic(NotebookPen), tab: true },
-    { href: "/espace/rendez-vous", label: "Agenda", icon: ic(CalendarDays), tab: true, count: toConfirm ?? 0, dot: dotFor("rendez-vous") },
-    { href: "/espace/duo", label: "Mon duo", icon: ic(Dog), dot: dotFor("duo") },
-    { href: "/espace/objectifs", label: "Nos objectifs", icon: ic(Target), dot: dotFor("objectifs") },
-    { href: "/espace/forfait", label: "Mon forfait", icon: ic(Wallet), dot: dotFor("forfait") },
-    { href: "/espace/ressources", label: "Mes ressources", icon: ic(FolderHeart), dot: dotFor("ressources") },
-    { href: "/espace/compte", label: "Mon compte", icon: ic(CircleUserRound), dot: dotFor("compte") },
+    { href: "/espace-client", label: "Accueil", icon: ic(House), tab: true, exact: true },
+    { href: "/espace-client/exercices", label: "Mes exercices", tabLabel: "Exercices", icon: ic(Footprints), tab: true, center: true, dot: remainingToday(today.plan) > 0 },
+    { href: "/espace-client/seances", label: "Mes séances", tabLabel: "Séances", icon: ic(NotebookPen), tab: true },
+    { href: "/espace-client/rendez-vous", label: "Agenda", icon: ic(CalendarDays), tab: true, count: toConfirm ?? 0, dot: dotFor("rendez-vous") },
+    { href: "/espace-client/duo", label: "Mon duo", icon: ic(Dog), dot: dotFor("duo") },
+    { href: "/espace-client/objectifs", label: "Nos objectifs", icon: ic(Target), dot: dotFor("objectifs") },
+    { href: "/espace-client/forfait", label: "Mon forfait", icon: ic(Wallet), dot: dotFor("forfait") },
+    { href: "/espace-client/ressources", label: "Mes ressources", icon: ic(FolderHeart), dot: dotFor("ressources") },
+    { href: "/espace-client/compte", label: "Mon compte", icon: ic(CircleUserRound), dot: dotFor("compte") },
   ];
   const duos = ctx.duos.map((d) => ({ id: d.id, name: d.name, photo: d.photo_path ? photos.get(d.photo_path) ?? null : null }));
 
@@ -91,7 +91,7 @@ export default async function EspaceAppLayout({ children }: { children: React.Re
       </div>
       <TabBar
         items={items}
-        moreHref="/espace/plus"
+        moreHref="/espace-client/plus"
         extra={
           <>
             <BackToSite />

@@ -22,7 +22,7 @@ export function Onboarding({ firstName, dogName, photo }: { firstName: string; d
   return (
     <div className={s.page}>
       <header className={s.head}>
-        <Brand href="/espace/bienvenue" />
+        <Brand href="/espace-client/bienvenue" />
       </header>
       <main className={s.main}>
         <div className={s.card}>

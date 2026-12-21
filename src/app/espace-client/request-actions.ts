@@ -76,7 +76,7 @@ export async function submitRequest(input: z.input<typeof requestSchema>): Promi
       });
     }
   }
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
   return { ok: true };
 }
 
@@ -90,7 +90,7 @@ export async function updateMyContact(input: { phone: string; address: string; p
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_my_contact", { p_phone: p.data.phone, p_address: p.data.address, p_preference: (p.data.preference ?? null) as unknown as string });
   if (error) return { ok: false, error: "Vos coordonnées n'ont pas pu être enregistrées." };
-  revalidatePath("/espace/duo");
+  revalidatePath("/espace-client/duo");
   return { ok: true };
 }
 
@@ -110,7 +110,7 @@ export async function checkinProblem(input: { problemId: string; dogId: string; 
     kind: "checkin",
     body: `${prob?.problem ?? "Problématique"} : ${prob?.mental_load ?? "?"} au bilan, ${p.data.value} aujourd'hui.`,
   });
-  revalidatePath("/espace/objectifs");
+  revalidatePath("/espace-client/objectifs");
   return { ok: true };
 }
 
@@ -125,7 +125,7 @@ export async function markNotificationsRead(ids: string[] | "all"): Promise<Resu
     q = q.in("id", ids);
   }
   await q;
-  revalidatePath("/espace", "layout");
+  revalidatePath("/espace-client", "layout");
   return { ok: true };
 }
 

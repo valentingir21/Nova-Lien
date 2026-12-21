@@ -137,7 +137,7 @@ export default async function ExercisesPage() {
               </div>
               <div className={s.doneList}>
                 {pausedByAmandine.map((e) => (
-                  <Link key={e.id} href={`/espace/exercices/${e.id}`} className={s.doneItem}>
+                  <Link key={e.id} href={`/espace-client/exercices/${e.id}`} className={s.doneItem}>
                     <div>
                       <p style={{ fontWeight: 650 }}>{e.title}</p>
                       <p>On le reprendra ensemble au bon moment.</p>
@@ -157,7 +157,7 @@ export default async function ExercisesPage() {
                     const days = new Set(data.logs.filter((l) => l.exercise_id === e.id).map((l) => l.day)).size;
                     const lvl = levelName(e);
                     return (
-                      <Link key={e.id} href={`/espace/exercices/${e.id}`} className={s.doneItem}>
+                      <Link key={e.id} href={`/espace-client/exercices/${e.id}`} className={s.doneItem}>
                         <div style={{ minWidth: 0 }}>
                           <p style={{ fontWeight: 650 }}>{e.title}</p>
                           <p>

@@ -68,7 +68,7 @@ export default async function ComptePage() {
         <h2 className={s.groupTitle} id="installer">Installer l&apos;application</h2>
         <Block icon={Smartphone} title="Sur votre téléphone">
           <InstallGuide />
-          <Link href="/espace?visite=1" className="nl-btn-inline" style={{ display: "inline-flex", gap: 6, alignItems: "center", minHeight: 44, marginTop: 14, textDecoration: "none" }}>
+          <Link href="/espace-client?visite=1" className="nl-btn-inline" style={{ display: "inline-flex", gap: 6, alignItems: "center", minHeight: 44, marginTop: 14, textDecoration: "none" }}>
             <Compass size={16} /> Revoir la visite guidée
           </Link>
         </Block>

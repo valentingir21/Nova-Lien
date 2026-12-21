@@ -9,8 +9,8 @@ describe("carte « À faire de votre côté »", () => {
   it("ordre : confirmer, puis réponses d'Amandine, puis retour de séance", () => {
     const t = todoItems({ appointmentToConfirm: appt, feedbackPending: { reportId: "r2", label: "séance 2/5" }, unreadReplies: [{ exerciseId: "e1", title: "Rappel" }] });
     expect(t.map((x) => x.kind)).toEqual(["confirm", "reply", "feedback"]);
-    expect(t[1].href).toBe("/espace/exercices/e1#echanges");
-    expect(t[2].href).toBe("/espace/seances/r2#mon-retour");
+    expect(t[1].href).toBe("/espace-client/exercices/e1#echanges");
+    expect(t[2].href).toBe("/espace-client/seances/r2#mon-retour");
   });
   it("une demande d'annulation en cours retire la confirmation", () => {
     expect(todoItems({ appointmentToConfirm: appt, feedbackPending: null, unreadReplies: [], cancellationPending: true })).toEqual([]);

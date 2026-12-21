@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requestOrigin } from "@/lib/url";
 import { getViewer } from "@/lib/auth";
-import { safeNext } from "@/lib/safe-next";
+import { landingFor, safeNext } from "@/lib/safe-next";
 
 export type AuthState = { error?: string; info?: string } | undefined;
 
@@ -29,8 +29,7 @@ export async function signInWithPassword(_: AuthState, form: FormData): Promise<
     };
   }
   const viewer = await getViewer();
-  const next = safeNext(form.get("next"));
-  redirect(next || (viewer?.role === "admin" ? "/admin" : "/espace"));
+  redirect(landingFor(viewer?.role, form.get("next")));
 }
 
 export async function sendMagicLink(_: AuthState, form: FormData): Promise<AuthState> {
@@ -38,7 +37,7 @@ export async function sendMagicLink(_: AuthState, form: FormData): Promise<AuthS
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();
   const origin = await requestOrigin();
-  const next = safeNext(form.get("next")) || "/espace";
+  const next = safeNext(form.get("next")) || "/espace-client";
   await supabase.auth.signInWithOtp({
     email: parsed.data,
     options: { shouldCreateUser: false, emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}` },
@@ -87,5 +86,5 @@ export async function setPassword(_: AuthState, form: FormData): Promise<AuthSta
     };
   }
   const viewer = await getViewer();
-  redirect(viewer?.role === "admin" ? "/admin" : "/espace");
+  redirect(viewer?.role === "admin" ? "/admin" : "/espace-client");
 }

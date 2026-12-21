@@ -15,12 +15,12 @@ export default async function PlusPage() {
   const { data: notifs } = await supabase.from("client_notifications").select("section").eq("client_id", client.id).is("read_at", null);
   const news = new Set((notifs ?? []).map((n) => n.section));
   const cards = [
-    { href: "/espace/duo", icon: Dog, t: "Mon duo", d: `La carte d'identité de ${duo.name}`, section: "duo", tone: "cream" },
-    { href: "/espace/objectifs", icon: Target, t: "Nos objectifs", d: "Le chemin parcouru ensemble", section: "objectifs", tone: "mist" },
-    { href: "/espace/forfait", icon: Wallet, t: "Mon forfait", d: "Séances et règlement", section: "forfait", tone: "white" },
-    { href: "/espace/ressources", icon: FolderHeart, t: "Mes ressources", d: "Fiches, vidéos, favoris", section: "ressources", tone: "cream" },
-    { href: "/espace/compte", icon: CircleUserRound, t: "Mon compte", d: "Notifications, sécurité, données", section: "compte", tone: "white" },
-    { href: "/espace/installer", icon: Smartphone, t: "Installer l'application", d: "Sur l'écran d'accueil du téléphone", section: "", tone: "mist" },
+    { href: "/espace-client/duo", icon: Dog, t: "Mon duo", d: `La carte d'identité de ${duo.name}`, section: "duo", tone: "cream" },
+    { href: "/espace-client/objectifs", icon: Target, t: "Nos objectifs", d: "Le chemin parcouru ensemble", section: "objectifs", tone: "mist" },
+    { href: "/espace-client/forfait", icon: Wallet, t: "Mon forfait", d: "Séances et règlement", section: "forfait", tone: "white" },
+    { href: "/espace-client/ressources", icon: FolderHeart, t: "Mes ressources", d: "Fiches, vidéos, favoris", section: "ressources", tone: "cream" },
+    { href: "/espace-client/compte", icon: CircleUserRound, t: "Mon compte", d: "Notifications, sécurité, données", section: "compte", tone: "white" },
+    { href: "/espace-client/installer", icon: Smartphone, t: "Installer l'application", d: "Sur l'écran d'accueil du téléphone", section: "", tone: "mist" },
   ];
   return (
     <>
