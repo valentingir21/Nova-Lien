@@ -55,7 +55,17 @@ Un client qui tapait /admin passait par la connexion, puis était renvoyé vers 
 5. **Lien trop vieux** (plus de 24 h) : le client voit « Ce lien a expiré, demandez à Amandine de vous renvoyer une invitation ». Vous cliquez sur « Renvoyer l'invitation » dans sa fiche. Une fois le compte activé, le bouton disparaît : le client utilise alors « Mot de passe oublié ».
 6. **Vous**, vous continuez d'utiliser novalien.fr/admin.
 
-## 4. Idées non appliquées
+## 4. Page « Continuer » (ajoutée le 21/12/2026, d106415)
 
-- **Lecteurs de liens des messageries pro** : certaines messageries (Outlook en entreprise, antivirus) « cliquent » sur les liens des e-mails pour les analyser. Le lien est alors consommé avant le client, qui voit « lien expiré ». Parade possible : une page intermédiaire avec un bouton « Continuer » avant de valider le lien. Gmail, iCloud et Orange ne le font pas.
-- Un bouton « Renvoyer un lien de connexion » dans la fiche d'un client déjà actif, pour l'aider sans passer par « Mot de passe oublié ».
+- Les liens d'invitation et de mot de passe oublié mènent d'abord à novalien.fr/connexion/continuer : un titre, une phrase et un bouton « Continuer ». Ouvrir la page ne consomme pas le lien ; seul le clic le fait.
+- Les messageries qui « ouvrent » les liens pour les analyser ne peuvent donc plus les épuiser avant le client (testé : lien ouvert deux fois sans clic, toujours valable).
+- Les messages d'expiration sont inchangés. Le lien de connexion par e-mail et les anciens e-mails déjà envoyés passent toujours par /auth/confirm.
+- Pas de bouton « Renvoyer un lien de connexion » pour un client actif : « Mot de passe oublié » suffit (décision de Valentin).
+
+## 5. Régions et temps de réponse (21/12/2026, fcf0aa4)
+
+- Supabase : eu-west-1, Irlande (Dublin). Vercel : offre Pro ; fonctions passées de Paris (cdg1) à Dublin (dub1) dans vercel.json.
+- Resend : région non vérifiable sans clé valide (la clé locale est refusée, celle de Vercel est masquée). À lire dans le tableau de bord Resend, Domains, novalien.fr, Region.
+- Mesures (médianes, depuis la France, 6 séries Paris et 6 séries Dublin dont 3 alternées) : /admin 490 → 443 ms ; dossiers 299 → 293 ms ; demandes 321 → 263 ms ; rendez-vous 358 → 253 ms ; comptes rendus 306 → 261 ms ; fiche d'un dossier 504 → 424 ms. Soit environ 15 % de mieux, avec beaucoup de variation d'une série à l'autre.
+- Formulaire : page /contact environ 40 ms (servie depuis le cache, inchangée) ; envoi réel 340 à 513 ms avant, 417 à 831 ms après (2 envois chacun, le premier après mise en ligne inclut un démarrage à froid) : pas de différence mesurable, l'envoi dépend surtout des deux e-mails Resend.
+- Piste non appliquée : le gros du temps de l'admin vient du nombre de requêtes enchaînées par page, pas de la distance. Les regrouper ou les lancer en parallèle ferait gagner davantage que la région.
