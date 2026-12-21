@@ -9,6 +9,7 @@ import s from "@/components/private/espace/pages.module.css";
 import { DeletionRequest, PasswordForm, TestimonialForm } from "@/components/private/espace/AccountForms";
 import { ReminderSettings } from "@/components/private/exercises/ReminderSettings";
 import { InstallGuide } from "@/components/private/espace/InstallGuide";
+import { GOOGLE_REVIEW_URL } from "@/lib/seo";
 
 export const metadata = { title: "Mon compte" };
 
@@ -77,7 +78,7 @@ export default async function ComptePage() {
           <p style={{ fontSize: 14.5, color: "var(--nl-body)", marginBottom: 14 }}>
             Votre expérience peut aider d&apos;autres duos à franchir le pas. C&apos;est facultatif, et toujours apprécié.
           </p>
-          <TestimonialForm readOnly={readOnly} defaultName={client.first_name} dogId={duo.id} googleUrl={settings?.google_review_url ?? null} existing={(testimonials ?? [])[0] ?? null} />
+          <TestimonialForm readOnly={readOnly} defaultName={client.first_name} dogId={duo.id} googleUrl={settings?.google_review_url || GOOGLE_REVIEW_URL} existing={(testimonials ?? [])[0] ?? null} />
         </Block>
 
         <h2 className={s.groupTitle}>Mes données</h2>

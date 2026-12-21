@@ -22,6 +22,7 @@ import { addDays, parisToUtc, parisYmd } from "../src/lib/domain/dates";
 import { exerciseMilestones, isoWeekday } from "../src/lib/domain/exercises";
 import { EXAMPLE_IDS, seedExampleTemplates } from "./seed-exercises";
 import { cleanupE2E } from "./e2e-cleanup";
+import { GOOGLE_REVIEW_URL } from "../src/lib/seo";
 
 export const DEMO_DOMAIN = "demo.novalien.fr";
 export const DEMO_PASSWORD = "NovaLien-demo-2026";
@@ -504,7 +505,7 @@ async function seed() {
 
   // Réglages -----------------------------------------------------------------
   must(
-    await db.from("settings").update({ google_review_url: "https://g.page/r/nova-lien-demo/review" }).eq("id", 1),
+    await db.from("settings").update({ google_review_url: GOOGLE_REVIEW_URL }).eq("id", 1),
     "settings",
   );
 

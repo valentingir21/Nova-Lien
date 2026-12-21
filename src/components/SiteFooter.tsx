@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { GOOGLE_MAPS_URL } from "@/lib/seo";
 
 export default function SiteFooter() {
   return (
@@ -109,6 +110,9 @@ export default function SiteFooter() {
             <FooterLink href="https://www.facebook.com/profile.php?id=61574337772678">
               Facebook
             </FooterLink>
+            <FooterLink href={GOOGLE_MAPS_URL}>
+              Voir les avis sur Google
+            </FooterLink>
           </FooterCol>
         </div>
 
@@ -168,6 +172,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <a
       href={href}
+      {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       style={{
         fontFamily: "var(--font-manrope), system-ui, sans-serif",
         fontSize: 14,

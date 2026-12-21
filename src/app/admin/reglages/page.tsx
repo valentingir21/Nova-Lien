@@ -10,6 +10,7 @@ import { Badge, Card, Notice, PageHeader } from "@/components/private/ui";
 import { AutosaveScope, FieldGrid, NumberField, TextField, YesNoField } from "@/components/private/fields/AutosaveField";
 import a from "@/components/private/admin/admin.module.css";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { GOOGLE_REVIEW_URL } from "@/lib/seo";
 
 export const metadata = { title: "Réglages" };
 
@@ -55,7 +56,7 @@ export default async function SettingsPage() {
               <TextField target={t("vat_mention")} label="Mention légale TVA" initial={s?.vat_mention ?? ""} />
               <YesNoField target={t("reminders_enabled")} label="Rappel automatique par e-mail deux jours avant chaque séance" initial={s?.reminders_enabled ?? true} />
               <TextField target={t("admin_notify_email")} label="Adresse qui reçoit les notifications (retours, confirmations)" type="email" initial={s?.admin_notify_email ?? null} hint={`Vide : ${CONTACT_EMAIL}`} />
-              <TextField target={t("google_review_url")} label="Lien de votre fiche Google (avis)" type="url" initial={s?.google_review_url ?? null} full />
+              <TextField target={t("google_review_url")} label="Lien de votre fiche Google (avis)" type="url" initial={s?.google_review_url || GOOGLE_REVIEW_URL} full />
             </FieldGrid>
           </AutosaveScope>
         </Card>

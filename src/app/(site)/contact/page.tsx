@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ZoneMap from "@/components/ZoneMap";
 import { TOWN_TAGS } from "@/lib/zone";
-import { JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
+import { GOOGLE_MAPS_URL, JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
 import ContactForm from "./ContactForm";
 import Eyebrow from "@/components/ui/Eyebrow";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -108,6 +108,8 @@ export default function ContactPage() {
               <a
                 key={i}
                 href={x.href}
+                target={x.href.startsWith("http") ? "_blank" : undefined}
+                rel={x.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 style={{
                   background: "#ffffff",
                   border: "1px solid #e8e4d4",
@@ -155,6 +157,30 @@ export default function ContactPage() {
               </a>
             ))}
           </div>
+          <a
+            href={GOOGLE_MAPS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ct-google"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              marginTop: 20,
+              fontFamily: "var(--font-manrope), system-ui, sans-serif",
+              fontSize: 14,
+              fontWeight: 600,
+              color: "#6b7a44",
+              textDecoration: "underline",
+              textUnderlineOffset: 4,
+            }}
+          >
+            Voir les avis sur Google
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
         </div>
       </section>
 

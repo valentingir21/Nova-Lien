@@ -24,6 +24,10 @@ export function JsonLd({ data }: { data: object }) {
 const PHONE_INTL = `+33${PHONE_DISPLAY.replace(/\s/g, "").slice(1)}`;
 export const INSTAGRAM_URL = "https://www.instagram.com/nova.lien_/";
 export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61574337772678";
+/** Fiche Google (Maps) d'Amandine, lien pour laisser un avis, et profil Zouaf. */
+export const GOOGLE_MAPS_URL = "https://maps.google.com/?cid=14260784862944000415";
+export const GOOGLE_REVIEW_URL = "https://g.page/r/CZ95C6ZGfOjFEBM/review";
+export const ZOUAF_URL = "https://zouaf.com/profil-professionnel/nova-lien-educatrice-et-comportementaliste-canin";
 
 export const PERSON = {
   "@type": "Person",
@@ -53,7 +57,8 @@ export const BUSINESS = {
     ...ALL_TOWNS.map((name) => ({ "@type": "City", name, containedInPlace: { "@type": "AdministrativeArea", name: "Côte-d'Or" } })),
     { "@type": "GeoCircle", geoMidpoint: { "@type": "GeoCoordinates", latitude: 47.322, longitude: 5.0415 }, geoRadius: 30000 },
   ],
-  sameAs: [INSTAGRAM_URL, FACEBOOK_URL],
+  hasMap: GOOGLE_MAPS_URL,
+  sameAs: [GOOGLE_MAPS_URL, INSTAGRAM_URL, FACEBOOK_URL, ZOUAF_URL],
 };
 
 export function breadcrumb(items: { name: string; path: string }[]) {
