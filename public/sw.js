@@ -4,7 +4,7 @@
  * Seule la page hors ligne et ses éléments statiques le sont.
  * Il reçoit aussi les notifications push (rappels d'entraînement).
  */
-const CACHE = "nl-offline-v2";
+const CACHE = "nl-offline-v3";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {

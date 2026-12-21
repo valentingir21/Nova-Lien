@@ -53,3 +53,4 @@ supabase/.branches/
 !.env.example
 public/pdf.worker.min.mjs
 !.env.test.example
+scripts/.icons-out/
