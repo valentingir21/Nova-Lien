@@ -11,7 +11,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { emailLayout, para, signatureHtml } from "../src/lib/email/layout";
 
-// Lien vérifié côté serveur par /auth/confirm (token_hash). RedirectTo contient déjà « ?next=… ».
+// RedirectTo (déjà muni de « ?next=… ») mène à /connexion/continuer pour l'invitation et le mot de passe
+// oublié (jeton consommé au clic sur « Continuer »), à /auth/confirm pour le lien de connexion.
 const link = (type: string) => `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=${type}`;
 
 const templates: Record<string, { title: string; preheader: string; body: string[]; cta: string; type: string; footnote: string }> = {

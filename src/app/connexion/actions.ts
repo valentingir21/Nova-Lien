@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requestOrigin } from "@/lib/url";
 import { getViewer } from "@/lib/auth";
 import { landingFor, safeNext } from "@/lib/safe-next";
+import { continueRedirect, isOtpType, linkErrorReason } from "@/lib/email-link";
 
 export type AuthState = { error?: string; info?: string } | undefined;
 
@@ -52,7 +53,7 @@ export async function sendReset(_: AuthState, form: FormData): Promise<AuthState
   const supabase = await createClient();
   const origin = await requestOrigin();
   await supabase.auth.resetPasswordForEmail(parsed.data, {
-    redirectTo: `${origin}/auth/confirm?next=/connexion/definir-mot-de-passe`,
+    redirectTo: continueRedirect(origin),
   });
   return { info: "Si un espace existe pour cette adresse, vous allez recevoir un e-mail pour choisir un nouveau mot de passe." };
 }
@@ -87,4 +88,17 @@ export async function setPassword(_: AuthState, form: FormData): Promise<AuthSta
   }
   const viewer = await getViewer();
   redirect(viewer?.role === "admin" ? "/admin" : "/espace-client");
+}
+
+/**
+ * Bouton « Continuer » de la page d'arrivée des liens e-mail : c'est seulement
+ * ici que le jeton est vérifié (et donc consommé), puis la session ouverte.
+ */
+export async function confirmEmailLink(link: { tokenHash: string; type: string; next: string; invitation: boolean }): Promise<AuthState> {
+  const expired = `/connexion?erreur=${linkErrorReason(link.type, link.invitation)}`;
+  if (!link.tokenHash || !isOtpType(link.type)) redirect(expired);
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ type: link.type, token_hash: link.tokenHash });
+  if (error) redirect(expired);
+  redirect(safeNext(link.next, "/espace-client"));
 }

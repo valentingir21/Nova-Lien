@@ -2,11 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
+import { linkErrorReason } from "@/lib/email-link";
 
 
 /**
- * Point d'arrivée des liens envoyés par e-mail (invitation, lien de connexion,
- * mot de passe oublié) : vérifie le jeton côté serveur et ouvre la session.
+ * Point d'arrivée du lien de connexion par e-mail (et des e-mails d'invitation
+ * ou de mot de passe oublié envoyés avant la page « Continuer », qui passent
+ * désormais par /connexion/continuer) : vérifie le jeton et ouvre la session.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -33,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   if (!ok) {
     // Lien expiré ou déjà utilisé : message adapté au type de lien, jamais d'erreur technique.
-    const reason = type === "invite" || searchParams.get("invitation") ? "invitation" : type === "recovery" ? "mot-de-passe" : "lien";
+    const reason = linkErrorReason(type, Boolean(searchParams.get("invitation")));
     return NextResponse.redirect(new URL(`/connexion?erreur=${reason}`, origin));
   }
   return NextResponse.redirect(new URL(next, origin));

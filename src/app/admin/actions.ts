@@ -14,6 +14,7 @@ import { afterReportPublished } from "@/lib/admin/publish";
 import { notifyClient } from "@/lib/notifications/notify";
 import { appointmentToConfirmEmail, clientEventEmail, invitationEmail } from "@/lib/notifications/templates";
 import { appUrl, requestOrigin } from "@/lib/url";
+import { continueRedirect, invitationLink } from "@/lib/email-link";
 
 type R<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 const uuid = z.string().uuid();
@@ -105,7 +106,7 @@ export async function inviteClient(clientId: string, dogId: string): Promise<R<{
   const { data: dog } = await supabase.from("dogs").select("name").eq("id", dogId).maybeSingle();
   const admin = createAdminClient();
   const origin = await requestOrigin();
-  const redirectTo = `${origin}/auth/confirm?next=/connexion/definir-mot-de-passe`;
+  const redirectTo = continueRedirect(origin, { invitation: true });
 
   // Compte déjà relié ? (relance : lien de (re)définition du mot de passe)
   const { data: existingProfile } = await admin.from("profiles").select("id").eq("client_id", clientId).maybeSingle();
@@ -115,7 +116,7 @@ export async function inviteClient(clientId: string, dogId: string): Promise<R<{
     return fail(error?.message?.includes("already") ? "Un compte existe déjà avec cet e-mail sans être relié à ce dossier." : `Invitation impossible : ${error?.message ?? "erreur inconnue"}`);
   }
   const props = data.properties;
-  const link = `${origin}/auth/confirm?token_hash=${props.hashed_token}&type=${props.verification_type}&next=/connexion/definir-mot-de-passe&invitation=1`;
+  const link = invitationLink(origin, props.hashed_token, props.verification_type);
   await linkProfile(admin, data.user.id, clientId, c.first_name);
   // Envoi par Resend avec notre gabarit ; sans clé valide : statut « skipped » et lien à copier.
   const res = await sendNotification("email", {
