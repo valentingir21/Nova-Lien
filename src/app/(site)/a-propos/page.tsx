@@ -15,6 +15,7 @@ import type { StaticImageData } from "next/image";
 import PawPattern from "@/components/ui/PawPattern";
 import Meaning from "@/components/sections/home/Meaning";
 import ParcoursSticky from "@/components/sections/about/ParcoursSticky";
+import ArrowIcon from "@/components/ui/ArrowIcon";
 
 export const metadata: Metadata = pageMeta({
   title: "Amandine Pinto, éducatrice canine à Dijon",
@@ -735,7 +736,7 @@ export default function AProposPage() {
                   flexShrink: 0,
                 }}
               >
-                →
+                <ArrowIcon size={15} />
               </span>
             </Link>
             <Link

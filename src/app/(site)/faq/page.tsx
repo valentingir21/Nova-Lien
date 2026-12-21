@@ -3,6 +3,7 @@ import Link from "next/link";
 import Eyebrow from "@/components/ui/Eyebrow";
 import PawPattern from "@/components/ui/PawPattern";
 import { JsonLd, breadcrumb, pageMeta } from "@/lib/seo";
+import ArrowIcon from "@/components/ui/ArrowIcon";
 
 export const metadata: Metadata = pageMeta({
   title: "Questions fréquentes sur l'éducation canine",
@@ -475,7 +476,7 @@ export default function FAQPage() {
                 flexShrink: 0,
               }}
             >
-              →
+              <ArrowIcon size={14} />
             </span>
           </Link>
         </div>

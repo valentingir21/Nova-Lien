@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import ArrowIcon from "@/components/ui/ArrowIcon";
 
 export default function Hero() {
   return (
@@ -130,7 +131,7 @@ export default function Hero() {
                     flexShrink: 0,
                   }}
                 >
-                  →
+                  <ArrowIcon size={14} />
                 </span>
               </Link>
               <Link

@@ -13,6 +13,7 @@ import CheckIcon from "@/components/ui/CheckIcon";
 import PawPattern from "@/components/ui/PawPattern";
 import HowItWorks from "@/components/sections/home/HowItWorks";
 import { publicCatalog } from "@/lib/catalog";
+import ArrowIcon from "@/components/ui/ArrowIcon";
 
 export const metadata: Metadata = pageMeta({
   title: "Prestations et tarifs : éducation chiot, rééducation, bilan",
@@ -368,7 +369,7 @@ export default async function ServicesPage() {
                       flexShrink: 0,
                     }}
                   >
-                    →
+                    <ArrowIcon size={13} />
                   </span>
                 </Link>
               </div>
@@ -841,7 +842,7 @@ export default async function ServicesPage() {
                   flexShrink: 0,
                 }}
               >
-                →
+                <ArrowIcon size={12} />
               </span>
             </Link>
           </div>
