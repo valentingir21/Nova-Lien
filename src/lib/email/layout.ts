@@ -26,6 +26,13 @@ export const EMAIL_FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 /** Adresse publique et stable du logo (PNG carré 192 × 192, coins transparents). */
 export const EMAIL_LOGO_URL = `${SITE_URL}/email/logo-nova-lien.png`;
 
+/**
+ * Logo : taille fixe, et si l'image est bloquée, un rond vert clair avec « Nova Lien »
+ * en vert foncé et gras (texte alternatif stylé) au lieu d'une icône d'image cassée.
+ */
+const logoStyle = (s: number) =>
+  `display:block;width:${s}px;height:${s}px;border:0;border-radius:50%;background-color:#dde2ce;color:${C.sageDark};font-family:${EMAIL_FONT};font-size:${Math.round(s * 0.21)}px;font-weight:700;line-height:${Math.floor(s / 2) - 1}px;text-align:center;`;
+
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
@@ -66,7 +73,7 @@ export function signatureHtml(opts: { logoSize?: number; withRule?: boolean } = 
   const rule = opts.withRule ? `<div style="border-top:1px solid ${C.sage};margin:0 0 14px;line-height:0;font-size:0;width:320px;max-width:100%;">&nbsp;</div>` : "";
   return `${rule}<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
 <tr>
-<td valign="middle" style="padding:0 14px 0 0;width:${s}px;"><a href="${SITE_URL}" style="text-decoration:none;"><img src="${EMAIL_LOGO_URL}" width="${s}" height="${s}" alt="Nova Lien" style="display:block;width:${s}px;height:${s}px;border:0;border-radius:50%;"></a></td>
+<td valign="middle" style="padding:0 14px 0 0;width:${s}px;"><a href="${SITE_URL}" style="text-decoration:none;"><img src="${EMAIL_LOGO_URL}" width="${s}" height="${s}" alt="Nova Lien" style="${logoStyle(s)}"></a></td>
 <td valign="middle" style="padding:0;font-family:${EMAIL_FONT};">
 <div class="nl-ink" style="font-size:15px;line-height:1.35;font-weight:700;color:${C.ink};">Amandine Pinto</div>
 <div class="nl-text" style="font-size:13px;line-height:1.5;color:${C.body};">Éducatrice canine comportementaliste</div>
