@@ -1,0 +1,61 @@
+# Parcours client : état des lieux, adresse /espace-client, invitations (21/12/2026)
+
+## 1. État des lieux (avant les changements)
+
+### Adresses d'accès
+
+| Adresse | Pour qui | Sans être connecté | Après connexion |
+|---|---|---|---|
+| novalien.fr/admin | Amandine | page de connexion | tableau de bord admin |
+| novalien.fr/espace | les clients | page de connexion | espace du client |
+| novalien.fr/connexion | tout le monde | formulaire de connexion | admin → /admin, client → /espace |
+
+Un client qui tapait /admin passait par la connexion, puis était renvoyé vers son espace. Il n'a jamais pu voir l'admin : chaque page et chaque action de l'admin vérifie le rôle.
+
+### Parcours d'une invitation
+
+1. Amandine ouvre la fiche du dossier et clique sur **« Inviter »** (il faut l'e-mail du client dans la fiche).
+2. Le site crée le compte du client, le relie au dossier et envoie l'e-mail **« Votre espace NOVA LIEN est prêt »**. Cet e-mail est le gabarit NOVA LIEN envoyé par Resend, **pas** le modèle « invite » de Supabase. Ce modèle Supabase ne sert que de secours : si Resend ne répondait plus, Amandine verrait un bouton « Copier le lien d'invitation » pour l'envoyer elle-même.
+3. Le client clique sur **« Créer mon mot de passe »**. Il arrive sur la page **« Choisissez votre mot de passe »** (novalien.fr/connexion/definir-mot-de-passe).
+4. Règles du mot de passe : **10 caractères minimum, au moins une lettre et un chiffre**, et la confirmation doit être identique. Supabase applique les mêmes règles de son côté.
+5. Écran **« Bienvenue »** en 3 étapes : présentation, accord sur l'utilisation des données (obligatoire), choix des notifications. Ensuite, l'espace s'ouvre et le dossier passe « actif » dans l'admin.
+
+### Durée de validité des liens
+
+- Tous les liens envoyés par e-mail (invitation, mot de passe oublié, lien de connexion) duraient **1 heure** (réglage Supabase `otp_expiry` = 3600 secondes).
+- **Problème** : l'e-mail d'invitation annonçait « valable 24 heures ». Un client qui l'ouvrait le lendemain tombait sur un lien expiré.
+
+### Lien expiré ou déjà utilisé
+
+- Pas d'erreur technique : retour à la page de connexion avec « Ce lien n'est plus valide (il a peut-être déjà servi ou a expiré). Connectez-vous ou demandez un nouveau lien. ».
+- Ce message ne disait pas au client de s'adresser à Amandine.
+
+### Renvoyer une invitation
+
+- Oui : le bouton **« Renvoyer l'invitation »** est sur la fiche du dossier tant que le client n'a pas terminé l'écran « Bienvenue ». Le tableau de bord liste les invitations « pas encore activées ».
+- Après un renvoi, l'ancien e-mail reste utilisable lui aussi. Dès qu'un des deux liens a servi, l'autre ne marche plus.
+
+## 2. Ce qui change
+
+- **Adresse client : novalien.fr/espace-client.** Toutes les pages de l'espace client y sont (séances, exercices, agenda…). Les anciennes adresses /espace… redirigent automatiquement (liens des e-mails déjà envoyés, application installée sur un téléphone).
+- **Arrivée après connexion selon le rôle** : Amandine arrive toujours sur l'admin, un client toujours sur son espace. Un client qui tape /admin arrive directement sur son espace. Amandine qui tape /espace-client arrive sur l'admin.
+- **Les e-mails** (compte rendu publié, rendez-vous, rappels, « Gérer mes notifications ») mènent à /espace-client. Après une invitation ou un « mot de passe oublié », le client arrive sur /espace-client une fois son mot de passe choisi. L'e-mail d'invitation donne aussi l'adresse : « Ensuite, votre espace vous attend à tout moment à l'adresse novalien.fr/espace-client. »
+- **Liens valables 24 heures** (le maximum permis par Supabase). Supabase n'a qu'un seul réglage pour tous les liens envoyés par e-mail : l'invitation, le mot de passe oublié et le lien de connexion passent tous à 24 h. Les textes « valable une heure » ont été corrigés. Chaque lien ne sert qu'une fois.
+- **Lien expiré ou déjà utilisé** :
+  - invitation : « Ce lien a expiré, demandez à Amandine de vous renvoyer une invitation. Si vous avez déjà choisi votre mot de passe, connectez-vous simplement ci-dessous. »
+  - mot de passe oublié : « Ce lien a expiré ou a déjà servi. Demandez-en un nouveau avec « Mot de passe oublié ». »
+- **Discrétion** : /espace-client est en noindex, absent du sitemap, et le site public n'a aucun nouveau lien vers lui.
+
+## 3. Le parcours client, à expliquer à Amandine
+
+1. **Vous invitez** : fiche du dossier, bouton « Inviter ». Le client reçoit « Votre espace NOVA LIEN est prêt ».
+2. **Le client clique** sur « Créer mon mot de passe » dans les 24 heures, choisit son mot de passe (10 caractères, une lettre et un chiffre), puis passe l'écran « Bienvenue ». Le dossier devient « actif » chez vous.
+3. **Ensuite**, il revient quand il veut sur **novalien.fr/espace-client**, avec son e-mail et son mot de passe. Il ne voit que son propre dossier.
+4. **Mot de passe oublié** : sur la page de connexion, « Mot de passe oublié ? ». Il reçoit un e-mail, choisit un nouveau mot de passe et retrouve son espace.
+5. **Lien trop vieux** (plus de 24 h) : le client voit « Ce lien a expiré, demandez à Amandine de vous renvoyer une invitation ». Vous cliquez sur « Renvoyer l'invitation » dans sa fiche. Une fois le compte activé, le bouton disparaît : le client utilise alors « Mot de passe oublié ».
+6. **Vous**, vous continuez d'utiliser novalien.fr/admin.
+
+## 4. Idées non appliquées
+
+- **Lecteurs de liens des messageries pro** : certaines messageries (Outlook en entreprise, antivirus) « cliquent » sur les liens des e-mails pour les analyser. Le lien est alors consommé avant le client, qui voit « lien expiré ». Parade possible : une page intermédiaire avec un bouton « Continuer » avant de valider le lien. Gmail, iCloud et Orange ne le font pas.
+- Un bouton « Renvoyer un lien de connexion » dans la fiche d'un client déjà actif, pour l'aider sans passer par « Mot de passe oublié ».

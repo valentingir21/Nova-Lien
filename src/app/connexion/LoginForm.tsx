@@ -10,6 +10,8 @@ import s from "./connexion.module.css";
 
 export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
   const [mode, setMode] = useState<"password" | "magic">("password");
+  // L'e-mail est gardé après une erreur (sinon React vide le formulaire à chaque envoi).
+  const [email, setEmail] = useState("");
   const [pwState, pwAction, pwPending] = useActionState<AuthState, FormData>(signInWithPassword, undefined);
   const [mlState, mlAction, mlPending] = useActionState<AuthState, FormData>(sendMagicLink, undefined);
   const state = mode === "password" ? pwState : mlState;
@@ -42,7 +44,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           <label htmlFor="email" className={f.label}>
             Adresse e-mail
           </label>
-          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" required className={f.input} />
+          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" required className={f.input} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         {mode === "password" ? (
           <>
