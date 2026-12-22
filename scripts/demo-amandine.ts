@@ -7,15 +7,17 @@
  *   npm run demo:amandine:supprimer          ESSAI À BLANC : liste ce qui serait supprimé, ne supprime rien
  *   npm run demo:amandine:supprimer -- --oui supprime uniquement ce dossier
  *
- * L'invitation n'est PAS envoyée : Amandine l'envoie depuis l'admin pour tester le parcours complet.
+ * L'invitation n'est PAS envoyée : elle part depuis l'admin (bouton « Inviter ») pour tester le parcours complet.
  * La suppression retire aussi le compte de connexion créé par cette invitation (même adresse).
+ *
+ * Adresse de la cliente d'exemple : variable DEMO_CLIENT_EMAIL de .env.local (boîte de Valentin),
+ * jamais écrite dans le dépôt, qui est public.
  */
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/lib/supabase/database.types";
 import { addDays, parisToUtc, parisYmd } from "../src/lib/domain/dates";
 import { EXAMPLE_IDS } from "./seed-exercises";
 
-export const DEMO_CLIENT_EMAIL = "amandine.novalien+client@gmail.com";
 const DEMO_RESOURCE_TITLE = "Bien démarrer le tapis de relaxation (démo)";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -24,6 +26,14 @@ if (!url || !key) {
   console.error("NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SECRET_KEY sont requis (.env.local).");
   process.exit(1);
 }
+const DEMO_CLIENT_EMAIL: string = (() => {
+  const email = process.env.DEMO_CLIENT_EMAIL?.trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    console.error("DEMO_CLIENT_EMAIL est requis dans .env.local (adresse qui reçoit les e-mails de « Camille DÉMO »).");
+    process.exit(1);
+  }
+  return email;
+})();
 const db = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
 function must<R extends { data: unknown; error: unknown }>(res: R, what: string): NonNullable<R["data"]> {

@@ -11,7 +11,7 @@ Comptez environ 1 heure. Vous pouvez vous arrêter et reprendre plus tard.
 - **L'adresse à utiliser** : celle que Valentin vous envoie (version de test du site).
 - **Votre compte** : votre adresse amandine.novalien@gmail.com et le mot de passe que vous avez choisi.
 - **Un dossier d'exemple vous attend** : « Oslo (démo) & Camille DÉMO ». Tout y est inventé. Vous pouvez tout modifier, rien ne compte dans vos chiffres et rien n'apparaît sur le site.
-- **L'adresse de la cliente d'exemple** est amandine.novalien+client@gmail.com. Les e-mails envoyés à « Camille DÉMO » arrivent donc **dans votre propre boîte Gmail**.
+- **L'adresse de la cliente d'exemple** est celle de Valentin (depuis le 22/12/2026). Les e-mails envoyés à « Camille DÉMO » (invitation, mot de passe oublié) arrivent donc **chez Valentin**, qui fait le test côté cliente.
 - **Pour jouer la cliente**, utilisez votre téléphone (ou une fenêtre de navigation privée sur l'ordinateur). Sinon, vous resteriez connectée en tant qu'administratrice.
 
 ---
@@ -84,7 +84,7 @@ Mes remarques :
 
 ## Partie 5 : mot de passe oublié (côté cliente, sur téléphone)
 
-- [ ] Sur la page de connexion, j'appuie sur « Mot de passe oublié ? » et je saisis amandine.novalien+client@gmail.com.
+- [ ] (Valentin) Sur la page de connexion, j'appuie sur « Mot de passe oublié ? » et je saisis l'adresse du dossier Camille DÉMO.
 - [ ] Je reçois l'e-mail « Choisir un nouveau mot de passe » et je choisis un nouveau mot de passe.
 - [ ] Je me reconnecte avec ce nouveau mot de passe.
 
