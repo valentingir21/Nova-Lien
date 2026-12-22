@@ -15,7 +15,7 @@ import { emailLayout, para, signatureHtml } from "../src/lib/email/layout";
 // oublié (jeton consommé au clic sur « Continuer »), à /auth/confirm pour le lien de connexion.
 const link = (type: string) => `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=${type}`;
 
-const templates: Record<string, { title: string; preheader: string; body: string[]; cta: string; type: string; footnote: string }> = {
+const templates: Record<string, { title: string; preheader: string; body: string[]; cta: string; type: string; footnote: string; url?: string }> = {
   invite: {
     title: "Votre espace NOVA LIEN est prêt",
     preheader: "Choisissez votre mot de passe pour accéder à votre espace.",
@@ -44,6 +44,16 @@ const templates: Record<string, { title: string; preheader: string; body: string
     type: "email",
     footnote: "Ce lien est valable 24 heures et ne peut servir qu'une fois.",
   },
+  // Changement d'adresse : aucune adresse de retour n'est fournie par le site, le lien part donc de l'adresse du site.
+  email_change: {
+    title: "Confirmez votre nouvelle adresse e-mail",
+    preheader: "Confirmez le changement d'adresse de votre espace NOVA LIEN.",
+    body: ["Vous avez demandé à changer l'adresse e&#8209;mail de votre espace NOVA LIEN pour <strong>{{ .NewEmail }}</strong>. Cliquez sur le bouton ci-dessous pour confirmer ce changement."],
+    cta: "Confirmer ma nouvelle adresse",
+    type: "email_change",
+    url: "{{ .SiteURL }}/auth/confirm?next=/espace-client/compte&token_hash={{ .TokenHash }}&type=email_change",
+    footnote: "Ce lien est valable 24 heures. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message&nbsp;: votre adresse reste inchangée.",
+  },
   confirmation: {
     title: "Confirmez votre adresse e-mail",
     preheader: "Confirmez votre adresse pour activer votre espace NOVA LIEN.",
@@ -55,7 +65,7 @@ const templates: Record<string, { title: string; preheader: string; body: string
 };
 
 for (const [name, t] of Object.entries(templates)) {
-  const html = emailLayout({ preheader: t.preheader, title: t.title, body: t.body.map((p) => para(p)).join("\n"), cta: { label: t.cta, url: link(t.type) }, footnote: t.footnote });
+  const html = emailLayout({ preheader: t.preheader, title: t.title, body: t.body.map((p) => para(p)).join("\n"), cta: { label: t.cta, url: t.url ?? link(t.type) }, footnote: t.footnote });
   writeFileSync(`supabase/templates/${name}.html`, html);
   console.log(`supabase/templates/${name}.html`, html.length, "caractères");
 }

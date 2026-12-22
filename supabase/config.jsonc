@@ -296,7 +296,8 @@
       "invite": { "subject": "Votre espace NOVA LIEN est prêt", "content_path": "./supabase/templates/invite.html" },
       "recovery": { "subject": "Choisir un nouveau mot de passe", "content_path": "./supabase/templates/recovery.html" },
       "magic_link": { "subject": "Votre lien de connexion NOVA LIEN", "content_path": "./supabase/templates/magic_link.html" },
-      "confirmation": { "subject": "Confirmez votre adresse e-mail", "content_path": "./supabase/templates/confirmation.html" }
+      "confirmation": { "subject": "Confirmez votre adresse e-mail", "content_path": "./supabase/templates/confirmation.html" },
+      "email_change": { "subject": "Confirmez votre nouvelle adresse e-mail", "content_path": "./supabase/templates/email_change.html" }
       },
 
       // Uncomment to customize notification email template
