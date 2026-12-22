@@ -195,8 +195,6 @@
       "https://novalien.fr/**",
       "https://www.novalien.fr/**",
       "https://novalien.vercel.app/**",
-      "https://novalien-git-espace-prive-valentingir21-6180s-projects.vercel.app/**",
-      "https://novalien-git-espace-tests-amandine-valentingir21-6180s-projects.vercel.app/**",
       "https://novalien-git-espace-client-valentingir21-6180s-projects.vercel.app/**"
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).

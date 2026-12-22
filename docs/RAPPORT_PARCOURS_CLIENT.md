@@ -65,7 +65,10 @@ Un client qui tapait /admin passait par la connexion, puis était renvoyé vers 
 ## 5. Régions et temps de réponse (21/12/2026, fcf0aa4)
 
 - Supabase : eu-west-1, Irlande (Dublin). Vercel : offre Pro ; fonctions passées de Paris (cdg1) à Dublin (dub1) dans vercel.json.
-- Resend : région non vérifiable sans clé valide (la clé locale est refusée, celle de Vercel est masquée). À lire dans le tableau de bord Resend, Domains, novalien.fr, Region.
+- Resend : eu-west-1, Irlande (confirmé par Valentin dans le tableau de bord Resend le 22/12/2026). La politique de confidentialité l'indique, en précisant que Resend reste une société américaine.
 - Mesures (médianes, depuis la France, 6 séries Paris et 6 séries Dublin dont 3 alternées) : /admin 490 → 443 ms ; dossiers 299 → 293 ms ; demandes 321 → 263 ms ; rendez-vous 358 → 253 ms ; comptes rendus 306 → 261 ms ; fiche d'un dossier 504 → 424 ms. Soit environ 15 % de mieux, avec beaucoup de variation d'une série à l'autre.
 - Formulaire : page /contact environ 40 ms (servie depuis le cache, inchangée) ; envoi réel 340 à 513 ms avant, 417 à 831 ms après (2 envois chacun, le premier après mise en ligne inclut un démarrage à froid) : pas de différence mesurable, l'envoi dépend surtout des deux e-mails Resend.
-- Piste non appliquée : le gros du temps de l'admin vient du nombre de requêtes enchaînées par page, pas de la distance. Les regrouper ou les lancer en parallèle ferait gagner davantage que la région.
+
+## 6. Idées non appliquées
+
+- **Accélérer l'admin en regroupant les requêtes** : le gros du temps de chaque page de l'admin vient du nombre de requêtes à la base enchaînées l'une après l'autre, plus que de la distance avec Supabase. Les lancer en parallèle ou les regrouper ferait gagner davantage que le changement de région. Reporté à plus tard (décision de Valentin, 22/12/2026).
