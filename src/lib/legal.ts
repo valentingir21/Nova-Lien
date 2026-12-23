@@ -29,9 +29,9 @@ export const LEGAL = {
   },
   /**
    * Médiateur de la consommation (articles L612-1 et suivants du Code de la consommation).
-   * À remplir UNIQUEMENT après l'adhésion effective d'Amandine. Bloc masqué tant que le nom est vide.
+   * Adhésion d'Amandine à CM2C confirmée par Valentin le 23/12/2026. Bloc masqué si le nom est vide.
    */
-  mediator: { name: "", address: "", website: "" },
+  mediator: { name: "CM2C", address: "49 rue de Ponthieu, 75008 Paris", website: "https://www.cm2c.net" },
   /** Crédits des photos qui ne viennent pas d'Amandine (auteur, source, licence). Masqué si vide. */
   photoCredits: [] as { photo: string; credit: string }[],
 };

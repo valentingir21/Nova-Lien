@@ -101,15 +101,21 @@ export default function MentionsLegalesPage() {
           <div style={sectionStyle}>
             <h2 style={h2Style}>Médiation de la consommation</h2>
             <p style={pStyle}>
-              Conformément aux articles L612-1 et suivants du Code de la consommation, en cas de litige non résolu après une réclamation écrite adressée à {LEGAL.tradeName}, vous pouvez recourir gratuitement au médiateur de la consommation suivant&nbsp;:
+              En cas de litige, le client adresse d&apos;abord une réclamation écrite à {LEGAL.tradeName}, à{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} style={linkStyle}>{CONTACT_EMAIL}</a>. Si la réponse ne le satisfait pas
+              ou en l&apos;absence de réponse, il peut saisir gratuitement, dans l&apos;année suivant sa réclamation, le
+              médiateur de la consommation&nbsp;: {m.name}
+              {m.address && <>, {m.address}</>}
+              {m.website && (
+                <>
+                  ,{" "}
+                  <a href={m.website} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                    {m.website}
+                  </a>
+                </>
+              )}
+              .
             </p>
-            <p style={pStyle}><strong>{m.name}</strong></p>
-            {m.address && <p style={pStyle}>{m.address}</p>}
-            {m.website && (
-              <p style={pStyle}>
-                <a href={m.website} style={linkStyle}>{m.website.replace(/^https?:\/\//, "")}</a>
-              </p>
-            )}
           </div>
         )}
 

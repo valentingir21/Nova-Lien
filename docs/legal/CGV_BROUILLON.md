@@ -176,10 +176,7 @@ Nova Lien traite les données personnelles du client et de son foyer pour l'exé
 
 **14.1 Réclamation.** Toute réclamation est adressée par écrit à Nova Lien : [À COMPLÉTER : e-mail] ou [À COMPLÉTER : adresse postale]. Nova Lien s'engage à répondre dans un délai de **[À COMPLÉTER]**.
 
-**14.2 Médiation.** Conformément aux articles L612-1 et suivants du Code de la consommation, si la réclamation n'a pas abouti, le client peut recourir gratuitement au médiateur de la consommation dont relève Nova Lien, dans un délai d'un an à compter de sa réclamation écrite **[À VALIDER : article L612-2]** :
-- Nom : **[À COMPLÉTER : médiateur référencé par la CECMC, après signature d'une convention]**
-- Adresse postale : **[À COMPLÉTER]**
-- Site internet : **[À COMPLÉTER]**
+**14.2 Médiation.** En cas de litige, le client adresse d'abord une réclamation écrite à Nova Lien, à amandine.novalien@gmail.com. Si la réponse ne le satisfait pas ou en l'absence de réponse, il peut saisir gratuitement, dans l'année suivant sa réclamation, le médiateur de la consommation : CM2C, 49 rue de Ponthieu, 75008 Paris, [https://www.cm2c.net](https://www.cm2c.net).
 
 Le recours à la médiation est facultatif. Le client peut aussi saisir directement la juridiction compétente.
 
